@@ -5,28 +5,28 @@
    1080
   ],
   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 (0x00001C20) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-  "fps": 79.62459126881095,
-  "p95": 20.200000002980232,
-  "heap": 31952477,
+  "fps": 120.25948103792415,
+  "p95": 9.300000004470348,
+  "heap": 36643749,
   "metrics": {
    "totalWASMHeapSize": 173670400,
-   "usedWASMHeapSize": 146136912,
-   "totalJSHeapSize": 33392461,
-   "usedJSHeapSize": 31952477,
-   "pageLoadTime": 4402,
-   "pageLoadTimeToFrame1": 4478,
-   "fps": 70.9118230264055,
-   "movingAverageFps": 70.9118230264055,
-   "assetLoadTime": 1043,
-   "webAssemblyStartupTime": 994.6000000014901,
-   "codeDownloadTime": 125,
-   "gameStartupTime": 1020,
-   "numJankedFrames": 38
+   "usedWASMHeapSize": 156763016,
+   "totalJSHeapSize": 38791953,
+   "usedJSHeapSize": 36643749,
+   "pageLoadTime": 4119,
+   "pageLoadTimeToFrame1": 4216,
+   "fps": 80.33560317063711,
+   "movingAverageFps": 80.33560317063711,
+   "assetLoadTime": 910,
+   "webAssemblyStartupTime": 888.6000000014901,
+   "codeDownloadTime": 71,
+   "gameStartupTime": 908,
+   "numJankedFrames": 18
   },
   "state": 3,
   "timings": {
-   "menu": 7449,
-   "board": 11383
+   "menu": 7673,
+   "board": 12176
   }
  },
  "errors": [],
@@ -38,13 +38,13 @@
   ],
   [
    200,
-   "http://127.0.0.1:8765/game.js",
-   "34551"
+   "http://127.0.0.1:8765/ui.css",
+   "10173"
   ],
   [
    200,
-   "http://127.0.0.1:8765/ui.css",
-   "10173"
+   "http://127.0.0.1:8765/game.js",
+   "34771"
   ],
   [
    200,
@@ -59,7 +59,7 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.data.gz",
-   "4438349"
+   "4509662"
   ],
   [
    200,
@@ -69,7 +69,7 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9231226"
+   "9231225"
   ],
   [
    200,
@@ -94,7 +94,7 @@
   [
    200,
    "http://127.0.0.1:8765/Packs/vietnam.bundle",
-   "11818522"
+   "13029296"
   ],
   [
    200,
@@ -184,7 +184,7 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9231226"
+   "9231225"
   ],
   [
    304,
@@ -275,6 +275,11 @@
    206,
    "http://127.0.0.1:8765/audio/3-1-1.wav",
    "28708"
+  ],
+  [
+   206,
+   "http://127.0.0.1:8765/audio/11-2-0.wav",
+   "22094"
   ]
  ]
 }

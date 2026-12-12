@@ -14,7 +14,7 @@ const {pathToFileURL}=require("node:url")
     assert.equal(tabs.length,4)
     for(const tab of tabs){
       await tab.click()
-      await p.waitForFunction(()=>document.images.length===9&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0))
+      await p.waitForFunction(()=>document.images.length===11&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0))
     }
     const videos=await p.locator("video").evaluateAll(async elements=>Promise.all(elements.map(async el=>{
       el.muted=true

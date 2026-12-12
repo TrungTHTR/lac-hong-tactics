@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**Mốc VN-02 · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
+**Mốc VN-03 · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
 
@@ -9,7 +9,7 @@ Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Ng
 - Người mới có thể chọn quân, hiểu vì sao một đích được phép và xem kết quả trước khi ra lệnh.
 - Người chơi thường xuyên nhìn được tình thế từ xa. Khi phóng gần, mỗi vai trò có dáng, màu, bề mặt và chuyển động riêng.
 - Mọi quyết định có thể xem lại. Ván đang chơi tồn tại trên máy người chơi. Có thể chuyển máy qua tệp JSON.
-- Lấy cảm hứng từ cách quay điện ảnh của dòng chiến thuật theo lượt. Toàn bộ quân và bối cảnh có thiết kế riêng. Trọng tâm của VN-02 là tỷ lệ cơ thể, gương mặt, cách vải chuyển động qua khớp và độ chân thực của bề mặt phương tiện.
+- Lấy cảm hứng từ cách quay điện ảnh của dòng chiến thuật theo lượt. Toàn bộ quân và bối cảnh có thiết kế riêng. Trọng tâm của VN-03 là nét mặt, cử động bàn tay, chuyển trọng tâm và độ mềm của trang phục.
 
 ## 2. Luồng chơi
 
@@ -63,7 +63,7 @@ Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình hu
 
 ![Bảng tạo hình mẫu](QA/vietnam-0.png)
 
-Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xước, kính, điểm nhấn đỏ vàng. Bốn nhân vật Việt Nam có Idle, Travel và Fall. Khi nghỉ, nhân vật chuyển trọng tâm, xoay đầu và thở. Ba khuôn mặt lộ mắt có chớp mi. Công binh đeo kính. Chu kỳ đi bộ dài một giây. Đùi, gối và cổ chân phối hợp với tay đối bên. Mỗi tư thế ngã được căn độ cao theo điểm thấp nhất của lưới đã biến dạng. Mười bộ nhân vật còn lại giữ Travel và Fall. Các mẫu còn lại dùng Scene. Ba mức hình học theo khoảng cách, mục tiêu tối đa 30.000 tam giác khi cận và 3.000 khi toàn bàn. Phần nền dùng đá rêu, tre, sỏi, đường đất và shader mặt nước. Phe được nhận diện qua đế và nhãn, độc lập màu áo.
+Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xước, kính, điểm nhấn đỏ vàng. Bốn nhân vật Việt Nam có Idle, Signal, Travel và Fall. Khi nghỉ, nhân vật chuyển trọng tâm, xoay đầu và thở. Cả bốn gương mặt có chuyển động mắt, lông mày, gò má, hàm và khóe môi. Kính Công binh được nâng lên trán. Cử chỉ nhận lệnh bắt đầu bằng ánh nhìn, sau đó giơ tay, gật đầu và thả lỏng. Tư lệnh mở bàn tay, Bộ binh khép ngón rõ nhất. Các ngón và đốt có độ trễ riêng. Chu kỳ đi bộ dài một giây. Đùi, gối và cổ chân phối hợp với tay đối bên. Mỗi tư thế ngã được căn độ cao theo điểm thấp nhất của lưới đã biến dạng. Mười bộ nhân vật còn lại giữ Travel và Fall. Các mẫu còn lại dùng Scene. Ba mức hình học theo khoảng cách, mục tiêu tối đa 30.000 tam giác khi cận và 3.000 khi toàn bàn. Phần nền dùng đá rêu, tre, sỏi, đường đất và shader mặt nước. Phe được nhận diện qua đế và nhãn, độc lập màu áo.
 
 **Quyết định camera đã duyệt** — Giữ góc nhìn khi di chuyển hoặc chỉ mất máu. Chỉ tự cắt cận cảnh khi có quân bị loại và người chơi đã bật camera điện ảnh. Phòng trưng bày là ngoại lệ do người chơi chủ động xem. Space bỏ qua hoạt cảnh. Cho phép tắt rung và tăng tốc.
 
@@ -74,6 +74,6 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 
 Unity 6000.3.30f1, URP, WebGL 2. Giao diện HTML điều khiển Unity qua thông điệp. Lõi C# tách khỏi hiển thị và có kiểm thử .NET. Mô hình Blender 5.3 xuất FBX, tài nguyên quốc gia đi theo AssetBundle. Máy chủ nội bộ phục vụ gzip. Mục tiêu 60 FPS tại 1080p trên GTX 1060 và lõi tải ban đầu dưới 40 MB nén. Xem [biên bản QA](QA/README.md) để biết phạm vi đã đo.
 
-Phòng trưng bày có chế độ Chân dung cho bốn nhân vật Việt Nam. Góc gần giữ nhịp thở. Trong trận, mặc định quan sát toàn bàn và chuyển cận khi có quân bị loại. Mỗi mẫu Việt Nam có hai lớp UV. DongSon chứa bảng vật liệu và bốn vùng màu da riêng. Weathering điều khiển màu lớp sơn, độ gồ và vết tróc trong shader Brocade. Các lớp bề mặt này chỉ ảnh hưởng đồ họa.
+Phòng trưng bày có chế độ Chân dung cho bốn nhân vật Việt Nam. Chế độ Bàn tay theo cổ tay, Nhận lệnh phát vòng cử chỉ riêng trong phòng trưng bày. Các chuyển động chuyển tiếp bằng hòa trộn. Vạt áo chuyển theo hông và ngực. Xương vai, nếp khuỷu tay và gấu quần giúp vải co giãn theo tư thế. Bóng tiếp xúc được lưu trong kênh alpha của màu đỉnh. Trong trận, mặc định quan sát toàn bàn và chuyển cận khi có quân bị loại. Mỗi mẫu Việt Nam có hai lớp UV. DongSon chứa bảng vật liệu và bốn vùng màu da riêng. Weathering điều khiển màu lớp sơn, độ gồ và vết tróc trong shader Brocade. Các lớp bề mặt này chỉ ảnh hưởng đồ họa.
 
-VN-02 chỉ thay 11 mẫu Việt Nam. Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười quốc gia khác giữ bộ tạo hình trước đó. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
+VN-03 chỉ nâng cấp bốn nhân vật Việt Nam, giữ sáu phương tiện và Sở chỉ huy của VN-02. Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười quốc gia khác giữ bộ tạo hình trước đó. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.

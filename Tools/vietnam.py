@@ -25,7 +25,7 @@ class Sculpt:
         self.near=lod==0
         self.mid=lod<2
         self.anchor='Root'
-        self.n=(24,12,8)[lod]
+        self.n=((18,12,8) if kind in (0,2,3,4) else (24,12,8))[lod]
 
     def face(self,indices,mat,smooth=False):
         self.f.append(indices)
@@ -72,7 +72,7 @@ class Sculpt:
         b=min(x,y,z)*bevel
         rows=[(x,y,-z),(x,y,z)]
         colors=[]
-        if self.near and b>0:
+        if self.near and b>0 and (self.kind not in (0,2,3,4) or min(x,y,z)>.006):
             rows=[(x-b,y-b,-z),(x,y,-z+b),(x,y,z-b),(x-b,y-b,z)]
             if trim!=None:colors=[mat,mat,trim]
         self.bands([[center+M@Vector((a*w,b*d,h)) for a,b in line] for w,d,h in rows],mat,bool(rounds),colors)
@@ -80,7 +80,7 @@ class Sculpt:
     def ball(self,p,size,mat,n=0):
         x,y,z=p
         w,d,h=size
-        k=(11,5,3)[self.lod]
+        k=((7,4,3) if self.kind in (0,2,3,4) else (11,5,3))[self.lod]
         data=[]
         for j in range(k+1):
             angle=pi*(j/k-.5)*.94
@@ -126,9 +126,16 @@ class Sculpt:
         B((0,-.008,.999),(.342,.252,.061),SEAM,cut=.41)
         B((0,-.142,1.002),(.084,.026,.051),GOLD if officer else STEEL)
         self.anchor='Body'
-        L([(.97,.313,.223),(1.052,.32,.226),(1.09,.31,.229),(1.113,.321,.235),(1.149,.315,.235),(1.225,.351,.252),(1.369,.401,.272),(1.453,.399,.219),(1.501,.285,.185),(1.524,.143,.137)],coat,power=.72)
+        vn_tailor.jacket(self,coat)
         # Raised collar and load-bearing fabric layers.
-        L([(1.46,.241,.205),(1.514,.194,.169),(1.548,.165,.155)],RED if militia else SHADOW)
+        L([(1.462,.238,.203),(1.505,.22,.193),(1.527,.192,.166),
+           (1.542,.19,.169),(1.549,.165,.151)],RED if militia else SHADOW,
+          colors=[coat,RED if militia else SHADOW,RED if militia else SHADOW,WEB if militia else OLIVE])
+        if self.mid:
+            for sign in (-1,1):
+                B((sign*.052,-.089,1.508),(.107,.03,.055),RED if militia else coat,
+                  (.27,sign*.32,sign*.49),cut=.34,bevel=.58)
+            B((0,-.099,1.501),(.016,.019,.051),SEAM,bevel=.3)
         if not officer:
             L([(1.055,.342,.279),(1.103,.373,.306),(1.335,.414,.325),(1.415,.369,.291),(1.456,.27,.244)],plate,power=.51,colors=[SHADOW,plate,plate,SAGE])
             B((0,-.156,1.32),(.275,.044,.16),plate,cut=.46,bevel=.38,trim=WEB)
@@ -139,8 +146,8 @@ class Sculpt:
                 B((0,.233,1.476),(.322,.142,.141),coat)
                 for j in range(4):
                     x=(j-1.5)*.081
-                    B((x,-.166,1.136),(.078,.071,.149),WEB if j%2 else OLIVE,cut=.35,bevel=.31)
-                    B((x,-.203,1.169),(.071,.017,.044),TAN)
+                    B((x,-.166,1.136),(.08,.072,.141),WEB if j%2 else OLIVE,cut=.53,bevel=.59)
+                    B((x,-.203,1.169),(.074,.021,.048),TAN,cut=.48,bevel=.4)
                     B((x,-.215,1.155),(.021,.012,.024),SEAM)
                 self.patch(.056,-.185,1.361,.087,.052)
                 for i in range(3):
@@ -159,14 +166,19 @@ class Sculpt:
             self.anchor='Body'
             if self.mid:
                 if officer:
-                    B((q*.094,-.125,1.277),(.133,.036,.115),OLIVE)
+                    B((q*.094,-.125,1.277),(.133,.036,.115),OLIVE,cut=.36,bevel=.54)
                     B((q*.094,-.144,1.315),(.123,.019,.029),SAGE)
                     B((q*.144,0,1.488),(.152,.114,.032),RED,(0,q*.21,0))
                     B((q*.144,-.008,1.502),(.121,.073,.018),GOLD,(0,q*.21,0))
                     B((q*.074,-.105,1.454),(.115,.043,.054),SHADOW,(0,-q*.69,0))
                 else:
-                    B((q*.14,-.105,1.429),(.061,.083,.173),SHADOW,(.47,-q*.1,0))
-                    B((q*.143,-.152,1.398),(.052,.028,.057),EDGE)
+                    L([(1.367,.063,.056,q*.14,-.13),(1.413,.066,.058,q*.14,-.135),
+                       (1.452,.069,.063,q*.141,-.114),(1.49,.069,.093,q*.142,-.073),
+                       (1.508,.062,.138,q*.143,-.019),(1.513,.05,.107,q*.142,-.016)],
+                      SHADOW,n=12,power=.53)
+                    B((q*.143,-.152,1.398),(.062,.034,.057),STEEL,trim=EDGE)
+                    B((q*.143,-.169,1.398),(.043,.013,.036),SEAM)
+                    B((q*.143,-.176,1.398),(.038,.008,.017),WEB)
                     B((q*.089,.311,1.295),(.031,.057,.361),SEAM)
                 B((q*.167,-.034,1.023),(.084,.139,.123),WEB)
             vn_tailor.leg(self,q,tag,coat,plate)
@@ -177,7 +189,7 @@ class Sculpt:
                 B((q*.111,.109,1.384),(.042,.061,.189),SHADOW)
                 if not officer:
                     for j in range(3):
-                        B((q*.14,-.155,1.428+j*.017),(.044,.015,.007),WEB,bevel=0)
+                        B((q*.14,-.157+j*.009,1.427+j*.016),(.049,.012,.007),WEB,(.44,0,0),bevel=0)
                     for j in range(5):
                         B((q*.101,.334,1.334-j*.036),(.126,.022,.016),WEB,bevel=0)
                 else:
@@ -186,7 +198,7 @@ class Sculpt:
                 for j in range(3):
                     B((q*.293,-.102+j*.011,1.004+j*.026),(.034,.09,.009),GOLD if officer else WEB,(-.42,0,0))
                 self.anchor='Body'
-                B((q*.166,-.101,1.048),(.064,.015,.028),TAN)
+                B((q*.166,-.101,1.048),(.064,.015,.028),TAN,bevel=.57)
                 B((q*.166,-.108,1.035),(.019,.014,.025),SEAM)
                 if officer:
                     for h in (1.228,1.32):
@@ -203,8 +215,8 @@ class Sculpt:
         k=self.kind
         L([(1.482,.13,.14),(1.543,.114,.123),(1.619,.123,.122,0,.012)],SKIN)
         vn_tailor.face(self)
-        L([(1.641,.139,.104,0,.049),(1.682,.162,.14,0,.038),
-           (1.731,.187,.188,0,.015),(1.783,.153,.175,0,.001),(1.791,.039,.051)],HAIR)
+        L([(1.63,.127,.091,0,.056),(1.68,.176,.154,0,.041),
+           (1.731,.197 if k==4 else .184,.189,0,.018),(1.783,.153,.175,0,.001),(1.791,.039,.051)],HAIR)
         if k==0:
             L([(1.715,.187,.224),(1.761,.2,.229),(1.799,.251,.268,0,-.012),(1.813,.216,.249,0,-.012)],OLIVE,colors=[BLACK,OLIVE,SAGE])
             B((0,-.097,1.711),(.184,.135,.022),BLACK,(.145,0,0),rounds=self.n)
@@ -227,10 +239,11 @@ class Sculpt:
                 self.rod((.112,-.023,1.645),(.068,-.123,1.602),.009,BLACK)
                 O((.064,-.123,1.602),(.031,.02,.017),STEEL,7)
             if k==4:
-                B((0,-.095,1.673),(.187,.045,.064),BLACK)
+                # Visor parked above the brow to keep the engineer's eyes visible.
+                B((0,-.118,1.723),(.205,.045,.058),BLACK,cut=.45,bevel=.46)
                 for q in [-1,1]:
-                    B((q*.044,-.117,1.675),(.079,.023,.043),GLASS,(0,0,-q*.21),trim=ICE)
-                    if self.mid:B((q*.041,-.13,1.683),(.048,.006,.006),ICE,(0,0,-q*.21),bevel=0)
+                    B((q*.047,-.139,1.725),(.087,.023,.042),GLASS,(.11,0,-q*.19),trim=ICE)
+                    if self.mid:B((q*.047,-.151,1.733),(.051,.007,.004),ICE,(.11,0,-q*.19),bevel=0)
         if self.near:
             for q in (-1,1):
                 if k in [2,4]:

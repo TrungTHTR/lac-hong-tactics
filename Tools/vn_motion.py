@@ -1,5 +1,6 @@
-"""VN02. In-place cycles at 24 fps. Axes follow the upright rest bones."""
-from math import sin,cos,radians,pi
+"""VN03. In-place cycles at 24 fps. Axes follow the upright rest bones."""
+from math import sin,cos,radians,pi,exp
+from vn_performance import expression,gestures
 
 def animate(rig,kind):
     bones=rig.pose.bones
@@ -18,23 +19,49 @@ def animate(rig,kind):
         rig.animation_data.action=None
         return a
     style={0:.68,2:1,3:1.12,4:.88}[kind]
-    for f in range(1,98):
-        p=2*pi*(f-1)/96
-        w=sin(p)
-        glance=(.5-.5*cos(p))**3
-        pose('Root',loc=(.013*w,-.003,.003*cos(p)))
-        pose('Body',2+1.2*w,3*style+4*glance,1.3*w,loc=(0,.006*w,0))
-        pose('Head',-2+2.2*cos(p),style*(-7+23*glance),-2*w)
-        pose('Blink',blink=1-.97*max(0,1-abs(f-38-kind*3)/2))
-        for t,q in [('L',-1),('R',1)]:
-            flex=4+q*(1+1.4*w)
-            pose('Thigh'+t,-flex,-5*q,2*q)
-            pose('Leg'+t,2*flex)
-            pose('Foot'+t,-flex)
-            pose('Arm'+t,6+4*q+2*sin(p-.35),-5*q,q*(7+w))
-            pose('Hand'+t,-8-8*style-5*q+2*cos(p),q*3,-4*q)
-            pose('Wrist'+t,4+3*w,6*q,2*q)
-    idle=store('Idle')
+    def ease(a,b,f):
+        u=max(0,min(1,(f-a)/(b-a)))
+        return u*u*(3-2*u)
+    def pulse(f,a,b,c,d):
+        return ease(a,b,f)*(1-ease(c,d,f))
+    def lids(f,center):
+        return pulse(f,center-2,center,center+.5,center+3.4)
+    for clip in ('Idle','Signal'):
+        signal=clip=='Signal'
+        for f in range(1,98):
+            p=2*pi*(f-1)/96
+            beat=f-(kind if not signal else 0)
+            glance=pulse(beat,17,35,49,74)
+            alert=pulse(beat,10,18,46,68)
+            hand=pulse(f,20,37,55,76) if signal else 0
+            lag=pulse(f,24,41,56,80) if signal else 0
+            nod=pulse(f,39,45,46,55) if signal else 0
+            breath=sin(p+.33*style)+.19*sin(2*p)
+            w=sin(p-.42)
+            look=pulse(beat,10,13,29,41)-.79*pulse(beat,49,52,63,71)
+            voice=(.96*pulse(f,32,36,38,43)+.66*pulse(f,43,46,48,54)) if signal else .17*(1-breath)
+            pose('Root',0,-2*w,0,loc=(.016*w,-.003,.004*breath))
+            pose('Body',1.8+.86*breath+nod,3*style+4*glance-5*hand,1.05*w,loc=(0,.005*breath,0))
+            pose('Head',-2+1.25*cos(p)+8*nod,style*(-6+21*glance)-9*hand,-1.6*w-2*hand)
+            blink=lids(f,18+kind)+lids(f,69+kind*2)
+            expression(pose,kind,(.92 if signal else .7)*alert,look,blink,voice,breath)
+            for t,q in [('L',-1),('R',1)]:
+                lift=hand if q==1 else 0
+                follow=lag if q==1 else 0
+                flex=4+q*(1+1.4*w)
+                pose('Thigh'+t,-flex,-6*q,2*q)
+                pose('Leg'+t,2*flex)
+                pose('Foot'+t,-flex)
+                bend=9+5*style+4*q-2*cos(p)+77*lift
+                pose('Arm'+t,4+3*q+2*sin(p-.35)-49*lift,-4*q-9*lift,q*(8+w+8*lift))
+                pose('Hand'+t,-bend,q*3,-4*q-4*lift)
+                pose('Wrist'+t,4+3*w-10*follow,6*q+37*follow,2*q+4*follow)
+                grip=.31+.09*sin(p-.48*q)+.27*alert
+                if signal and q==1:
+                    grip=grip*(1-follow)+follow*({0:.03,2:.88,3:.16,4:.56}[kind])
+                gestures(pose,t,q,lift,bend,grip,p,q*.32*w)
+        action=store(clip)
+        if not signal:idle=action
     # Thigh, knee and absolute boot pitch from heel strike through swing.
     keys=[(-21,9,-9),(-17,19,0),(-9,18,0),(0,13,0),(9,6,0),(13,9,6),
           (12,19,20),(5,40,35),(-10,55,26),(-22,53,12),(-28,37,2),(-26,16,-6)]
@@ -47,7 +74,7 @@ def animate(rig,kind):
         pose('Root',0,4*cos(p),0,(.024*sin(p-.42),lift,.004*sin(2*p)))
         pose('Body',4+style+cos(2*p),-10*cos(p-.19),2*sin(p))
         pose('Head',-3-cos(2*p-.33),5*cos(p-.3),-sin(p))
-        pose('Blink')
+        expression(pose,kind,.42,.34*sin(p),0,.11+.065*cos(p*2),sin(p*2))
         for t,q in [('L',-1),('R',1)]:
             a,b,c=keys[(step+(6 if q>0 else 0))%12]
             pose('Thigh'+t,a,-3*q,1.4*q)
@@ -56,6 +83,7 @@ def animate(rig,kind):
             pose('Arm'+t,5-18*q*cos(p-.23)*style,-8*q,q*(8+sin(2*p)))
             pose('Hand'+t,-15-9*q*cos(p-.56),5*q,-4*q)
             pose('Wrist'+t,4+6*q*sin(p-.46),q*6)
+            gestures(pose,t,q,.16*(1-q*cos(p)),15+9*q*cos(p-.56),.43+.14*q*sin(p-.47),2*p,b/55)
     store('Travel')
     for f,tilt,lift,slide,chest,knee,spread,chin in [
         (1,0,-.003,0,2,5,7,0),(4,-5,-.02,.04,-8,15,19,-5),
@@ -72,15 +100,16 @@ def animate(rig,kind):
         pose('Root',tilt,0,0,(0,lift,slide))
         pose('Body',chest,spread*.16,spread*.09)
         pose('Head',chin,-spread*.42)
-        pose('Blink',blink=1 if f<=4 else .05)
+        expression(pose,kind,.8*(1-ease(9,23,f)),0,ease(4,9,f),.67*pulse(f,1,4,12,24),0)
         for t,q in [('L',-1),('R',1)]:
             flex=knee*(1+.31*q)
             pose('Thigh'+t,-flex,-6*q,q*spread*.23)
             pose('Leg'+t,flex*1.77)
             pose('Foot'+t,-.48*flex)
             pose('Arm'+t,4+spread*(.19+.16*q),-q*spread*.5,q*spread)
-            pose('Hand'+t,(10+q*6 if f>=21 and kind==0 else -15-.33*spread),0,-4*q)
-            pose('Wrist'+t,-spread*.23)
+            pose('Hand'+t,((24+q*6 if kind==0 else -11) if f>=21 else -15-.33*spread),0,-4*q)
+            pose('Wrist'+t,-12 if f>=21 else -spread*.23)
+            gestures(pose,t,q,0,15+.33*spread,.27+.35*pulse(f,1,7,9,20),0,flex/45)
     store('Fall')
     rig.animation_data.action=idle
 
@@ -98,6 +127,12 @@ def ground(rig,mesh):
     groups={g.name:[v.index for v in mesh.data.vertices
              if any(w.group==g.index and w.weight>.5 for w in v.groups)]
              for g in mesh.vertex_groups if g.name in ('Body','FootL','FootR','WristL','WristR')}
+    # The extended fingers are now separate bones. Include their tips when
+    # determining contact so that they do not lift the back off the floor.
+    for t in ('L','R'):
+        ids={g.index for g in mesh.vertex_groups if g.name.endswith(t) and
+             g.name.startswith(('Thumb','Index','Middle','Ring','Little','Wrist'))}
+        groups['Wrist'+t]=[v.index for v in mesh.data.vertices if any(w.group in ids for w in v.groups)]
     def positions():
         bpy.context.view_layer.update()
         model=mesh.evaluated_get(graph)
@@ -119,7 +154,7 @@ def ground(rig,mesh):
                     if z>floor+.001:lo=test
                     else:hi=test
                 joint.keyframe_insert('rotation_euler',index=0,frame=frame)
-    for clip in ('Idle','Travel','Fall'):
+    for clip in ('Idle','Signal','Travel','Fall'):
         action=bpy.data.actions[clip]
         rig.animation_data.action=action
         samples=[]

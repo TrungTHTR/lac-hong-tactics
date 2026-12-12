@@ -7,11 +7,11 @@
     ],
     [
       1376,
-      10584
+      12130
     ],
     [
       228,
-      2604
+      2944
     ]
   ],
   "effects": 180,
@@ -27,7 +27,7 @@
     "soviet_union.bundle": 8799120,
     "united_kingdom.bundle": 9398632,
     "usa.bundle": 8207776,
-    "vietnam.bundle": 11818522
+    "vietnam.bundle": 13029296
   },
-  "coreBytes": 16256285
+  "coreBytes": 16327817
 }

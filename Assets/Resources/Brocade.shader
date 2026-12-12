@@ -26,8 +26,8 @@ Shader "LacHong/Brocade"
             CBUFFER_START(UnityPerMaterial)
                 float _Vehicle;
             CBUFFER_END
-            struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; float2 grain:TEXCOORD1; };
-            struct Varyings { float4 clipPos:SV_POSITION; float3 pos:TEXCOORD0; float3 normal:TEXCOORD1; float4 uv:TEXCOORD2; };
+            struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; float2 grain:TEXCOORD1; half4 tint:COLOR; };
+            struct Varyings { float4 clipPos:SV_POSITION; float3 pos:TEXCOORD0; float3 normal:TEXCOORD1; float4 uv:TEXCOORD2; half ao:TEXCOORD3; };
             Varyings Vert(Input i)
             {
                 Varyings o;
@@ -35,6 +35,7 @@ Shader "LacHong/Brocade"
                 o.clipPos = TransformWorldToHClip(o.pos);
                 o.normal = TransformObjectToWorldNormal(i.normal);
                 o.uv = float4(i.uv,i.grain);
+                o.ao = lerp(i.tint.a,1,_Vehicle);
                 return o;
             }
             half4 Frag(Varyings i):SV_Target
@@ -69,6 +70,15 @@ Shader "LacHong/Brocade"
                 color += spec*(.025+.34*gloss+.033*skin);
                 color += rim*half3(.12,.17,.2)*(.37+gloss+.36*lit);
                 color += glass*saturate(reflect(-v,n).y)*half3(.16,.31,.41);
+                if (_Vehicle < .5)
+                {
+                    half fabric = ((index >= 8 && index <= 15) || index == 29) ? 1 : 0;
+                    half thread = SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*2.1).g;
+                    color *= 1 + fabric*(thread-.5)*.32;
+                    color += half3(.09,.10,.082)*fabric*rim;
+                    color *= lerp(half3(.43,.38,.355),half3(1,1,1),i.ao);
+                    color += half3(.034,.013,.009)*skin*saturate(1-fill)*i.ao;
+                }
                 return half4(color,1);
             }
             ENDHLSL

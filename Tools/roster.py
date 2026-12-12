@@ -190,7 +190,9 @@ def rig():
     bone('Foot'+t,q*.109,.155,'Leg'+t)
     bone('Wrist'+t,q*.233,.944,'Hand'+t)
     b=arm.edit_bones['Wrist'+t];b.head.y=b.tail.y=-.115
-  if country==0:bone('Blink',0,1.669,'Head')
+  if country==0:
+   import vn_performance
+   vn_performance.controls(arm)
  B.ops.object.mode_set(mode='POSE')
  if person and country==0:
   import vn_motion
@@ -277,7 +279,10 @@ for country in range(int(args[0]),int(args[1])):
       uv.data[ix].uv=((c%8+.5+.38*sin(7*x+5*y))/8,1-(c//8+.5+.38*sin(4*z+2*y))/8)
    o=B.data.objects.new(name+'_LOD'+str(lod),mesh);B.context.collection.objects.link(o)
    o.parent=arm;o.data.materials.append(material)
-   if person and country==0:vietnam.vn_tailor.bind(o,bones)
+   if person and country==0:
+    vietnam.vn_tailor.bind(o,bones)
+    import vn_performance
+    vn_performance.occlusion(mesh,lod)
    else:
     for key,inds in bones.items():o.vertex_groups.new(name=key).add(inds,1,'REPLACE')
    o.modifiers.new('Rig','ARMATURE').object=arm
@@ -290,7 +295,7 @@ for country in range(int(args[0]),int(args[1])):
    vn_motion.ground(arm,B.data.objects[name+'_LOD0'])
   elif person:fall(arm)
   B.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
-  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,path_mode='RELATIVE',use_mesh_modifiers=True)
+  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,bake_anim_simplify_factor=.02 if person and country==0 else 1.,path_mode='RELATIVE',use_mesh_modifiers=True)
   report.append([name,counts])
  existing=dict(json.loads((src/'metrics.json').read_text())) if (src/'metrics.json').exists() else {}
  existing.update(dict(report))

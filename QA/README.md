@@ -1,22 +1,23 @@
-# Lạc Hồng · VN-02 · Kiểm thử nội bộ ngày 13/12/2026
+# Lạc Hồng · VN-03 · Kiểm thử nội bộ ngày 13/12/2026
 
 - [Bảng mẫu cận](vietnam-0.png) và [mẫu toàn bàn](vietnam-2.png) dựng từ Blender. [Ảnh WebGL](vn) và [báo cáo](vn/report.json) chụp qua đường dẫn review, chọn lần lượt 11 mẫu, đổi góc, kiểm tra không ghi ván trong phòng trưng bày và đếm 38 quân khi bắt đầu trận.
-- Cả 11 lưới LOD0 Việt Nam ở tư thế nghỉ qua kiểm tra game của blender-asset-qa. Không còn lỗi mặt trùng nhấp nháy hoặc chi tiết rời do công cụ phát hiện. Các cảnh báo còn lại được lưu trong [vietnam-models.json](vietnam-models.json). LOD0 có 4.740–28.928 tam giác, LOD2 có 252–2.604 tam giác. Một số mẫu đơn giản thấp hơn dự kiến 15.000 tam giác cận cảnh. Giữ chúng để duyệt hình trước khi thêm chi tiết.
-- Gói Việt Nam 11.818.522 byte, lõi WebGL và giao diện 16.256.285 byte theo [content.json](content.json). Gói quốc gia không bao gồm atlas DongSon và mặt nạ Weathering nằm trong Resources của Unity.
-- [So sánh tại máy](Review.html) có bốn cặp ảnh WebGL ở cùng chế độ camera, chân dung và video. [Bản quay chuyển động](motion.webm) dùng canvas ở 1440 × 900, không ghi âm. Xem bằng Chrome hoặc Edge.
-- [Đo tiếp đất](motion.json) trên lưới LOD0 sau khi áp dụng xương trong Blender. Mỗi mẫu có 97 khung Idle, 25 khung Travel và 31 khung Fall, tính cả hai đầu. Tất cả 612 mẫu đo có điểm thấp nhất cách sàn dưới 1 mm. Ở khung cuối khi ngã, điểm thấp nhất của lưng hoặc ba lô, hai bàn chân và hai găng tay được đo riêng với giới hạn 4 mm. Xem [bảng 24 tư thế](poses.png) dựng bằng Blender với `-P Tools/vn_sheet.py -- poses`. Hai chu kỳ lặp có sai lệch đỉnh đầu và cuối dưới 0,1 mm. Kiểm tra này chưa đo trượt ngang, va chạm giữa quần áo và cơ thể hoặc sai số nội suy sau nén trong Unity.
+- Cả 11 lưới LOD0 Việt Nam ở tư thế nghỉ qua kiểm tra game của blender-asset-qa. Không còn lỗi mặt trùng nhấp nháy hoặc chi tiết rời do công cụ phát hiện. Các cảnh báo còn lại được lưu trong [vietnam-models.json](vietnam-models.json). LOD0 có 4.740–27.116 tam giác, LOD2 có 252–2.944 tam giác. Một số mẫu đơn giản thấp hơn dự kiến 15.000 tam giác cận cảnh. Giữ chúng để duyệt hình trước khi thêm chi tiết.
+- Gói Việt Nam 13.029.296 byte, lõi WebGL và giao diện 16.327.817 byte theo [content.json](content.json). Gói quốc gia không bao gồm atlas DongSon và mặt nạ Weathering nằm trong Resources của Unity.
+- [So sánh tại máy](Review.html) đối chiếu bốn nhân vật với VN-02 ở góc chân dung và khi đi bộ. Góc chân dung VN-03 được phóng gần hơn. [Bản quay chuyển động](motion.webm) dùng canvas ở 1440 × 900, không ghi âm. Video có 1.553 khung hình trong khoảng 51,7 giây, trung bình 30 FPS. Khoảng cách lớn nhất giữa hai khung liên tiếp là 81 ms theo mốc thời gian WebM. Xem bằng Chrome hoặc Edge.
+- [Đo tiếp đất](motion.json) trên lưới LOD0 sau khi áp dụng xương trong Blender. Mỗi mẫu có 97 khung Idle, 97 khung Signal, 25 khung Travel và 31 khung Fall, tính cả hai đầu. Tất cả 1.000 mẫu đo có điểm thấp nhất cách sàn dưới 1 mm. Ở khung cuối khi ngã, điểm thấp nhất của lưng hoặc ba lô, hai bàn chân và hai găng tay được đo riêng với giới hạn 4 mm. Xem [bảng 24 tư thế](poses.png) dựng bằng Blender với `-P Tools/vn_sheet.py -- poses`. Ba chu kỳ lặp có sai lệch đỉnh đầu và cuối dưới 0,1 mm. Kiểm tra này chưa đo trượt ngang, va chạm giữa quần áo và cơ thể hoặc sai số nội suy sau nén trong Unity.
+- [Biên bản chuyển động FBX](acting.json) kiểm tra 17 khớp ở từng mẫu khi nhận lệnh. Đo ma trận cục bộ để tránh nhầm chuyển động của đầu hoặc thân với chuyển động nét mặt và ngón tay. Chạy Blender với `-P Tools/check_acting.py` để kiểm tra lại.
 - Công cụ kiểm tra lưới dùng ngưỡng khoảng cách mặt 0,05 mm cho chi tiết mí mắt và đường may trên người, 1 mm cho các mẫu còn lại. Báo cáo lưu ngưỡng của từng mẫu. Có thể chạy lại bằng Blender với `Tools/vn_qa.py` và `Tools/check_motion.py`. Chạy `node Tools/check_review.cjs` để kiểm tra ảnh và giải mã hai video.
 
 Bản Unity 6000.3.30f1 WebGL 2, Windows, GPU GTX 1060. Các số đo trong chrome.json và msedge.json do Playwright thu khi chạy trên trình duyệt cài trên máy. Dùng trường measurements.metrics.fps của Unity để đọc tốc độ game. Trường measurements.fps riêng đo nhịp callback JavaScript của trang.
 
 | Kiểm tra | Chrome | Edge |
 |---|---:|---:|
-| Bàn cờ sau một lượt AI, 1920 × 1080 | 109,8 FPS | 70,9 FPS |
-| Bộ nhớ WASM đang sử dụng | 146,1 MB | 146,1 MB |
-| Đến menu trong phiên thử | 4,8 giây | 7,4 giây |
+| Bàn cờ sau một lượt AI, 1920 × 1080 | 77,9 FPS | 80,3 FPS |
+| Bộ nhớ WASM đang sử dụng | 156,8 MB | 156,8 MB |
+| Đến menu trong phiên thử | 7,3 giây | 7,7 giây |
 | Lỗi thao tác hoặc exception do smoke test ghi nhận | 0 | 0 |
 
-Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Một phần phiên Edge trùng với lúc khởi động lượt quay Chrome. Số đo này không dùng để xếp hạng trình duyệt. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
+Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Số đo này không dùng để xếp hạng trình duyệt. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
 
 ## Kiểm tra luồng
 
@@ -34,6 +35,6 @@ Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trê
 
 ## Hình ảnh và giới hạn
 
-- 121 file Blender và 121 FBX. Mỗi mẫu có 3 mức chi tiết và rig. 44 nhân vật có Travel và Fall, trong đó bốn mẫu Việt Nam có thêm Idle. 77 mẫu còn lại có Scene. reimport.json ghi kiểm tra dữ liệu FBX. Hai bảng roster-0 và roster-2 ghi lại đợt dựng hình trước khi bổ sung phụ kiện. Các mẫu có tệp độc lập nhưng chia sẻ thiết kế tạo hình và chuyển động theo nhóm.
-- Đã sửa lỗi hình học cận cảnh trên Tư lệnh Việt Nam. Báo cáo cũ commander.json ghi UV chồng có chủ đích khi dùng atlas bảng màu và hai cặp mặt khuất. Báo cáo VN-02 ở đầu trang thay thế kết quả cũ cho bộ Việt Nam.
+- 121 file Blender và 121 FBX. Mỗi mẫu có 3 mức chi tiết và rig. 44 nhân vật có Travel và Fall, trong đó bốn mẫu Việt Nam có thêm Idle và Signal. 77 mẫu còn lại có Scene. reimport.json ghi kiểm tra dữ liệu FBX. Hai bảng roster-0 và roster-2 ghi lại đợt dựng hình trước khi bổ sung phụ kiện. Các mẫu có tệp độc lập nhưng chia sẻ thiết kế tạo hình và chuyển động theo nhóm.
+- Đã sửa lỗi hình học cận cảnh trên Tư lệnh Việt Nam. Báo cáo cũ commander.json ghi UV chồng có chủ đích khi dùng atlas bảng màu và hai cặp mặt khuất. Báo cáo VN-03 ở đầu trang thay thế kết quả cũ cho bộ Việt Nam.
 - Hình ảnh hiện thiên về mô hình cách điệu. Hoạt cảnh, hiệu ứng, biểu cảm, âm thanh tổng hợp và địa hình còn cần trau chuốt. Chưa có tự làm mờ vật che khuất. Chưa xác nhận toàn bộ luật nâng cao hoặc các tình huống không mô tả hết trong tài liệu cộng đồng.

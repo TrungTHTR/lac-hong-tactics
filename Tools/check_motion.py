@@ -9,7 +9,7 @@ for name in ('Infantry','Commander','Militia','Engineer'):
     arm=mesh.parent
     graph=b.context.evaluated_depsgraph_get()
     clips=result[name]={}
-    for clip in ('Idle','Travel','Fall'):
+    for clip in ('Idle','Travel','Signal','Fall'):
         action=b.data.actions[clip]
         arm.animation_data.action=action
         frames=[]
@@ -33,6 +33,11 @@ for name in ('Infantry','Commander','Militia','Engineer'):
                 group=mesh.vertex_groups[key].index
                 indices=[v.index for v in mesh.data.vertices
                     if any(w.group==group and w.weight>.5 for w in v.groups)]
+                if key.startswith("Wrist"):
+                    fingers={g.index for g in mesh.vertex_groups if g.name.endswith(key[-1])
+                        and g.name.startswith(("Wrist","Thumb","Index","Middle","Ring","Little"))}
+                    indices=[v.index for v in mesh.data.vertices if any(w.group in fingers for w in v.groups)]
+                    key="Glove"+key[-1]
                 contacts[key]=round(float(pos[indices,2].min()),4)
             print('Contact',name,contacts)
             assert max(map(abs,contacts.values()))<.004,(name,contacts)

@@ -17,6 +17,15 @@ public class RosterImport : AssetPostprocessor
         var m = (ModelImporter)assetImporter;
         m.animationType = ModelImporterAnimationType.Legacy;
         m.importAnimation = true;
+        if (assetPath.StartsWith("Assets/Roster/vietnam/") &&
+            new[] { "Commander", "Infantry", "Militia", "Engineer" }.Contains(Path.GetFileNameWithoutExtension(assetPath)))
+        {
+            // Keep sub-centimetre movements of the eyelids, lips and fingertips.
+            m.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+            m.animationPositionError = .01f;
+            m.animationRotationError = .07f;
+            m.animationScaleError = .02f;
+        }
         m.importLights = false;
         m.importCameras = false;
         m.materialImportMode = ModelImporterMaterialImportMode.None;

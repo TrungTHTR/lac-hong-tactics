@@ -223,6 +223,7 @@ namespace Game.Presentation
         }
         void ResetStudio()
         {
+            handFocus = null;
             spin = 148;
             studioPitch = Person(galleryKind) ? 11 : 29;
             studioDistance = Person(galleryKind) ? 4.05f : 3.83f;
@@ -320,7 +321,8 @@ namespace Game.Presentation
                 {
                     if (anim.IsPlaying(track.name)) return true;
                     track.wrapMode = WrapMode.Loop;
-                    anim.Play(track.name);
+                    if (anim.isPlaying) anim.CrossFade(track.name, .19f);
+                    else anim.Play(track.name);
                     track.normalizedTime = phase;
                     return true;
                 }
@@ -352,6 +354,7 @@ namespace Game.Presentation
             }
         }
 
+        Transform handFocus;
         int galleryNation;
         Kind galleryKind;
         IEnumerator Demonstrate()
@@ -609,18 +612,47 @@ namespace Game.Presentation
                     if (cmd == "reset") ResetStudio();
                     if (cmd == "spin") revolving = !revolving;
                     bool portrait = galleryNation == 0 && Person(galleryKind);
-                    if (portrait && cmd == "idle") Run(model,"Idle");
+                    if (portrait && cmd == "idle")
+                    {
+                        if (handFocus) ResetStudio();
+                        Run(model,"Idle");
+                    }
+                    if (portrait && cmd == "signal")
+                    {
+                        handFocus = null;
+                        spin = 166;
+                        revolving = false;
+                        studioDistance = 2.06f;
+                        studioPitch = 7;
+                        Run(model, "Signal");
+                    }
+                    if (portrait && cmd == "hands")
+                    {
+                        spin = 112;
+                        studioPitch = 14;
+                        studioDistance = .91f;
+                        revolving = false;
+                        model.transform.rotation = Quaternion.Euler(0, spin, 0);
+                        handFocus = null;
+                        foreach (var joint in model.GetComponentsInChildren<Transform>(true))
+                            if ((joint.name == "WristL" || joint.name == "WristR") &&
+                                (!handFocus || joint.position.z < handFocus.position.z))
+                                handFocus = joint;
+                        Run(model, "Idle");
+                    }
                     if (portrait && cmd == "walk")
                     {
+                        handFocus = null;
                         studioDistance = 4.05f;
                         studioPitch = 9;
                         revolving = false;
                         Run(model,"Travel");
                     }
-                    if (cmd == "zoom") studioDistance = Mathf.Clamp(studioDistance + F(0) * .32f,portrait ? 1.08f : 1.65f,6);
+                    if (cmd == "zoom") studioDistance = Mathf.Clamp(studioDistance + F(0) * .32f,portrait ? .69f : 1.65f,6);
                     if (cmd == "inspect")
                     {
                         revolving = false;
+                        handFocus = null;
                         if (portrait) Run(model,"Idle");
                         else
                         {
@@ -629,7 +661,7 @@ namespace Game.Presentation
                         }
                         spin = F(0);
                         studioPitch = F(1);
-                        studioDistance = Mathf.Clamp(F(2),portrait ? 1.08f : 1.65f,6);
+                        studioDistance = Mathf.Clamp(F(2),portrait ? .69f : 1.65f,6);
                     }
                 }
                 if (cmd == "drag")
@@ -716,8 +748,14 @@ namespace Game.Presentation
                 if (revolving) spin += Time.deltaTime * 9;
                 if (model)
                     model.transform.rotation = Quaternion.Euler(0, spin, 0);
+                if (handFocus)
+                {
+                    field.Aim(handFocus.position + new Vector3(-studioDistance*.15f,-.058f,0),
+                        0, studioPitch, studioDistance);
+                    return;
+                }
                 float portrait = galleryNation == 0
-                    ? Mathf.Lerp(1.64f, 1.46f, Mathf.InverseLerp(1.08f, 1.7f, studioDistance))
+                    ? Mathf.Lerp(1.73f, 1.46f, Mathf.InverseLerp(.78f, 1.7f, studioDistance))
                     : 1.46f;
                 float center = Person(galleryKind) ? Mathf.Lerp(portrait, .93f, Mathf.InverseLerp(1.7f, 3.8f, studioDistance)) :
                     galleryKind == Kind.Plane ? .29f : galleryKind == Kind.Base ? .88f : .46f;

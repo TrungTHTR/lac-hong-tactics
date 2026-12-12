@@ -14,7 +14,7 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         key = path.parent.name + '/' + name
         assert checks[key]['passed'], key
         is_person = name in ('Commander', 'Infantry', 'Militia', 'Engineer')
-        assert checks[key]['actions'] == ((3 if path.parent.name=="vietnam" else 2) if is_person else 1), key
+        assert checks[key]['actions'] == ((4 if path.parent.name=="vietnam" else 2) if is_person else 1), key
         for level,count in enumerate(counts):
             assert checks[key]['meshes'][name+'_LOD'+str(level)][0]==count, key
         assert (roster/(key+'.fbx')).is_file() and (root/'ArtSource'/(key+'.blend')).is_file()
@@ -29,13 +29,13 @@ for name, report in vn_meshes.items():
     assert checks["vietnam/"+name]["meshes"][name+"_LOD0"][0] <= 30000
 assert set(vn_motion)=={'Commander','Infantry','Militia','Engineer'}
 for name, clips in vn_motion.items():
-    for clip, count in [('Idle',97),('Travel',25),('Fall',31)]:
+    for clip, count in [('Idle',97),('Signal',97),('Travel',25),('Fall',31)]:
         floors = clips[clip]['minZ']
         assert len(floors)==count and max(map(abs,floors)) <= .001, (name,clip)
         if clip!='Fall':
             assert clips[clip]['closure'] <= .0001
     contacts=clips['Fall']['contacts']
-    assert set(contacts)=={'FootL','FootR','WristL','WristR','Body'}
+    assert set(contacts)=={'FootL','FootR','GloveL','GloveR','Body'}
     assert max(map(abs,contacts.values()))<.004, name
 effects = [f'{k}-{event}-{variation}.wav' for k in range(12) for event in range(5) for variation in range(3)]
 audio = effects + ['ambient.wav','match.wav','lobby.wav']

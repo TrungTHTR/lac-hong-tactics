@@ -361,7 +361,8 @@ function galleryPage() {
  <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo để xoay và nghiêng. Cuộn để thu phóng.", "Drag to rotate and tilt. Scroll to zoom.")}</p>
  <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${gallery.nation === 0 && [0,2,3,4].includes(gallery.kind) ?
  `<div class="row">${btn(t("Đứng nghỉ","Idle"),"cmd('idle')") + btn(t("Đi bộ","Walk"),"cmd('walk')")}</div>
- ${btn(t("Chân dung","Portrait"),"cmd('inspect 166,4,1.12')")}` : ""}${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn(t("Chân dung","Portrait"),"cmd('inspect 169,3,.82')") + btn(t("Bàn tay","Hands"),"cmd('hands')")}</div>
+ <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : ""}${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;

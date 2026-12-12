@@ -1,4 +1,4 @@
-"""VN-02 procedural surface library. Bottom half for swatches, top half for four faces."""
+"""VN-03 procedural surface library. Bottom half for swatches, top half for four faces."""
 import bpy
 import numpy as np
 from math import atan2, pi, sin
@@ -69,7 +69,29 @@ def generate(path,colors):
         shade(0,1.595,.024,.006,(-.072,-.065,-.041))
         shade(.033,1.658,.023,.004,(-.037,-.029,-.028))
         shade(.07,1.668,.014,.03,(-.045,-.031,-.022))
-        pores=rng.normal(0,.009,(1024,512))
+        # Pigment, warm cheeks and cooler beard shadow. Anatomical creases
+        # follow the parametric face so there is no projection across the eyes.
+        age=(1.,.46,.22,.65)[role]
+        shade(.032,1.670,.017,.006,(-.13,-.11,-.088))
+        shade(.033,1.662+.0017*np.sin(x*124),.019,.0011,(-.056,-.046,-.038))
+        shade(.033,1.655-.0019*np.sin(x*130),.019,.0013,(-.048*age,-.04*age,-.034*age))
+        shade(.018,1.642,.005,.012,(-.075,-.052,-.037))
+        shade(.012,1.634,.005,.0024,(-.142,-.109,-.089))
+        shade(.027,1.608,.0055,.004,(-.084,-.063,-.054))
+        shade(.021+(1.626-z)*.44,1.619,.0029,.014,(-.071*age,-.067*age,-.061*age))
+        shade(.006,1.617,.002,.006,(.043,.028,.018))
+        shade(.01,1.605,.018,.0052,(-.041,-.099,-.079))
+        shade(.013,1.696,.0019,.007,(-.047*age,-.039*age,-.031*age))
+        shade(.054,1.625,.022,.015,(-.074,-.061,-.048))
+        for j in range(2):
+            shade(.018,1.7+j*.006+.0014*np.cos(x*105),.026,.00062,(-.057*age,-.047*age,-.038*age))
+        pores=rng.normal(0,.012,(1024,512))
+        pigment=np.random.default_rng(1975+role)
+        beard=np.clip((1.621-z)*49+np.clip((x-.049)*23,0,.91),0,1)
+        beard*=np.clip((1.654-z)*30,0,1)
+        beard+=.5*np.exp(-((z-1.614)/.0046)**2-(x/.026)**4)
+        stubble=beard*(.085+np.clip(pigment.normal(0,.108,(1024,512)),0,.26))
+        face-=(front*stubble*age)[:,:,None]*np.array([1.,.73,.45])
         jaw=np.clip((1.623-z)*24,0,1)*(.31+.69*np.clip(x/.062,0,1))
         face+=pores[:,:,None]-(jaw*(.104 if role in (0,2) else .047))[:,:,None]
         face-=np.clip((z-1.69)*6,0,.35)[:,:,None]
