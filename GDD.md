@@ -1,0 +1,77 @@
+# Lạc Hồng · Tài liệu thiết kế trò chơi
+
+**Mốc VN-01 · 12/12/2026 · Bản duyệt mỹ thuật nội bộ**
+
+Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
+
+## 1. Trải nghiệm mong muốn
+
+- Người mới có thể chọn quân, hiểu vì sao một đích được phép và xem kết quả trước khi ra lệnh.
+- Người chơi thường xuyên nhìn được tình thế từ xa. Khi phóng gần, mỗi vai trò có dáng, màu, bề mặt và chuyển động riêng.
+- Mọi quyết định có thể xem lại. Ván đang chơi tồn tại trên máy người chơi. Có thể chuyển máy qua tệp JSON.
+- Lấy cảm hứng từ cách quay điện ảnh của dòng chiến thuật theo lượt. Toàn bộ quân và bối cảnh có thiết kế riêng. Trọng tâm của VN-01 là độ rõ của hình khối, tỷ lệ và nhận diện Việt Nam.
+
+## 2. Luồng chơi
+
+Từ menu chính, người chơi tiếp tục ván, tạo trận, mở huấn luyện, giải thế cờ, vào phòng trưng bày, mở lịch sử hoặc đọc sổ tay. Cài đặt, âm thanh và toàn màn hình dùng được từ menu. Mặc định tiếng Việt, hỗ trợ tiếng Anh.
+
+1. Chọn máy hoặc hai người trên cùng thiết bị. Chọn bộ luật, quốc gia mỗi bên, phe và cấp AI nếu có.
+2. Đỏ mở màn. Chọn quân của bên đang đi. Khi chọn nhóm, có thể chọn thành viên để tách.
+3. Kiểm tra điểm đến, phân biệt di chuyển, cõng và bắt quân. Một số nước cho phép chọn giữa tiến vào và đứng tại chỗ.
+4. Xác nhận lệnh. Luật cập nhật trạng thái. Giao diện nhận dữ liệu lưu, diễn hoạt cảnh và trả quyền điều khiển.
+5. Xử lý chiếu hoặc kết quả. Nếu ván còn tiếp tục, chuyển sang lệnh hoặc lượt kế. Kết quả cho phép chơi lại, xem lại và về menu.
+
+## 3. Bàn cờ và luật
+
+Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và các điểm d6, e6, d7, e7 là vùng hỗn hợp. Sông giữa hàng 6 và 7, cầu tại cột f và h. Hai bên đối xứng theo hàng. Tọa độ lưu là chỉ số từ 0 tới 131. Biên dạng bờ đá, lá, mặt nước và cao độ hiển thị không thay đổi tọa độ hợp lệ.
+
+| Quy tắc | Cổ điển | Chiến thuật |
+|---|---|---|
+| Lệnh | Một lệnh mỗi lượt | Tối đa ba quân khác nhau, được kết thúc sớm sau lệnh đầu |
+| Kết quả tấn công | Loại quân trực tiếp | Trừ máu cố định, không có xác suất trúng |
+| Tư lệnh | Bắt hoặc chiếu hết. Không tự đặt mình vào thế chiếu hoặc đối mặt trái luật | Hết máu là thua, không áp dụng chiếu |
+| Nhóm | Cõng hoặc tách theo luật | Khóa những thành viên liên quan trong lượt |
+| Hòa | Lặp thế ba lần hoặc hết nước hợp lệ ngoài thế chiếu | Lặp trạng thái ba lần hoặc hết hành động hợp lệ |
+
+**Máu và sát thương** dùng chung cho tất cả quốc gia. Sát thương thực nhận bằng giá trị lớn hơn giữa 1 và sát thương gốc trừ mức che chắn của đích. Đích sống sót giữ nguyên vị trí. Nếu đích bị loại, quân đi chỉ tiến vào khi hành động và địa hình cho phép. Các vị trí che chắn cấp 2 là e5, i5, e8, i8. Cấp 1 gồm d4, d9, g6, g7.
+
+| Quân | Số lượng mỗi bên | Máu | Sát thương | Nhận diện mẫu Việt Nam |
+|---|---:|---:|---:|---|
+| Tư lệnh | 1 | 8 | 3 | Mũ kê-pi, cầu vai đỏ, huy hiệu vàng |
+| Sở chỉ huy | 2 | 10 | 0 | Khối kiến trúc hai tầng, cờ và kính tối |
+| Bộ binh | 2 | 5 | 3 | Mũ xanh ôm đầu, áo dã chiến, ba lô |
+| Dân quân | 1 | 4 | 3 | Mũ rộng vành, khăn đỏ và áo nâu |
+| Công binh | 2 | 5 | 3 | Mũ hổ phách, kính bảo hộ, giáp xanh sẫm |
+| Xe tăng | 2 | 9 | 5 | Dáng thấp, đường viền vát và ngôi sao trên nóc |
+| Pháo binh | 2 | 6 | 5 | Hình khối vươn cao theo đường chéo |
+| Phòng không | 2 | 6 | 4 | Mặt lưới xanh lam dựng đứng |
+| Tên lửa | 1 | 6 | 4 | Cặp khối nghiêng, viền cam |
+| Không quân | 2 | 6 | 5 | Cánh tam giác, đuôi kép, hai đầu cánh đỏ |
+| Hải quân | 2 | 10 | 5 | Thân thuôn, boong nhiều tầng và lan can |
+
+Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa áp dụng phong Anh hùng hoặc tính điểm chiếm căn cứ.
+
+## 4. Chế độ và tiến độ
+
+- Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
+- Hai người cùng máy luân phiên theo lượt.
+- Tám bài hướng dẫn có mục tiêu cụ thể và gợi ý. Mười hai thế cờ cho phép thử lại và lưu hoàn thành.
+- Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
+- Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
+
+## 5. Mỹ thuật, âm thanh và camera
+
+![Bảng tạo hình mẫu](QA/vietnam-0.png)
+
+Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xước, kính, điểm nhấn đỏ vàng. Bốn loại quân người dùng khung xương và hai chuyển động Travel, Fall. Các mẫu còn lại dùng Scene. Ba mức hình học theo khoảng cách, mục tiêu tối đa 30.000 tam giác khi cận và 3.000 khi toàn bàn. Phần nền dùng đá rêu, tre, sỏi, đường đất và shader mặt nước. Phe được nhận diện qua đế và nhãn, độc lập màu áo.
+
+**Quyết định camera đã duyệt** — Giữ góc nhìn khi di chuyển hoặc chỉ mất máu. Chỉ tự cắt cận cảnh khi có quân bị loại và người chơi đã bật camera điện ảnh. Phòng trưng bày là ngoại lệ do người chơi chủ động xem. Space bỏ qua hoạt cảnh. Cho phép tắt rung và tăng tốc.
+
+- Người bị loại khụy gối và ngã ngửa, không máu me. Phương tiện bị loại có lửa, bụi, tia sáng và khói. Khi mất máu nhưng vẫn sống, quân phản ứng tại chỗ.
+- Nhạc menu, nhạc trận và âm thanh nền có âm lượng riêng theo nhóm. Âm chọn, đi, hành động, trúng đòn và rời bàn có ba biến thể cho mỗi loại quân.
+
+## 6. Kỹ thuật và điều kiện duyệt
+
+Unity 6000.3.30f1, URP, WebGL 2. Giao diện HTML điều khiển Unity qua thông điệp. Lõi C# tách khỏi hiển thị và có kiểm thử .NET. Mô hình Blender 5.3 xuất FBX, tài nguyên quốc gia đi theo AssetBundle. Máy chủ nội bộ phục vụ gzip. Mục tiêu 60 FPS tại 1080p trên GTX 1060 và lõi tải ban đầu dưới 40 MB nén. Xem [biên bản QA](QA/README.md) để biết phạm vi đã đo.
+
+VN-01 chỉ thay 11 mẫu Việt Nam. Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười quốc gia khác giữ bộ tạo hình trước đó. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.

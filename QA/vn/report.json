@@ -1,0 +1,18 @@
+{
+  "models": [
+    "Infantry",
+    "Commander",
+    "Militia",
+    "Engineer",
+    "Tank",
+    "Artillery",
+    "Guard",
+    "Missile",
+    "Plane",
+    "Navy",
+    "Base"
+  ],
+  "errors": [],
+  "galleryLink": true,
+  "units": 38
+}

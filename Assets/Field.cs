@@ -10,7 +10,7 @@ namespace Game.Presentation
     public class Field
     {
         public Camera cam;
-        public Material skin;
+        public Material skin, vietnam;
         public GameObject world, lines, cover, studio;
         public Vector3 focus = new Vector3(0, 0, .1f);
         public float yaw, pitch = 54, distance = 20;
@@ -75,6 +75,10 @@ namespace Game.Presentation
             skin = Paint(Color.white);
             skin.mainTexture = Resources.Load<Texture2D>("Patina");
             skin.SetFloat("_Smoothness", .24f);
+            vietnam = Paint(Color.white);
+            vietnam.mainTexture = Resources.Load<Texture2D>("DongSon");
+            vietnam.SetFloat("_Metallic", .13f);
+            vietnam.SetFloat("_Smoothness", .34f);
             world = new GameObject("Delta");
             lines = new GameObject("Grid");
             cover = new GameObject("Cover");

@@ -2,16 +2,16 @@
   "models": 121,
   "lodRange": [
     [
-      5768,
+      2604,
       29184
     ],
     [
-      1376,
-      5180
+      1284,
+      6484
     ],
     [
       228,
-      1218
+      1880
     ]
   ],
   "effects": 180,
@@ -27,7 +27,7 @@
     "soviet_union.bundle": 8799120,
     "united_kingdom.bundle": 9398632,
     "usa.bundle": 8207776,
-    "vietnam.bundle": 7636021
+    "vietnam.bundle": 5637028
   },
-  "coreBytes": 14204469
+  "coreBytes": 14475188
 }

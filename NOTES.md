@@ -1,0 +1,42 @@
+# Lạc Hồng · Ghi chú duyệt mẫu VN-01
+
+**Trạng thái ngày 12/12/2026 — chờ chủ dự án duyệt.** Chỉ bộ Việt Nam dùng tạo hình mới. Chưa áp dụng sang Hoa Kỳ, Liên Xô, Anh, Đức, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ hoặc Israel.
+
+## Xem trong ba phút
+
+1. So sánh [tạo hình gần](QA/vietnam-0.png) với [mẫu đơn giản dùng ở khoảng cách xa](QA/vietnam-2.png). Hai bảng này do Blender dựng. [Bàn cờ 38 quân](QA/vn/Board.jpg) là ảnh từ Chrome.
+2. Trong phòng trưng bày chọn Việt Nam. Xem một quân ở trạng thái chuyển động, bấm **Cận cảnh** để dừng và phóng gần. Kéo ngang, kéo dọc, cuộn chuột. Bấm **Đặt lại** để xem chuyển động tiếp.
+3. Bấm **Xem hoạt cảnh** rồi nhấn Space để bỏ qua. Thử một quân người và một phương tiện. Trong trận thật camera chỉ tự cắt cận khi có quân bị loại và đã bật camera điện ảnh.
+4. Đổi sang cùng loại quân của một quốc gia khác để so sánh tỷ lệ. Nhìn lại ở góc toàn bàn trước khi duyệt.
+
+## Ảnh WebGL theo quân
+
+| Vai trò | Toàn mẫu | Cận cảnh | Điểm cần xem |
+|---|---|---|---|
+| Tư lệnh | [Xem](QA/vn/Commander.jpg) | [Gần](QA/vn/Commander-detail.jpg) | Dáng đứng, vành mũ, khuôn mặt và huân chương |
+| Bộ binh | [Xem](QA/vn/Infantry.jpg) | [Gần](QA/vn/Infantry-detail.jpg) | Tỷ lệ vai, túi áo, khớp và màu vải |
+| Dân quân | [Xem](QA/vn/Militia.jpg) | [Gần](QA/vn/Militia-detail.jpg) | Vành mũ, khăn và khả năng phân biệt với Bộ binh |
+| Công binh | [Xem](QA/vn/Engineer.jpg) | [Gần](QA/vn/Engineer-detail.jpg) | Kính, mũ cam và vai áo |
+| Xe tăng | [Xem](QA/vn/Tank.jpg) | [Gần](QA/vn/Tank-detail.jpg) | Tỷ lệ thân, đường viền và ngôi sao |
+| Pháo binh | [Xem](QA/vn/Artillery.jpg) | [Gần](QA/vn/Artillery-detail.jpg) | Dáng chéo và độ tương phản |
+| Phòng không | [Xem](QA/vn/Guard.jpg) | [Gần](QA/vn/Guard-detail.jpg) | Lưới sáng khi nhìn nghiêng |
+| Tên lửa | [Xem](QA/vn/Missile.jpg) | [Gần](QA/vn/Missile-detail.jpg) | Cặp khối màu cam khi nhìn từ trên |
+| Không quân | [Xem](QA/vn/Plane.jpg) | [Gần](QA/vn/Plane-detail.jpg) | Biên cánh, kính, bóng và màu đỏ |
+| Hải quân | [Xem](QA/vn/Navy.jpg) | [Gần](QA/vn/Navy-detail.jpg) | Độ rõ thân tàu trên mặt nước |
+| Sở chỉ huy | [Xem](QA/vn/Base.jpg) | [Gần](QA/vn/Base-detail.jpg) | Cờ, các tầng và tỷ lệ với quân khác |
+
+## Phiếu phản hồi
+
+- **Mẫu và góc nhìn** — ghi tên quân, góc gần hoặc toàn bàn và trình duyệt.
+- **Giữ lại** — chi tiết, tỷ lệ hoặc phối màu phù hợp.
+- **Chỉnh tiếp** — chi tiết muốn thay và ảnh minh họa nếu có.
+- **Quyết định** — duyệt, sửa rồi xem lại, hoặc chỉ duyệt một số mẫu. Ghi riêng quyết định mở rộng sang các quốc gia khác.
+
+## Giới hạn và lưu ý sản xuất
+
+- Mẫu thiết kế riêng theo hướng bán hiện thực cách điệu. Khuôn mặt vẫn dùng các khối dựng bằng mã, chưa có diễn hoạt nét mặt hoặc phục trang mô phỏng vải. Bốn xe mặt đất dùng chung họ thân xe. Nhân vật dùng chung khung chuyển động, có chỉnh vị trí vai và khuỷu cho tỷ lệ mới.
+- Các ô màu, vải và vân vật liệu dùng chung trong DongSon.png. UV chồng có chủ đích để giữ một vật liệu mỗi mẫu. Không dùng trực tiếp bộ UV này để bake riêng toàn thân. Cần mở UV mới nếu muốn thêm vết xước theo từng mảng hoặc tạo bản đồ chi tiết riêng cho từng quân.
+- Kết quả [kiểm tra Blender](QA/vietnam-models.json) dành cho LOD0 ở tư thế nghỉ. Vẫn có cảnh báo UV chồng, mặt đa giác, mặt khuất và độ cao gốc của một số mẫu. Unity căn lại theo biên lưới. Kiểm tra từng khung khi chạy và ngã vẫn cần người xem.
+- Khi sửa hình học, thay đổi Tools/vietnam.py và tái tạo duy nhất Việt Nam. Sao lưu mọi sửa tay trước khi chạy script. Đừng ghi đè kho Flutter hay các bộ khác. Giữ tương thích tên quân, tên LOD, xương và clip khi đổi FBX.
+- Lưu tiến độ tại trình duyệt theo địa chỉ truy cập. Xuất JSON trước khi đổi trình duyệt hoặc xóa dữ liệu. Khi đang chạy bản cũ ở cổng 8765, dừng máy chủ cũ trước khi chạy bản mới. Không cần tài khoản game.
+- Tên hiển thị là Lạc Hồng, tên kỹ thuật Unity là Lac Hong, tên kho là lac-hong-tactics. Đường dẫn làm việc cũ được giữ để tránh thay đổi các lối tắt và máy chủ đang dùng.

@@ -1,4 +1,12 @@
-# Cờ Tư Lệnh 3D
+# Lạc Hồng · Cờ Tư Lệnh 3D
+
+**VN-01 · Bản duyệt đội hình Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+
+![11 mô hình Việt Nam dựng trong Blender](QA/vietnam-0.png)
+
+[Tải bản chạy Windows](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn-review-01) · [Ảnh từ WebGL](QA/vn) · [Video hoạt cảnh](QA/review.webm) · [Mẫu toàn bàn](QA/vietnam-2.png)
+
+Đợt này làm mới 4 nhân vật, 6 phương tiện và Sở chỉ huy Việt Nam. Các quốc gia khác vẫn dùng bộ cũ để có thể đối chiếu. Mở **Phòng trưng bày → Việt Nam**. Chọn **Cận cảnh** để dừng tư thế, kéo chuột để xoay và nghiêng, dùng con lăn để thu phóng. **Đặt lại** khởi động lại chuyển động. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
 
 Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệu ván đấu được giữ tại trình duyệt. Bản này không có máy chủ tài khoản hay ghép trận.
 
@@ -40,7 +48,7 @@ python Tools/serve.py
 
 Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để phát lại 20 bài và mở lần lượt 121 mẫu bằng trình duyệt.
 
-Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Dùng `node Tools/review.cjs` để quay video WebM từ canvas, kiểm tra sự kiện và chụp các cảnh tiêu biểu vào QA. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
+Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Dùng `node Tools/review-vn.cjs` để chụp 11 mẫu ở hai góc từ phòng trưng bày và `node Tools/review.cjs` để quay video WebM từ canvas, kiểm tra sự kiện và chụp các cảnh tiêu biểu vào QA. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
 
 ## Tái tạo tài nguyên
 
@@ -49,10 +57,10 @@ Các lệnh sau ghi lại tài nguyên do công cụ tạo. Chạy từ thư m�
 ```powershell
 python Tools/atlas.py
 python Tools/sound.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/roster.py -- 0 11
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/roster.py -- 0 1
 & 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/contact.py
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/vn_sheet.py
 ```
 
-Tham số 0 và 11 là chỉ số bắt đầu và kết thúc loại trừ. Dùng 0 và 1 khi chỉ làm lại Việt Nam. Các bộ quân được tạo theo tham số, lưu thành các tệp riêng với ba mức chi tiết, dùng chung atlas màu Patina và khung chuyển động theo nhóm. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
+Tham số 0 và 1 chỉ tạo lại Việt Nam. Chỉ số kết thúc không được tính. Lệnh ghi đè các tệp nguồn và FBX tương ứng. Mẫu Việt Nam dùng [vietnam.py](Tools/vietnam.py), atlas DongSon và ba mức chi tiết. Mười bộ còn lại dùng Patina. Khi đổi atlas trong Resources cần chạy build đầy đủ. Nếu đã cài skill blender-asset-qa, có thể chạy Blender với `-P Tools/vn_qa.py` để kiểm tra các lưới LOD0 ở tư thế nghỉ. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
 

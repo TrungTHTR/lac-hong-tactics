@@ -1,15 +1,19 @@
-# Kiểm thử nội bộ ngày 12/12/2026
+# Lạc Hồng · VN-01 · Kiểm thử nội bộ ngày 12/12/2026
+
+- [Bảng mẫu cận](vietnam-0.png) và [mẫu toàn bàn](vietnam-2.png) dựng từ Blender. [Ảnh WebGL](vn) và [báo cáo](vn/report.json) chụp qua đường dẫn review, chọn lần lượt 11 mẫu, đổi góc, kiểm tra không ghi ván trong phòng trưng bày và đếm 38 quân khi bắt đầu trận.
+- Cả 11 lưới LOD0 Việt Nam ở tư thế nghỉ qua kiểm tra game của blender-asset-qa. Không còn lỗi mặt trùng nhấp nháy hoặc chi tiết rời do công cụ phát hiện. Các cảnh báo còn lại được lưu trong [vietnam-models.json](vietnam-models.json). LOD0 có 2.604–15.696 tam giác, LOD2 có 252–1.880 tam giác. Một số mẫu đơn giản thấp hơn dự kiến 15.000 tam giác cận cảnh. Giữ chúng để duyệt hình trước khi thêm chi tiết.
+- Gói Việt Nam 5.637.028 byte, lõi WebGL và giao diện 14.475.188 byte theo [content.json](content.json). Gói quốc gia không bao gồm atlas DongSon nằm trong Resources của Unity.
 
 Bản Unity 6000.3.30f1 WebGL 2, Windows, GPU GTX 1060. Các số đo trong chrome.json và msedge.json do Playwright thu khi chạy trên trình duyệt cài trên máy. Dùng trường measurements.metrics.fps của Unity để đọc tốc độ game. Trường measurements.fps riêng đo nhịp callback JavaScript của trang.
 
 | Kiểm tra | Chrome | Edge |
 |---|---:|---:|
-| Bàn cờ sau một lượt AI, 1920 × 1080 | 87,5 FPS | 72,7 FPS |
-| Bộ nhớ WASM đang sử dụng | 126,9 MB | 126,8 MB |
-| Đến menu trong phiên thử | 7,1 giây | 8,7 giây |
+| Bàn cờ sau một lượt AI, 1920 × 1080 | 111,1 FPS | 106,1 FPS |
+| Bộ nhớ WASM đang sử dụng | 126,0 MB | 126,0 MB |
+| Đến menu trong phiên thử | 5,1 giây | 5,9 giây |
 | Lỗi thao tác hoặc exception do smoke test ghi nhận | 0 | 0 |
 
-Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Mức WASM đang sử dụng ở cả hai trình duyệt tăng từ khoảng 84 MB lên khoảng 127 MB so với bản trước khi thêm cảnh quan. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
+Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Không so sánh trực tiếp với phiên biên dịch đồng thời. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
 
 ## Kiểm tra luồng
 
@@ -28,5 +32,5 @@ Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trê
 ## Hình ảnh và giới hạn
 
 - 121 file Blender và 121 FBX. Mỗi mẫu có 3 mức chi tiết và rig. 44 nhân vật có Travel và Fall, 77 mẫu còn lại có Scene. reimport.json ghi kiểm tra dữ liệu FBX. Hai bảng roster-0 và roster-2 ghi lại đợt dựng hình trước khi bổ sung phụ kiện. Các mẫu có tệp độc lập nhưng chia sẻ thiết kế tạo hình và chuyển động theo nhóm.
-- Đã sửa lỗi hình học cận cảnh trên Tư lệnh Việt Nam. Báo cáo cũ commander.json ghi UV chồng có chủ đích khi dùng atlas bảng màu và hai cặp mặt khuất. Chỉ mẫu đại diện này được kiểm tra chuyên sâu bằng blender-asset-qa.
+- Đã sửa lỗi hình học cận cảnh trên Tư lệnh Việt Nam. Báo cáo cũ commander.json ghi UV chồng có chủ đích khi dùng atlas bảng màu và hai cặp mặt khuất. Đợt VN-01 đã thay mô hình cũ, xem báo cáo mới ở đầu trang.
 - Hình ảnh hiện thiên về mô hình cách điệu. Hoạt cảnh, hiệu ứng, biểu cảm, âm thanh tổng hợp và địa hình còn cần trau chuốt. Chưa có tự làm mờ vật che khuất. Chưa xác nhận toàn bộ luật nâng cao hoặc các tình huống không mô tả hết trong tài liệu cộng đồng.

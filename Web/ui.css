@@ -427,10 +427,12 @@ footer i {
 }
 .panel.studio {
   width: 22em;
-  top: 12vh;
-  max-height: 78vh;
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 94vh;
   left: 4vw;
-  padding: 1.7em;
+  padding: 1.55em;
+  gap: .78em;
 }
 .controls {
   position: absolute;

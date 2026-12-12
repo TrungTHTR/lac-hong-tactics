@@ -63,7 +63,9 @@ namespace Game.Presentation
         bool pause, busy, skip, loading;
         bool Cpu => mode == 1 && !game.data.local && S.side != game.data.human && S.result == 0;
         float[] xy = new float[264];
-        GameObject model; float spin;
+        GameObject model;
+        float spin, studioDistance, studioPitch;
+        bool revolving;
         Vector3 lastPos; Quaternion lastRot;
         void Start()
         {
@@ -168,7 +170,7 @@ namespace Game.Presentation
             var ext = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterial = field.skin;
+                r.sharedMaterial = n == 0 ? field.vietnam : field.skin;
                 ext.Encapsulate(r.bounds);
             }
             float scale = size / Mathf.Max(.001f, Mathf.Max(ext.size.x, ext.size.z, ext.size.y));
@@ -215,9 +217,16 @@ namespace Game.Presentation
             field.world.SetActive(false);
             field.studio.SetActive(true);
             model = Piece(n, (Kind)k, null, 2, 0);
-            spin = 150;
+            ResetStudio();
             Run(model, true);
             Emit("gallery");
+        }
+        void ResetStudio()
+        {
+            spin = 148;
+            studioPitch = Person(galleryKind) ? 11 : 29;
+            studioDistance = Person(galleryKind) ? 4.05f : 3.83f;
+            revolving = true;
         }
         void Clear()
         {
@@ -589,10 +598,29 @@ namespace Game.Presentation
                     skip = true;
                     return;
                 }
+                if (mode == 2 && !busy)
+                {
+                    if (cmd == "reset") ResetStudio();
+                    if (cmd == "spin") revolving = !revolving;
+                    if (cmd == "zoom") studioDistance = Mathf.Clamp(studioDistance + F(0) * .32f,1.65f,6);
+                    if (cmd == "inspect")
+                    {
+                        revolving = false;
+                        Run(model,false);
+                        Pose(model,"Travel",0);
+                        spin = F(0);
+                        studioPitch = F(1);
+                        studioDistance = Mathf.Clamp(F(2),1.65f,6);
+                    }
+                }
                 if (cmd == "drag")
                 {
                     if (mode == 2)
+                    {
+                        revolving = false;
                         spin += F(0);
+                        studioPitch = Mathf.Clamp(studioPitch + F(1), 3, 82);
+                    }
                     else
                     {
                         field.yaw += F(0);
@@ -666,10 +694,12 @@ namespace Game.Presentation
             if (mode == 2)
             {
                 if (busy) return;
-                spin += Time.deltaTime * 12;
+                if (revolving) spin += Time.deltaTime * 9;
                 if (model)
                     model.transform.rotation = Quaternion.Euler(0, spin, 0);
-                field.Aim(new Vector3(-.46f, .78f, 0), 0, 17, 4.8f);
+                float center = Person(galleryKind) ? Mathf.Lerp(1.46f,.93f,Mathf.InverseLerp(1.7f,3.8f,studioDistance)) :
+                    galleryKind == Kind.Plane ? .29f : galleryKind == Kind.Base ? .88f : .46f;
+                field.Aim(new Vector3(-studioDistance*.15f, center, 0), 0, studioPitch, studioDistance);
                 return;
             }
             if (!busy)

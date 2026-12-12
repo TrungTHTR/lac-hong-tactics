@@ -50,7 +50,7 @@ public static class Ship
         EditorSceneManager.SaveScene(sc, "Assets/Delta.unity");
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Delta.unity", true) };
         PlayerSettings.companyName = "Delta";
-        PlayerSettings.productName = "Commander Chess";
+        PlayerSettings.productName = "Lac Hong";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.stripEngineCode = false;

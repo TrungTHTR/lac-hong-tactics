@@ -199,9 +199,9 @@ function menu() {
   animating = false;
   if (music) musicFor("lobby");
   const resume = mem.auto && !mem.auto.finished;
-  main.innerHTML = `<section class="scene"><div class="mast">${crest}<span>${t("BỘ TƯ LỆNH", "FIELD COMMAND")}</span></div>
+  main.innerHTML = `<section class="scene"><div class="mast">${crest}<span>${t("CỜ TƯ LỆNH 3D", "COMMANDER CHESS 3D")}</span></div>
  <div class="tools">${ib("audio", silent ? t("Bật âm thanh", "Unmute") : t("Tắt âm thanh", "Mute"), "silent=!silent;volume();menu()")}${ib("settings", t("Cài đặt", "Settings"), "settings()")}${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div>
- <div class="hero"><h1>${t("CỜ TƯ LỆNH", "COMMANDER")}<sup>3D</sup></h1>
+ <div class="hero"><h1>LẠC HỒNG</h1>
  <div class="subtitle">${t("CHIẾN THUẬT THEO LƯỢT", "TURN-BASED TACTICS")}</div>
  <nav>${
    !ready
@@ -234,7 +234,7 @@ function menu() {
        ) +
        btn(t("Sổ tay luật chơi", "Field manual"), "manual()", "", "book")
  }
- </nav></div><footer><i></i>${t("Chơi nội bộ", "Local play")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>v0.1</span></footer></section>`;
+ </nav></div><footer><i></i>${t("Chơi nội bộ", "Local play")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 01</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -329,9 +329,23 @@ function manual() {
 function credits() {
   modal(
     t("Thông tin", "Credits"),
-    `<h3>Cờ Tư Lệnh 3D</h3><p>${t("Trò chơi dựa trên Cờ Tư Lệnh của Đại tá Nguyễn Quý Hải. Tham khảo luật cộng đồng tại cotulenh.vn.", "Based on Commander Chess by Nguyễn Quý Hải. Community rules reference at cotulenh.vn.")}</p><p>Unity · Blender · OpenAI ImageGen</p><small>${t("Bản thử nghiệm nội bộ", "Local playtest")}</small>`,
+    `<h3>Lạc Hồng · Cờ Tư Lệnh 3D</h3><p>${t("Trò chơi dựa trên Cờ Tư Lệnh của Đại tá Nguyễn Quý Hải. Tham khảo luật cộng đồng tại cotulenh.vn.", "Based on Commander Chess by Nguyễn Quý Hải. Community rules reference at cotulenh.vn.")}</p><p>Unity · Blender · OpenAI ImageGen</p><small>${t("Bản thử nghiệm nội bộ", "Local playtest")}</small>`,
     "narrow",
   );
+}
+let reviewOpened = false;
+function openReview() {
+  const link = new URLSearchParams(location.search);
+  if (reviewOpened || !unity || !ready || link.get("review") !== "vn") return;
+  reviewOpened = true;
+  const k = Number(link.get("kind"));
+  gallery = {nation: 0, kind: Number.isInteger(k) && k >= 0 && k < 11 ? k : 0};
+  showGallery();
+}
+function inspectModel() {
+  const human = [0,2,3,4].includes(gallery.kind);
+  const framing = {1:"166,21,3.64", 6:"138,27,3.15", 7:"138,26,3.58", 8:"138,31,3.61"};
+  cmd("inspect " + (human ? "157,8,1.97" : framing[gallery.kind] || "138,27,2.94"));
 }
 function showGallery() {
   wait(t("Đang tải mẫu", "Loading model"));
@@ -342,9 +356,10 @@ function galleryPage() {
   screenName = "gallery";
   dialog.innerHTML = "";
   labels.innerHTML = "";
-  main.innerHTML = `<section class="panel studio stack"><small>${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
+  main.innerHTML = `<section class="panel studio stack"><small>${gallery.nation === 0 ? t("MẪU VIỆT NAM", "VIETNAM PREVIEW") + "　·　" : ""}${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
  ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;showGallery()")}
- <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo chuột để xoay mô hình.", "Drag to rotate the model.")}</p>${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo để xoay và nghiêng. Cuộn để thu phóng.", "Drag to rotate and tilt. Scroll to zoom.")}</p>
+ <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;
@@ -645,7 +660,7 @@ function hud() {
 window.delta = (msg) => {
   switch (msg.type) {
     case "ready":
-      ready = true; setTimeout(apply, 0);
+      ready = true; setTimeout(() => {apply();openReview()}, 0);
       menu();
       break;
     case "gallery":
@@ -771,7 +786,7 @@ async function boot() {
           frameworkUrl: "Build/Build.framework.js.gz",
           codeUrl: "Build/Build.wasm.gz",
           companyName: "Delta",
-          productName: "Commander Chess",
+          productName: "Lac Hong",
           productVersion: "0.1", autoSyncPersistentDataPath: true,
           devicePixelRatio: Math.min(devicePixelRatio, 1.5),
         },
@@ -784,6 +799,7 @@ async function boot() {
         },
       );
       apply();
+      openReview();
     } catch (e) {
       fail(e);
     }

@@ -182,7 +182,8 @@ def rig():
   bone('Head',0,1.54,'Body')
   for q,t in [(-1,'L'),(1,'R')]:
    bone('Thigh'+t,q*.117,.935,'Root');bone('Leg'+t,q*.117,.516,'Thigh'+t)
-   bone('Arm'+t,q*.273,1.46,'Body');bone('Hand'+t,q*.273,1.177,'Arm'+t)
+   ax=q*(.237 if country==0 else .273)
+   bone('Arm'+t,ax,1.46,'Body');bone('Hand'+t,ax,1.177,'Arm'+t)
  B.ops.object.mode_set(mode='POSE')
  for b in o.pose.bones:
   b.rotation_mode='XYZ'
@@ -232,6 +233,10 @@ def fall(o):
  B.context.scene.frame_set(1)
 
 args=sys.argv[sys.argv.index('--')+1:]
+sys.path.insert(0,str(root/'Tools'))
+import vietnam
+if int(args[0])==0:
+ vietnam.atlas(root/'Assets/Resources/DongSon.png')
 for country in range(int(args[0]),int(args[1])):
  folder=dest/nations[country];folder.mkdir(parents=True,exist_ok=True);src=art/nations[country];src.mkdir(parents=True,exist_ok=True)
  report=[]
@@ -239,26 +244,30 @@ for country in range(int(args[0]),int(args[1])):
   if len(args)>2 and kind not in [int(i) for i in args[2:]]:continue
   B.ops.wm.read_factory_settings(use_empty=True);B.context.preferences.filepaths.save_version=0
   B.context.scene.frame_end=25;person=kind in [0,2,3,4];cloth=16+2*country
-  material=B.data.materials.new('Patina');material.use_nodes=True
-  tex=material.node_tree.nodes.new('ShaderNodeTexImage');tex.image=B.data.images.load(str(root/'Assets/Resources/Patina.png'))
+  surface='DongSon' if country==0 else 'Patina'
+  material=B.data.materials.new(surface);material.use_nodes=True
+  tex=material.node_tree.nodes.new('ShaderNodeTexImage');tex.image=B.data.images.load(str(root/'Assets/Resources'/(surface+'.png')))
   shader=material.node_tree.nodes.get('Principled BSDF');shader.inputs['Roughness'].default_value=.57
   material.node_tree.links.new(tex.outputs[0],shader.inputs[0])
   arm=rig();counts=[]
   for lod in range(3):
-   verts=[];faces=[];cols=[];bones={};human() if person else craft()
-   mesh=B.data.meshes.new(name+str(lod));mesh.from_pydata(verts,[],faces);mesh.update()
-   assert not mesh.validate()
-   uv=mesh.uv_layers.new()
-   for f,c in zip(mesh.polygons,cols):
-    f.use_smooth=len(f.vertices)==4 and lod<2
-    for ix in f.loop_indices:
-     x,y,z=verts[mesh.loops[ix].vertex_index]
-     uv.data[ix].uv=((c%8+.5+.38*sin(7*x+5*y))/8,1-(c//8+.5+.38*sin(4*z+2*y))/8)
+   if country==0:
+    mesh,bones=vietnam.Sculpt(lod,kind).build(name+str(lod))
+   else:
+    verts=[];faces=[];cols=[];bones={};human() if person else craft()
+    mesh=B.data.meshes.new(name+str(lod));mesh.from_pydata(verts,[],faces);mesh.update()
+    assert not mesh.validate()
+    uv=mesh.uv_layers.new()
+    for f,c in zip(mesh.polygons,cols):
+     f.use_smooth=len(f.vertices)==4 and lod<2
+     for ix in f.loop_indices:
+      x,y,z=verts[mesh.loops[ix].vertex_index]
+      uv.data[ix].uv=((c%8+.5+.38*sin(7*x+5*y))/8,1-(c//8+.5+.38*sin(4*z+2*y))/8)
    o=B.data.objects.new(name+'_LOD'+str(lod),mesh);B.context.collection.objects.link(o)
    o.parent=arm;o.data.materials.append(material)
    for key,inds in bones.items():o.vertex_groups.new(name=key).add(inds,1,'REPLACE')
    o.modifiers.new('Rig','ARMATURE').object=arm
-   if lod==0:
+   if lod==0 and country!=0:
     md=o.modifiers.new('Finish','SUBSURF');md.levels=1;md.render_levels=1
    B.context.view_layer.update()
    counts.append(len(o.evaluated_get(B.context.evaluated_depsgraph_get()).data.loop_triangles))
