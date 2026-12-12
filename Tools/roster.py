@@ -12,7 +12,10 @@ def shape(c,size,col,typ='box',rot=(0,0,0),taper=0,bone='Root'):
  if typ=='ball':
   h=[8,6,4][lod];rings=[(sin(i*pi/h),-cos(i*pi/h)) for i in range(1,h)]
  else:rings=[(.83,-1),(1,-.78),(1,.78),(.83,1)] if lod!=2 else [(1,-1),(1,1)]
- if typ=='box':
+ if typ=='trim':
+  line=[(-1,-1),(1,-1),(1,1),(-1,1)]
+  rings=[(1,-1),(1,1)]
+ elif typ=='box':
   line=[(-.78,-1),(.78,-1),(1,-.78),(1,.78),(.78,1),(-.78,1),(-1,.78),(-1,-.78)] if lod<2 else [(-1,-1),(1,-1),(1,1),(-1,1)]
  else:
   n=[16 if person else 22,12,7][lod];line=[(cos(2*pi*i/n),sin(2*pi*i/n)) for i in range(n)]
@@ -62,7 +65,7 @@ def human():
    limb((q*.145,-.17,1.389),(.049,.046,.285),0 if kind==2 else cloth+1,'Body',typ='box')
    limb((q*.208,0,.95),(.126,.25,.164),cloth+1,'Root',typ='box')
    if kind==0:limb((q*.195,-.024,1.514),(.18,.16,.045),8,'Body',typ='box')
-   for i in range(country%4+1):limb((q*.218,-.068+i*.039,1.14),(.02,.026,.048),8,'Body',typ='box')
+   for i in range(country%4+1):limb((q*.218,-.068+i*.039,1.14),(.02,.026,.048),8,'Body',typ='trim' if lod==0 and kind==0 else 'box')
  if kind==3:
   limb((0,-.044,1.51),(.41,.307,.102),6,'Body',typ='cyl')
   limb((.136,-.186,1.42),(.066,.042,.227),10,'Body',.14,'box')
@@ -73,6 +76,33 @@ def human():
   limb((0,.32,1.25),(.28,.09,.36),8,'Body',typ='box')
  if kind==0:
   for i in range(4):limb((0,-.153,1.13+i*.085),(.029,.042,.029),8,'Body')
+ # Close and middle distances only. Keep these details on the same UV sheet and rig.
+ if lod<2:
+  def trim(x,y,z,w,d,h,col,part='Body',angle=0):
+   shape((x,y,z),(w,d,h),col,'trim',(0,angle,0),bone=part)
+  for sign,tag in [(-1,'L'),(1,'R')]:
+   trim(.122*sign,-.205,1.302,.16,.031,.042,cloth,'Body')
+   trim(.122*sign,-.218,1.284,.028,.021,.027,8)
+   trim(.14*sign,-.2,1.422,.069,.045,.066,8 if kind==0 else 2)
+   trim(.282*sign,-.124,1.025,.167,.168,.064,0,'Hand'+tag)
+   trim(.117*sign,-.095,.522,.204,.127,.215,14 if kind!=4 else 1,'Leg'+tag)
+   trim(.117*sign,-.054,.019,.244,.396,.068,1,'Leg'+tag)
+   trim(.129*sign,.307,1.274,.046,.061,.481,0)
+   trim(.11*sign,-.166,1.469,.18,.052,.079,6 if kind==0 else cloth+1,'Body',-.47*sign)
+   if kind==4:
+    trim(.072*sign,-.17,1.745,.182,.079,.111,0,'Head')
+    trim(.072*sign,-.194,1.745,.15,.059,.083,11,'Head')
+   if kind==2:
+    trim(.149*sign,-.011,1.713,.084,.166,.227,0,'Head')
+    trim(.18*sign,-.011,1.713,.054,.135,.154,cloth,'Head')
+  if kind==0:
+   for j,col in enumerate([10,9,11]):
+    trim(.055+.028*j,-.202,1.359,.041,.035,.067,col)
+   trim(.085,-.205,1.319,.094,.038,.079,8)
+  if kind==3:
+   trim(-.08,-.197,1.386,.1,.076,.286,6,'Body',.39)
+  if kind==4:
+   for i in range(3):trim(.04*(i-1),.371,1.26,.041,.039,.255,1)
 def craft():
  a=cloth; b=a+1; v=country%4; w=country//4; span=1.08+.07*v
  if kind==1:
@@ -171,6 +201,36 @@ def rig():
     b.keyframe_insert('location',frame=f)
  B.ops.object.mode_set(mode='OBJECT');o.animation_data.action.name='Travel';B.context.scene.frame_set(1)
  return o
+def fall(o):
+ # Angular recoil, knees soften, shoulder contacts ground, gentle settle.
+ travel=o.animation_data.action
+ travel.use_fake_user=True
+ o.animation_data.action=None
+ for frame,tilt,lift,slide,chest,knee,arm,chin in [
+   (1,0,0,0,0,0,0,0),(4,-6,0,0,-13,13,22,-8),
+   (9,-23,-.046,.095,5,43,50,14),(14,-56,.06,.28,9,36,66,19),
+   (18,-88,.315,.47,1,22,38,13),(21,-83,.329,.5,0,15,32,8),
+   (25,-89,.294,.51,0,13,27,7)]:
+  for b in o.pose.bones:
+   t=b.name; sign=-1 if t.endswith('L') else 1
+   x=y=z=0
+   if t=='Root':
+    x=tilt
+    b.location=(0,lift,slide)
+    b.keyframe_insert('location',frame=frame)
+   if t=='Body':x=chest;y=arm*.15
+   if t=='Head':x=chin;y=-arm*.36
+   if t.startswith('Arm'):x=arm*(.37+.22*sign);z=sign*arm
+   if t.startswith('Hand'):x=arm*.52
+   if t.startswith('Thigh'):x=knee*(1+.28*sign);z=sign*arm*.21
+   if t.startswith('Leg'):x=-1.76*knee*(1+.28*sign)
+   b.rotation_euler=tuple(math.radians(n) for n in [x,y,z])
+   b.keyframe_insert('rotation_euler',frame=frame)
+ o.animation_data.action.name='Fall'
+ o.animation_data.action.use_fake_user=True
+ o.animation_data.action=travel
+ B.context.scene.frame_set(1)
+
 args=sys.argv[sys.argv.index('--')+1:]
 for country in range(int(args[0]),int(args[1])):
  folder=dest/nations[country];folder.mkdir(parents=True,exist_ok=True);src=art/nations[country];src.mkdir(parents=True,exist_ok=True)
@@ -202,12 +262,10 @@ for country in range(int(args[0]),int(args[1])):
     md=o.modifiers.new('Finish','SUBSURF');md.levels=1;md.render_levels=1
    B.context.view_layer.update()
    counts.append(len(o.evaluated_get(B.context.evaluated_depsgraph_get()).data.loop_triangles))
+  if person:fall(arm)
   B.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
-  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_use_nla_strips=False,path_mode='RELATIVE',use_mesh_modifiers=True)
+  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,path_mode='RELATIVE',use_mesh_modifiers=True)
   report.append([name,counts])
  existing=dict(json.loads((src/'metrics.json').read_text())) if (src/'metrics.json').exists() else {}
  existing.update(dict(report))
  (src/'metrics.json').write_text(json.dumps([[k,existing[k]] for k in names if k in existing]))
-
-
-

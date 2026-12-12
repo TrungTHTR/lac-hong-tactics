@@ -338,12 +338,13 @@ function showGallery() {
   cmd("gallery " + gallery.nation + "," + gallery.kind);
 }
 function galleryPage() {
+  animating = false;
   screenName = "gallery";
   dialog.innerHTML = "";
   labels.innerHTML = "";
   main.innerHTML = `<section class="panel studio stack"><small>${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
  ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;showGallery()")}
- <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo chuột để xoay mô hình.", "Drag to rotate the model.")}</p>${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo chuột để xoay mô hình.", "Drag to rotate the model.")}</p>${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;
@@ -735,7 +736,8 @@ document.onkeydown = (e) => {
   if (e.key === "Escape") {
     if (dialog.innerHTML) {
       if (!animating && !state?.result) closeModal();
-    } else if (screenName === "gallery") home();
+    } else if (screenName === "gallery" && animating) cmd("skip");
+    else if (screenName === "gallery") home();
     else if (state && !animating) pauseGame();
   }
   if (e.key === " " && animating) cmd("skip");

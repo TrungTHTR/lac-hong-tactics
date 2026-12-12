@@ -53,6 +53,7 @@ namespace Game.Presentation
         Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         Match game;
         Field field;
+        ActionFX effects;
         int frame, epoch, selected, mode; // menu, play, gallery, playback
         Move goal; List<Move> choices = new List<Move>();
         GameObject[] views = new GameObject[39];
@@ -70,6 +71,7 @@ namespace Game.Presentation
   WebGLInput.captureAllKeyboardInput=false;
 #endif
             field = new Field();
+            effects = new ActionFX(field.cam);
             Home();
         }
         void Home()
@@ -205,6 +207,9 @@ namespace Game.Presentation
                 yield break;
             }
             mode = 2;
+            galleryKind = (Kind)k;
+            galleryNation = n;
+            busy = false;
             field.lines.SetActive(false);
             field.cover.SetActive(false);
             field.world.SetActive(false);
@@ -216,6 +221,7 @@ namespace Game.Presentation
         }
         void Clear()
         {
+            effects.Hide();
             if (model)
                 Destroy(model);
             foreach (var o in views)
@@ -304,11 +310,169 @@ namespace Game.Presentation
             if (active)
             {
                 anim.wrapMode = WrapMode.Loop;
+                foreach (AnimationState track in anim)
+                    if (track.name.EndsWith("Travel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        anim.Play(track.name);
+                        return;
+                    }
                 anim.Play();
             }
             else
                 anim.Stop();
         }
+        static bool Person(Kind k) => k == Kind.Commander || k == Kind.Militia || k == Kind.Engineer || k == Kind.Infantry;
+        static void Pose(GameObject obj, string clip, float progress)
+        {
+            var anim = obj.GetComponentInChildren<Animation>();
+            if (anim)
+            foreach (AnimationState track in anim)
+            if (track.name.EndsWith(clip, StringComparison.OrdinalIgnoreCase) ||
+                (clip == "Travel" && anim.GetClipCount() == 1))
+            {
+                track.enabled = true;
+                track.weight = 1;
+                track.normalizedTime = Mathf.Clamp01(progress);
+                anim.Sample();
+                track.enabled = false;
+                return;
+            }
+            // A fallback for first-generation bundles with Travel only.
+            if (clip == "Fall")
+            {
+                var body = obj.transform.GetChild(0);
+                body.localRotation = Quaternion.Euler(-85 * progress, 0, 9 * progress);
+                body.localPosition = new Vector3(0,.13f,-.25f) * progress;
+            }
+        }
+
+        int galleryNation;
+        Kind galleryKind;
+        IEnumerator Demonstrate()
+        {
+            int token = epoch;
+            busy = true;
+            pause = skip = false;
+            Emit("animate");
+            model.SetActive(false);
+            field.studio.SetActive(false);
+            field.world.SetActive(true);
+            bool firing = galleryKind == Kind.Plane || galleryKind == Kind.Missile || galleryKind == Kind.Guard;
+            Kind actor = firing ? galleryKind : Kind.Plane;
+            Kind target = firing ? (actor == Kind.Guard ? Kind.Plane : Kind.Tank) : galleryKind;
+            Vector3 a = Pos(Stats.Cell(target == Kind.Navy ? "b4" : "d5"));
+            Vector3 b = Pos(Stats.Cell(target == Kind.Navy ? "b7" : "g5"));
+            views[1] = Piece(galleryNation, actor, null, .95f, 1);
+            views[2] = Piece(galleryNation, target, null, .91f, 2);
+            views[2].transform.position = b;
+            views[2].transform.rotation = Quaternion.LookRotation(a-b);
+            yield return Sequence(1, actor, a, b, false, 2, target, true, 0, true);
+            if (token != epoch) yield break;
+            Destroy(views[1]);
+            Destroy(views[2]);
+            field.world.SetActive(false);
+            field.studio.SetActive(true);
+            model.SetActive(true);
+            busy = false;
+            Emit("gallery");
+        }
+
+        IEnumerator Sequence(int id, Kind actor, Vector3 from, Vector3 to, bool advance,
+                             int victim, Kind target, bool removed, int counter, bool demo)
+        {
+            int token = epoch;
+            bool hit = victim != 0;
+            bool zoom = demo || (options.cinema && (removed || counter != 0));
+            bool human = Person(target), jet = actor == Kind.Plane;
+            bool projectile = jet || actor == Kind.Guard || actor == Kind.Missile;
+            var g = views[id];
+            var other = views[victim];
+            Vector3 dir = (to - from).normalized;
+            Vector3 rise = Vector3.up * (jet ? .65f : 0);
+            Vector3 launch = from + rise + dir * .19f;
+            Vector3 end = to + Vector3.up * (human ? .44f : .25f);
+            var orientation = Quaternion.LookRotation(dir);
+            var rest = hit ? other.transform.rotation : Quaternion.identity;
+            Level(id, 0);
+            if (hit) Level(victim, 0);
+            float time = 0;
+            float duration = demo ? 3.55f : zoom ? 2.6f : hit ? 1.18f : .64f;
+            bool fired = false, struck = false, answered = false;
+            while (time < 1 && !skip)
+            {
+                if (epoch != token) yield break;
+                if (pause) { yield return null; continue; }
+                time = Mathf.Min(1, time + Time.deltaTime * (demo ? 1 : options.speed) / duration);
+                float progress = Mathf.SmoothStep(0,1,time);
+                float travel = Mathf.SmoothStep(0,1,(time-.77f)/.23f);
+                float lift = Mathf.SmoothStep(0,1,time/.21f);
+                float age = (time-.43f)/.54f;
+                var held = Vector3.Lerp(from,launch,lift);
+                if (hit)
+                    g.transform.position = Vector3.Lerp(held, advance ? to : from,travel);
+                else
+                    g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
+                g.transform.rotation = orientation * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
+                Pose(g, "Travel", (time * duration * 1.7f) % 1);
+                if (zoom)
+                {
+                    float w = demo ? 1 : Mathf.SmoothStep(0,1,Mathf.Min(time,1-time)*6);
+                    float approach = Mathf.SmoothStep(0,1,(time-.29f)/.31f);
+                    if (counter != 0) approach *= .21f;
+                    float dist = Mathf.Lerp(2.38f+Vector3.Distance(from,to)*.91f,2.41f,approach);
+                    Vector3 frameTarget = Vector3.Lerp((to+from)*.5f,to,approach)+Vector3.up*(.53f-.2f*approach);
+                    var focus = Vector3.Lerp(field.focus,frameTarget,w);
+                    if (options.shake && age>0 && age<.19f && !human && removed)
+                        focus += UnityEngine.Random.insideUnitSphere*.031f*(1-age/.19f);
+                    float yaw = Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg-68+time*21;
+                    field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,26+4*approach,w), Mathf.Lerp(field.distance,dist,w));
+                }
+                effects.StartFrame(options.quality);
+                if (!fired && (!hit || time >= .18f))
+                {
+                    Sound(actor, hit ? 2 : 1);
+                    fired = true;
+                }
+                if (!hit)
+                    effects.Wake(g.transform.position,dir,actor,time);
+                else
+                {
+                    if (projectile) effects.Launch(launch+Vector3.up*.28f,end,actor,(time-.18f)/.25f);
+                    if (counter != 0)
+                    {
+                        var guard = game.frames[frame-1].units[counter];
+                        effects.Launch(Pos(guard.pos)+Vector3.up*.27f,launch+Vector3.up*.2f,guard.k,(time-.31f)/.24f);
+                        if (time >= .55f)
+                        {
+                            if (!answered) Sound(actor,4);
+                            answered = true;
+                            g.SetActive(false);
+                            effects.Impact(launch,(time-.55f)/.45f,true,false,false);
+                        }
+                    }
+                    if (age >= 0)
+                    {
+                        if (!struck) Sound(target,removed ? 4 : 3);
+                        struck = true;
+                        if (!removed)
+                            other.transform.rotation = Quaternion.AngleAxis(11*Mathf.Sin(age*14)*Mathf.Exp(-age*5),Vector3.Cross(Vector3.up,dir))*rest;
+                        else if (human)
+                        {
+                            Pose(other,"Fall",age*1.4f);
+                            if (demo) other.transform.position = to - Vector3.up * (.049f * Mathf.SmoothStep(0,1,age*2));
+                        }
+                        else if (age > .08f)
+                            other.SetActive(false);
+                        effects.Impact(to,age,removed && !human,human,target==Kind.Navy);
+                    }
+                }
+                effects.Show();
+                yield return null;
+            }
+            effects.Hide();
+            if (g.activeSelf) Pose(g,"Travel",0);
+        }
+
         IEnumerator Act(Move m)
         {
             busy = true;
@@ -341,70 +505,10 @@ namespace Game.Presentation
                 {
                     g = views[m.id] = Piece(a.side == 0 ? game.data.red : game.data.blue, a.k, null, .82f, m.id);
                 }
-                var from = Pos(a.pos);
-                var to = Pos(m.to);
-                var dir = (to - from).normalized;
-                g.transform.rotation = Quaternion.LookRotation(dir);
-                Run(g, true);
-                Level(a.id, 0);
-                Sound(a.k, hit ? 2 : 1);
-                bool zoom = options.cinema && hit;
-                float time = 0;
-                bool impact = false;
-                var particles = new List<GameObject>();
-                if (hit)
-                    Level(victim, 0);
-                while (time < 1 && !skip)
-                {
-                    if (epoch != token)
-                        yield break;
-                    if (pause)
-                    {
-                        yield return null;
-                        continue;
-                    }
-                    time = Mathf.Min(1, time + Time.deltaTime * options.speed / (zoom ? 1.52f : .63f));
-                    float t = Mathf.SmoothStep(0, 1, time);
-                    g.transform.position = Vector3.Lerp(from, to, S.units[a.id].pos == m.to ? t : .14f * Mathf.Sin(Mathf.PI * t));
-                    if (a.k == Kind.Plane)
-                    {
-                        g.transform.position += Vector3.up * Mathf.Sin(t * Mathf.PI) * .83f;
-                        g.transform.Rotate(0, 0, Mathf.Sin(t * 6) * .6f);
-                    }
-                    if (zoom)
-                    {
-                        float w = Mathf.SmoothStep(0, 1, Mathf.Min(1, Mathf.Min(time, 1 - time) * 5));
-                        var target = Vector3.Lerp(field.focus, (to + from) * .5f + Vector3.up * .34f, w);
-                        if (options.shake && time > .51f && time < .63f)
-                            target += UnityEngine.Random.insideUnitSphere * .033f;
-                        field.Aim(target, field.yaw + 27 * w, Mathf.Lerp(field.pitch, 28, w), Mathf.Lerp(field.distance, 3.5f + Vector3.Distance(from, to), w));
-                    }
-                    if (time >= .51f && !impact)
-                    {
-                        impact = true;
-                        if (hit)
-                            Sound(before.units[victim].k, S.units[victim].Alive ? 3 : 4);
-                        for (int j = 0; j < (options.quality == 0 ? 5 : 14); j++)
-                        {
-                            var p = field.Part(null, PrimitiveType.Cube, hit ? to : g.transform.position, Vector3.one * .064f, hit ? j % 2 == 0 ? "ffbd44" : "facb98" : a.k == Kind.Navy ? "baf5ea" : "cfb58b");
-                            particles.Add(p);
-                            Destroy(p, 1.1f);
-                        }
-                    }
-                    if (impact)
-                    for (int i = 0; i < particles.Count; i++)
-                    if (particles[i])
-                    {
-                        var p = particles[i].transform;
-                        float u = (time - .51f) * 2;
-                        p.position = (hit ? to : from) + new Vector3(Mathf.Cos(i * 5) * u * .64f, Mathf.Sin(u * 3.14f) * (.2f + i * .036f), Mathf.Sin(i * 5) * u * .64f);
-                        p.localScale = Vector3.one * (1 - u) * .1f;
-                    }
-                    yield return null;
-                }
-                foreach (var p in particles)
-                if (p)
-                    Destroy(p);
+                int counter = hit && !S.units[a.id].Alive ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
+                yield return Sequence(a.id, a.k, Pos(a.pos), Pos(m.to), S.units[a.id].pos == m.to,
+                    hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false);
+                if (epoch != token) yield break;
             }
             Draw();
             busy = false;
@@ -468,6 +572,11 @@ namespace Game.Presentation
                 if (cmd == "gallery")
                 {
                     StartCoroutine(Gallery((int)F(0), (int)F(1)));
+                    return;
+                }
+                if (cmd == "demo" && mode == 2 && !busy)
+                {
+                    StartCoroutine(Demonstrate());
                     return;
                 }
                 if (cmd == "pause")
@@ -556,6 +665,7 @@ namespace Game.Presentation
             }
             if (mode == 2)
             {
+                if (busy) return;
                 spin += Time.deltaTime * 12;
                 if (model)
                     model.transform.rotation = Quaternion.Euler(0, spin, 0);

@@ -3,11 +3,11 @@
   "lodRange": [
     [
       5768,
-      29632
+      29184
     ],
     [
       1376,
-      4940
+      5180
     ],
     [
       228,
@@ -17,17 +17,17 @@
   "effects": 180,
   "audio": 183,
   "bundles": {
-    "china.bundle": 8664534,
-    "france.bundle": 8073607,
-    "germany.bundle": 7469116,
-    "india.bundle": 8057593,
-    "israel.bundle": 8650631,
-    "japan.bundle": 9247510,
-    "south_korea.bundle": 7476704,
-    "soviet_union.bundle": 8666645,
-    "united_kingdom.bundle": 9261310,
-    "usa.bundle": 8062061,
-    "vietnam.bundle": 7472659
+    "china.bundle": 8796277,
+    "france.bundle": 8219684,
+    "germany.bundle": 7632360,
+    "india.bundle": 8214648,
+    "israel.bundle": 8792015,
+    "japan.bundle": 9391316,
+    "south_korea.bundle": 7634491,
+    "soviet_union.bundle": 8799120,
+    "united_kingdom.bundle": 9398632,
+    "usa.bundle": 8207776,
+    "vietnam.bundle": 7636021
   },
-  "coreBytes": 14176502
+  "coreBytes": 14204469
 }

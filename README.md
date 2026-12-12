@@ -10,6 +10,12 @@ Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệ
 4. Kéo chuột để xoay, giữ chuột phải và kéo để dịch chuyển, dùng con lăn để thu phóng. Chọn quân và điểm được tô sáng, xem lệnh rồi xác nhận. Nhấn Space để bỏ qua hoạt cảnh và Esc để mở menu.
 5. Trong trận, bấm Menu để lưu thủ công. Trên menu chính, **Lịch sử và xem lại** cho phép tải, xuất và nhập bản ghi JSON. Không xoá dữ liệu trang nếu chưa xuất các ván cần giữ. Trình duyệt và địa chỉ khác có kho lưu riêng.
 
+## Xem thử hiệu ứng
+
+Chọn **Phòng trưng bày**, chọn quốc gia và quân, rồi bấm **Xem hoạt cảnh**. Không quân, Phòng không và Tên lửa diễn cảnh tấn công. Các quân khác diễn phản ứng khi bị loại. Mỗi lần xem dùng hai mẫu riêng và không ghi vào ván đang lưu. Nhấn Space để bỏ qua. Cài đặt rung màn hình và âm lượng có hiệu lực trong phần xem thử.
+
+Trong trận, sát thương chưa đủ để loại quân chỉ làm quân rung nhẹ. Khi bị loại, bốn loại quân người chuyển sang hoạt cảnh ngã. Các mẫu còn lại có chớp sáng, khói và mảnh lửa. Tắt lưới và dùng con lăn để nhìn sát mặt nước, bờ đá và tre ven bàn.
+
 Hai bản ghi mẫu nằm trong thư mục samples của ZIP, hoặc QA/samples trong mã nguồn. Mở **Lịch sử và xem lại → Nhập ván đã lưu**, chọn classic.json hoặc tactical.json, sau đó nhấn **Xem lại** ở màn hình kết quả.
 
 Khi cần thử trong mạng nội bộ tin cậy, dừng máy chủ trên bằng Ctrl+C rồi chạy `python Tools/serve.py --lan`. Mở địa chỉ IP của máy chủ với cổng 8765 từ máy còn lại. Chế độ này chỉ phục vụ file game, mỗi trình duyệt chơi độc lập.
@@ -34,7 +40,7 @@ python Tools/serve.py
 
 Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để phát lại 20 bài và mở lần lượt 121 mẫu bằng trình duyệt.
 
-Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
+Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Dùng `node Tools/review.cjs` để quay video WebM từ canvas, kiểm tra sự kiện và chụp các cảnh tiêu biểu vào QA. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
 
 ## Tái tạo tài nguyên
 

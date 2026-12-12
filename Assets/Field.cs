@@ -24,7 +24,7 @@ namespace Game.Presentation
             return m;
         }
         Dictionary<string, Material> paints = new Dictionary<string, Material>();
-        Material Paint(string hex)
+        public Material Paint(string hex)
         {
             if (!paints.TryGetValue(hex, out var m))
             {
@@ -98,24 +98,25 @@ namespace Game.Presentation
             sun.shadowStrength = .65f;
             sun.shadowBias = .05f;
             RenderSettings.sun = sun;
-            Box(world, 0, -.48f, 0, 55, .78f, 50, "28737c");
+            var road=DeltaLandscape.Grain(this,"755135","bba679",1,4);
+            road.SetTextureScale("_BaseMap",new Vector2(.5f,12));
+            paints["b6a576"]=road;
             for (int q = -1; q <= 1; q += 2)
             {
-                Box(world, 7, -.38f, q * 9.2f, 20, .76f, 17.69f, "849558");
-                Box(world, 7, -.17f, q * 9.16f, 20.3f, .28f, 17.79f, "b8a576");
+
+                Box(world, 7, -.17f, q * 9.16f, 20.3f, .28f, 17.79f, "938357");
                 for (int i = 0; i < 95; i++)
                 {
                     float z = q * (.46f + i * .102f), x = -3 + Random.Range(-.1f, .12f);
-                    Box(world, x, -.073f, z, .38f, .139f, .17f, i % 3 == 0 ? "bdad77" : "aba36b", i * 28);
+                    Box(world, x, -.073f, z, .38f, .139f, .17f, i % 3 == 0 ? "988859" : "807048", i * 28);
                 }
-                for (int i = 0; i < 13; i++)
-                    Box(world, -2.9f + i * .72f, -.066f, q * .318f, .89f, .091f, .22f, "d1b383", Random.Range(-6, 6));
+
                 for (int i = 0; i < 2; i++)
                 {
                     float x = 2 * i;
                     Box(world, x, .005f, q * 7, .44f, .012f, 13.2f, "b6a576");
                     for (int j = -1; j <= 1; j += 2)
-                        Box(world, x + j * .132f, .014f, q * 7, .039f, .008f, 13.2f, "c9b283");
+                        Box(world, x + j * .132f, .014f, q * 7, .039f, .008f, 13.2f, "ad9565");
                     for (int j = 0; j < 7; j++)
                         Box(world, x, .023f, q * (.035f + j * .075f), .79f, .043f, .067f, j % 2 == 0 ? "936740" : "ad8156");
                     for (int j = -1; j <= 1; j += 2)
@@ -123,35 +124,6 @@ namespace Game.Presentation
                         Box(world, x + j * .37f, .104f, q * .25f, .044f, .058f, .5f, "67442e");
                         Box(world, x + j * .37f, .08f, q * .34f, .073f, .29f, .081f, "523e2a");
                     }
-                }
-            }
-            for (int i = 0; i < 340; i++)
-            {
-                float x = Random.Range(-12f, 11f), z = Random.Range(-10f, 10f);
-                if (x < -3.35f || Mathf.Abs(z) < .245f)
-                    Box(world, x, -.084f, z, Random.Range(.09f, .72f), .012f, .017f, i % 4 == 0 ? "73b2a7" : "448e92");
-            }
-            for (int i = 0; i < 1350; i++)
-            {
-                float x = Random.Range(-2.9f, 10f), z = Random.Range(-11f, 11f);
-                if (Mathf.Abs(z) < .53f || Mathf.Abs(x) < .28f || Mathf.Abs(x - 2) < .28f)
-                    continue;
-                bool edge = x > 5.8f || Mathf.Abs(z) > 6.2f;
-                if (edge && i % 3 == 0)
-                {
-                    float h = Random.Range(.39f, 1.32f);
-                    Box(world, x, h * .45f, z, .085f, h, .085f, "56452f");
-                    for (int j = 0; j < 7; j++)
-                    {
-                        var f = Part(world.transform, PrimitiveType.Cube, new Vector3(x, h, z), new Vector3(.128f, .048f, .7f * h), j % 3 == 0 ? "668038" : "315b3e");
-                        f.transform.rotation = Quaternion.Euler(Random.Range(7, 46), 51 * j, 0);
-                        f.transform.position += f.transform.forward * .29f * h;
-                    }
-                }
-                else
-                {
-                    float w = Random.Range(.024f, .13f);
-                    Box(world, x, .007f, z, w, Random.Range(.016f, .042f), w * .52f, i % 3 == 0 ? "9ea95b" : "6b8544", i * 55);
                 }
             }
             for (int x = -5; x <= 5; x++)
@@ -167,6 +139,7 @@ namespace Game.Presentation
                     Box(cover, v.x + .33f, .093f + j * .083f, v.z, .125f, .09f, .56f, "675e41", 2);
             }
             Batch(world);
+            new DeltaLandscape(this);
             Batch(lines);
             Batch(cover);
             Part(studio.transform, PrimitiveType.Cylinder, new Vector3(0, -.21f, 0), new Vector3(3, .19f, 3), "19303a");
@@ -175,6 +148,7 @@ namespace Game.Presentation
         }
         public void Aim(Vector3 target, float angle, float tilt, float dist)
         {
+            cam.backgroundColor = studio.activeSelf ? new Color(.045f,.091f,.112f) : new Color(.69f,.81f,.85f);
             cam.transform.rotation = Quaternion.Euler(tilt, angle, 0);
             cam.transform.position = target - cam.transform.forward * dist;
         }

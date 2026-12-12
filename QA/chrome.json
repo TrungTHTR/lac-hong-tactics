@@ -5,28 +5,28 @@
    1080
   ],
   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 (0x00001C20) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-  "fps": 114.32279966054745,
-  "p95": 12.199999999254942,
-  "heap": 18358824,
+  "fps": 126.69932027184406,
+  "p95": 10.900000000372529,
+  "heap": 29582994,
   "metrics": {
-   "totalWASMHeapSize": 100466688,
-   "usedWASMHeapSize": 84100704,
-   "totalJSHeapSize": 19988092,
-   "usedJSHeapSize": 18358824,
-   "pageLoadTime": 6763,
-   "pageLoadTimeToFrame1": 6841,
-   "fps": 73.62038874758059,
-   "movingAverageFps": 73.62038874758059,
-   "assetLoadTime": 1099,
-   "webAssemblyStartupTime": 1079.7999999988824,
-   "codeDownloadTime": 83,
-   "gameStartupTime": 1755,
-   "numJankedFrames": 18
+   "totalWASMHeapSize": 144703488,
+   "usedWASMHeapSize": 126850368,
+   "totalJSHeapSize": 30912502,
+   "usedJSHeapSize": 29582994,
+   "pageLoadTime": 3391,
+   "pageLoadTimeToFrame1": 3516,
+   "fps": 87.46023146206042,
+   "movingAverageFps": 87.46023146206042,
+   "assetLoadTime": 1177,
+   "webAssemblyStartupTime": 1106.1000000014901,
+   "codeDownloadTime": 129,
+   "gameStartupTime": 2058,
+   "numJankedFrames": 19
   },
   "state": 3,
   "timings": {
-   "menu": 10090,
-   "board": 14822
+   "menu": 7107,
+   "board": 11410
   }
  },
  "errors": [],
@@ -44,7 +44,7 @@
   [
    200,
    "http://127.0.0.1:8765/game.js",
-   "32144"
+   "33417"
   ],
   [
    200,
@@ -59,17 +59,17 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.framework.js.gz",
-   "92414"
-  ],
-  [
-   200,
-   "http://127.0.0.1:8765/Build/Build.data.gz",
-   "2386229"
+   "92439"
   ],
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9206344"
+   "9228225"
+  ],
+  [
+   200,
+   "http://127.0.0.1:8765/Build/Build.data.gz",
+   "2391330"
   ],
   [
    200,
@@ -94,7 +94,7 @@
   [
    200,
    "http://127.0.0.1:8765/Packs/vietnam.bundle",
-   "7472659"
+   "7636021"
   ],
   [
    200,
@@ -184,12 +184,12 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.framework.js.gz",
-   "92414"
+   "92439"
   ],
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9206344"
+   "9228225"
   ],
   [
    206,
@@ -264,7 +264,7 @@
   [
    200,
    "http://127.0.0.1:8765/Packs/usa.bundle",
-   "8062061"
+   "8207776"
   ],
   [
    206,

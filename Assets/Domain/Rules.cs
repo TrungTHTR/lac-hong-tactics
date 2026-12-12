@@ -69,16 +69,17 @@ namespace Game.Rules
             return true;
         }
         // Abstract board zones only. A covered destination allows an exchange, never a landing.
-        static bool Zone(State s, int p, int team)
+        static bool Zone(State s, int p, int team) => Protector(s, p, team) != 0;
+        public static int Protector(State s, int p, int team)
         {
             foreach (var u in s.units)
             if (u.Alive && u.side != team && u.carrier == 0 && (u.k == Guard || u.k == Navy || u.k == Missile))
             {
                 int dx = Math.Abs(u.pos % 11 - p % 11), dy = Math.Abs(u.pos / 11 - p / 11);
                 if (dx + dy > 0 && (dx + dy == 1 || u.k == Missile && dx + dy <= 2))
-                    return true;
+                    return u.id;
             }
-            return false;
+            return 0;
         }
         static bool CanStop(Kind k, int p) => k == Navy ? Water(p) : !Sea(p);
         static bool Cross(Kind k, int a, int b)

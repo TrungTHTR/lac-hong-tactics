@@ -1,0 +1,74 @@
+{
+  "demos": [
+    "plane",
+    "guard",
+    "engineer",
+    "navy"
+  ],
+  "errors": [],
+  "events": [
+    [
+      9,
+      2
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      9,
+      4
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      10,
+      4
+    ]
+  ],
+  "camera": [
+    {
+      "lesson": 7,
+      "cinema": true,
+      "changed": false
+    },
+    {
+      "lesson": 4,
+      "cinema": true,
+      "changed": true
+    },
+    {
+      "lesson": 1,
+      "cinema": true,
+      "changed": true
+    },
+    {
+      "lesson": 4,
+      "cinema": false,
+      "changed": false
+    },
+    {
+      "lesson": 0,
+      "cinema": true,
+      "changed": false
+    }
+  ],
+  "video": [
+    1280,
+    720
+  ]
+}

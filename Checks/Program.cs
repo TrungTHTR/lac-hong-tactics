@@ -57,6 +57,14 @@ class Tests
             s = r.Apply(s, mv);
             Check(s.Key() == p.Key() && s.units[b].hp == (t ? 2 : 0) && s.units[a].pos == Cell("e6"), "damage");
             s = Pair(t);
+            a = s.Add(Plane, 0, Cell("e3"));
+            b = s.Add(Tank, 1, Cell("e5"));
+            var defender = s.Add(Guard, 1, Cell("d5"));
+            Check(BoardRules.Protector(s, Cell("e5"), 0) == defender, "counter animation source");
+            Check(BoardRules.Protector(s, Cell("e5"), 1) == 0, "no friendly counter");
+            s = r.Apply(s, new Move(a, Cell("e5"), Order.Stay));
+            Check(!s.units[a].Alive && s.units[b].Alive == t && s.units[defender].Alive, "exchange and surviving target");
+            s = Pair(t);
             a = s.Add(Infantry, 0, Cell("g11"));
             s.units[2].hp = 1;
             Check(r.Apply(s, new Move(a, Cell("g12"), Order.Capture)).result == Result.Red, "win");

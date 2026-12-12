@@ -28,6 +28,38 @@ for k,f in enumerate([392,165,294,349,262,82,98,220,147,440,110]):
 for i,h in enumerate([523,392,659,294,784]):
  for m in range(3):
   t=np.arange(sr//2)/sr;save(f'11-{i}-{m}',(.24*tone(h+m*4,t)+.23*tone(1.5*h,t))*burst(t,.1))
+# Re-render the action cues with independent noise so edits leave the score unchanged.
+score_rng=rng
+for k in range(11):
+ for v in range(3):
+  rng=np.random.default_rng(1076+31*k+v)
+  t=np.arange(int(sr*1.16))/sr
+  low=noise(t,136)
+  grit=noise(t,13)
+  bend=1+.04*(v-1)+.011*k
+  if k in (0,2,3,4):
+   # Soft clothing rustle followed by contact with the ground.
+   u=np.maximum(0,t-.48)
+   x=.075*grit*np.sin(np.pi*np.minimum(1,t/.57))**2
+   x+=(.26*low+.23*tone(81*bend/(1+u),u))*burst(u,.103)
+  else:
+   x=.29*low*burst(t,.36)+.17*grit*burst(t,.15)
+   x+=.42*tone(bend*(51*t+.93*(1-np.exp(-34*t))),1)*burst(t,.26)
+   for j in range(9):
+    u=np.maximum(0,t-rng.uniform(.12,.72))
+    x+=(.08*grit+.08*tone(rng.uniform(480,1360),u))*burst(u,.023)
+   x=.89*np.tanh(x*1.4)
+  save(f'{k}-4-{v}',x)
+  if k in (7,8,9):
+   t=t[:int(.67*sr)]
+   x=np.zeros_like(t)
+   for j in range({7:4,8:1,9:2}[k]):
+    u=np.maximum(0,t-j*(.074 if k==7 else .15))
+    hiss=noise(t,6)
+    if k==7:x+=(.36*hiss+.33*tone(241*bend/(1+7*u),u))*burst(u,.036)
+    else:x+=(.11*hiss+.15*noise(t,32)+.14*tone((660+32*k)*bend/(1+1.8*u),u))*burst(u,.22)
+   save(f'{k}-2-{v}',.93*np.tanh(x))
+rng=score_rng
 for loop in ['lobby','match','ambient']:
  t=np.arange(sr*24)/sr;x=noise(t,120)*.032*(.65+.28*tone(.25,t))
  if loop!='ambient':

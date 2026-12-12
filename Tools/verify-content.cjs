@@ -3,7 +3,7 @@ const fs=require("node:fs")
 ;(async()=>{
   const browser=await chromium.launch({channel:"chrome",headless:true,args:["--enable-webgl","--disable-background-timer-throttling"]})
   const page=await browser.newPage({viewport:{width:1280,height:800}})
-  const errors=[], report={lessons:0, puzzles:0, gallery:0, errors}
+  const errors=[], report={lessons:0, puzzles:0, gallery:0, previews:0, errors}
   page.on("pageerror",e=>errors.push(e.message))
   page.on("console",m=>{if(m.type()==="error"||/Exception|Failed to load/i.test(m.text())) errors.push(m.text())})
   const save=()=>fs.writeFileSync("QA/interaction.json",JSON.stringify(report,null,2))
@@ -53,6 +53,13 @@ const fs=require("node:fs")
         await wait('screenName==="gallery" && !dialog.innerHTML')
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
         report.gallery++
+        if(n===0) {
+          await page.getByRole("button",{name:"Preview action"}).click()
+          await wait("animating")
+          await page.keyboard.press("Space")
+          await wait('!animating && screenName==="gallery"')
+          report.previews++
+        }
       }
       save()
     }
