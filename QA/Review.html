@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lạc Hồng · Duyệt mẫu Việt Nam</title>
+<style>
+*{box-sizing:border-box}body{background:#0b171c;color:#ece9dc;font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1560px;padding:3vw}
+header,nav,.pair{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+small{color:#ecbf78;font-weight:bold;letter-spacing:.16em}h1{font-size:clamp(22px,3vw,42px);margin:6px 0 16px}
+a,button{color:inherit;font:inherit;background:#122831;padding:9px 16px;border:1px solid #32464b;border-radius:6px;text-decoration:none;cursor:pointer}
+button[aria-pressed=true],a:hover,button:hover{background:#e2b777;color:#08181e}figure{margin:12px 0;flex:1;min-width:min(400px,100%)}
+img,video{width:100%;display:block;border-radius:6px}video{max-height:74vh;background:#081217}figcaption{font-size:14px;font-weight:bold;color:#e2b777;margin:8px 0}
+p{color:#b3c6c7}.pair a{display:block;padding:0;overflow:hidden}section{margin-top:2em;border-top:1px solid #34454b;padding:16px 0}.portraits{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr))}
+</style>
+<header><div><small>LẠC HỒNG　 /　 VIỆT NAM　 02</small><h1>Tạo hình và chuyển động</h1></div>
+<a href="http://127.0.0.1:8765/?review=vn&amp;kind=2">Mở phòng trưng bày ↗</a></header>
+<nav></nav><div class="pair" id="compare"></div>
+<p>Ảnh WebGL ở cùng chế độ xem. Tư thế và hướng nhìn thay đổi theo hoạt cảnh. Bấm ảnh để xem kích thước gốc.</p>
+<section><small>01　 /　 ĐỨNG NGHỈ VÀ ĐI BỘ</small>
+<p>Xem ánh mắt, chuyển động vai, cách đặt chân và chất liệu khi quay mẫu. Đoạn này chỉ thu hình.</p>
+<video controls muted playsinline preload="metadata" src="motion.webm"></video>
+<figure><figcaption>Blender　·　Sáu tư thế theo khung hình</figcaption><a href="poses.png"><img src="poses.png" alt="Đứng, đổi chân, ngả người và tiếp đất"></a></figure></section>
+<section><small>02　 /　 CHÂN DUNG</small><div class="portraits"></div></section>
+<section><small>03　 /　 HOẠT CẢNH TRONG TRẬN</small><p>Chuyển cảnh, phản ứng khi bị loại và âm thanh.</p>
+<video controls preload="metadata" src="review.webm"></video></section>
+<section><small>04　 /　 ĐỘI HÌNH VIỆT NAM</small><div id="lineup"></div></section>
+<script>
+function figure(src,title){
+  return '<figure><figcaption>'+title+'</figcaption><a href="'+src+'" target="_blank"><img src="'+src+'" alt="'+title+'"></a></figure>'
+}
+const names=["Tư lệnh","Bộ binh","Xe tăng","Không quân"]
+;["Commander-detail","Infantry","Tank-detail","Plane-detail"].forEach((key,i)=>{
+  const b=document.createElement("button")
+  b.textContent=names[i]
+  b.onclick=()=>{
+    document.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))
+    document.querySelector("#compare").innerHTML=figure("comparison/"+key+".jpg","VN-01　·　"+names[i])+figure("vn/"+key+".jpg","VN-02　·　"+names[i])
+  }
+  document.querySelector("nav").append(b)
+  if(!i)b.click()
+})
+document.querySelector(".portraits").innerHTML=["Commander","Infantry","Militia","Engineer"].map((k,i)=>figure("vn/"+k+"-portrait.jpg",["Tư lệnh","Bộ binh","Dân quân","Công binh"][i])).join("")
+document.querySelector("#lineup").innerHTML=figure("vietnam-0.png","Blender · 11 mẫu cận cảnh")+figure("vn/Board.jpg","WebGL · Toàn bàn")
+</script></html>

@@ -1,5 +1,5 @@
 """Render the Vietnamese lineup directly from editable Blender meshes."""
-import bpy as b, pathlib, math
+import bpy as b, pathlib, math, sys
 from mathutils import Matrix,Vector
 root=pathlib.Path.cwd()
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -40,28 +40,68 @@ def label(pos,name,size,color):
     ob.location=pos
 roster='Commander Infantry Militia Engineer Tank Artillery Guard Missile Plane Navy Base'.split()
 titles='Tư lệnh|Bộ binh|Dân quân|Công binh|Xe tăng|Pháo binh|Phòng không|Tên lửa|Không quân|Hải quân|Sở chỉ huy'.split('|')
-for level in (0,2):
-    objects=[]
-    for i,name in enumerate(roster):
+def poses():
+    cam.ortho_scale=14
+    sc.render.resolution_x=2240
+    sc.render.resolution_y=1552
+    columns=[('Idle',24,'Đứng nghỉ'),('Travel',1,'Chạm gót'),('Travel',8,'Chuyển trọng tâm'),
+             ('Travel',13,'Đổi chân'),('Fall',13,'Ngả người'),('Fall',31,'Tiếp đất')]
+    for j,(_,frame,title) in enumerate(columns):
+        label(((j-2.5)*2.18+.24,4.38,2),title,.204,(1,.729,.319))
+    for row,name in enumerate(roster[:4]):
         path=root/'ArtSource'/'vietnam'/(name+'.blend')
         with b.data.libraries.load(str(path)) as (av,out):
-            out.objects=[k for k in av.objects if k.endswith('_LOD'+str(level))]
-        ob=out.objects[0]
-        objects.append(ob)
-        sc.collection.objects.link(ob)
-        ob.parent=None
-        ob.modifiers.clear()
-        x=(i%4-1.5)*3.2
-        y=(1-i//4)*3.2+.14
-        M=Matrix.Rotation(-1.42 if i<4 else -.995,4,'X')@Matrix.Rotation(-.45 if i<4 else -.704,4,'Z')
-        ext=list(zip(*[M@v.co for v in ob.data.vertices]))
-        center=Vector([(max(a)+min(a))/2 for a in ext])
-        scale=2.49/max(max(a)-min(a) for a in ext[:2])
-        ob.matrix_world=Matrix.Translation(Vector((x,y,0))-scale*center)@Matrix.Scale(scale,4)@M
-        if level==0:label((x,y-1.578,2),titles[i],.223,(.91,.884,.79))
-    if level==0:
-        label((4.8,-2.9,2),'LẠC HỒNG',.44,(1,.696,.258))
-        label((4.8,-3.35,2),'VIỆT NAM    /    01',.16,(.82,.861,.84))
-    sc.render.filepath=str(root/'QA'/('vietnam-'+str(level)+'.png'))
+            out.objects=[name+'_LOD0','Rig']
+            out.actions=['Idle','Travel','Fall']
+        ob,rig=out.objects
+        for item in (ob,rig):
+            sc.collection.objects.link(item)
+        clips=dict(zip(('Idle','Travel','Fall'),out.actions))
+        y=2.155-row*2.22
+        label((-6.06,y-.18,2),titles[row],.167,(.91,.884,.79))
+        for j,(clip,f,_) in enumerate(columns):
+            rig.animation_data.action=clips[clip]
+            sc.frame_set(f)
+            graph=b.context.evaluated_depsgraph_get()
+            data=b.data.meshes.new_from_object(ob.evaluated_get(graph),depsgraph=graph)
+            sample=b.data.objects.new(name+str(j),data)
+            sc.collection.objects.link(sample)
+            M=Matrix.Rotation(-math.pi/2,4,'X')@Matrix.Rotation(-(.4 if j==0 else 1.27),4,'Z')
+            xs=[(M@v.co).x for v in data.vertices]
+            x=(j-2.5)*2.18+.24
+            sample.matrix_world=Matrix.Translation(Vector((x-(max(xs)+min(xs))*.5,y,0)))@M
+            b.ops.mesh.primitive_cube_add(size=1,location=(x,y-.015,-1))
+            line=b.context.object
+            line.dimensions=(2.065,.009,.009)
+        ob.hide_render=rig.hide_render=True
+    sc.render.filepath=str(root/'QA'/'poses.png')
     b.ops.render.render(write_still=True)
-    for ob in objects:ob.hide_render=True
+
+if 'poses' in sys.argv:
+    poses()
+else:
+    for level in (0,2):
+        objects=[]
+        for i,name in enumerate(roster):
+            path=root/'ArtSource'/'vietnam'/(name+'.blend')
+            with b.data.libraries.load(str(path)) as (av,out):
+                out.objects=[k for k in av.objects if k.endswith('_LOD'+str(level))]
+            ob=out.objects[0]
+            objects.append(ob)
+            sc.collection.objects.link(ob)
+            ob.parent=None
+            ob.modifiers.clear()
+            x=(i%4-1.5)*3.2
+            y=(1-i//4)*3.2+.14
+            M=Matrix.Rotation(-1.42 if i<4 else -.995,4,'X')@Matrix.Rotation(-.45 if i<4 else -.704,4,'Z')
+            ext=list(zip(*[M@v.co for v in ob.data.vertices]))
+            center=Vector([(max(a)+min(a))/2 for a in ext])
+            scale=2.49/max(max(a)-min(a) for a in ext[:2])
+            ob.matrix_world=Matrix.Translation(Vector((x,y,0))-scale*center)@Matrix.Scale(scale,4)@M
+            if level==0:label((x,y-1.578,2),titles[i],.223,(.91,.884,.79))
+        if level==0:
+            label((4.8,-2.9,2),'LẠC HỒNG',.44,(1,.696,.258))
+            label((4.8,-3.35,2),'VIỆT NAM    /    02',.16,(.82,.861,.84))
+        sc.render.filepath=str(root/'QA'/('vietnam-'+str(level)+'.png'))
+        b.ops.render.render(write_still=True)
+        for ob in objects:ob.hide_render=True

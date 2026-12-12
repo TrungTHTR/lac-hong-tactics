@@ -184,7 +184,19 @@ def rig():
    bone('Thigh'+t,q*.117,.935,'Root');bone('Leg'+t,q*.117,.516,'Thigh'+t)
    ax=q*(.237 if country==0 else .273)
    bone('Arm'+t,ax,1.46,'Body');bone('Hand'+t,ax,1.177,'Arm'+t)
+   if country==0:
+    for joint in ('Thigh','Leg'):
+     b=arm.edit_bones[joint+t];b.head.x=b.tail.x=q*.109
+    bone('Foot'+t,q*.109,.155,'Leg'+t)
+    bone('Wrist'+t,q*.233,.944,'Hand'+t)
+    b=arm.edit_bones['Wrist'+t];b.head.y=b.tail.y=-.115
+  if country==0:bone('Blink',0,1.669,'Head')
  B.ops.object.mode_set(mode='POSE')
+ if person and country==0:
+  import vn_motion
+  vn_motion.animate(o,kind)
+  B.ops.object.mode_set(mode='OBJECT');B.context.scene.frame_end=97;B.context.scene.frame_set(1)
+  return o
  for b in o.pose.bones:
   b.rotation_mode='XYZ'
   for f in range(1,26,3):
@@ -265,13 +277,18 @@ for country in range(int(args[0]),int(args[1])):
       uv.data[ix].uv=((c%8+.5+.38*sin(7*x+5*y))/8,1-(c//8+.5+.38*sin(4*z+2*y))/8)
    o=B.data.objects.new(name+'_LOD'+str(lod),mesh);B.context.collection.objects.link(o)
    o.parent=arm;o.data.materials.append(material)
-   for key,inds in bones.items():o.vertex_groups.new(name=key).add(inds,1,'REPLACE')
+   if person and country==0:vietnam.vn_tailor.bind(o,bones)
+   else:
+    for key,inds in bones.items():o.vertex_groups.new(name=key).add(inds,1,'REPLACE')
    o.modifiers.new('Rig','ARMATURE').object=arm
    if lod==0 and country!=0:
     md=o.modifiers.new('Finish','SUBSURF');md.levels=1;md.render_levels=1
    B.context.view_layer.update()
    counts.append(len(o.evaluated_get(B.context.evaluated_depsgraph_get()).data.loop_triangles))
-  if person:fall(arm)
+  if person and country==0:
+   import vn_motion
+   vn_motion.ground(arm,B.data.objects[name+'_LOD0'])
+  elif person:fall(arm)
   B.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
   B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,path_mode='RELATIVE',use_mesh_modifiers=True)
   report.append([name,counts])

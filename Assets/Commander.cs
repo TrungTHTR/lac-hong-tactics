@@ -170,7 +170,7 @@ namespace Game.Presentation
             var ext = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterial = n == 0 ? field.vietnam : field.skin;
+                r.sharedMaterial = n == 0 ? (Person(k) ? field.uniform : field.vietnam) : field.skin;
                 ext.Encapsulate(r.bounds);
             }
             float scale = size / Mathf.Max(.001f, Mathf.Max(ext.size.x, ext.size.z, ext.size.y));
@@ -218,7 +218,7 @@ namespace Game.Presentation
             field.studio.SetActive(true);
             model = Piece(n, (Kind)k, null, 2, 0);
             ResetStudio();
-            Run(model, true);
+            Run(model, n == 0 && Person(galleryKind) ? "Idle" : "Travel");
             Emit("gallery");
         }
         void ResetStudio()
@@ -267,7 +267,7 @@ namespace Game.Presentation
                 }
                 g.transform.position = Pos(u.pos);
                 g.transform.rotation = Quaternion.Euler(0, u.side == 0 ? 180 : 0, 0);
-                Run(g, false);
+                if (Person(u.k)) Run(g, "Idle", u.id * .381966f % 1);
             }
             Marks();
         }
@@ -311,24 +311,21 @@ namespace Game.Presentation
             Marks();
             Notify();
         }
-        void Run(GameObject o, bool active)
+        static bool Run(GameObject o, string clip, float phase = 0)
         {
             var anim = o.GetComponentInChildren<Animation>();
-            if (!anim)
-                return;
-            if (active)
-            {
-                anim.wrapMode = WrapMode.Loop;
-                foreach (AnimationState track in anim)
-                    if (track.name.EndsWith("Travel", StringComparison.OrdinalIgnoreCase))
-                    {
-                        anim.Play(track.name);
-                        return;
-                    }
-                anim.Play();
-            }
-            else
-                anim.Stop();
+            if (!anim) return false;
+            foreach (AnimationState track in anim)
+                if (track.name.EndsWith(clip, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (anim.IsPlaying(track.name)) return true;
+                    track.wrapMode = WrapMode.Loop;
+                    anim.Play(track.name);
+                    track.normalizedTime = phase;
+                    return true;
+                }
+            if (clip == "Travel") { anim.wrapMode = WrapMode.Loop; anim.Play(); }
+            return false;
         }
         static bool Person(Kind k) => k == Kind.Commander || k == Kind.Militia || k == Kind.Engineer || k == Kind.Infantry;
         static void Pose(GameObject obj, string clip, float progress)
@@ -396,6 +393,9 @@ namespace Game.Presentation
             bool projectile = jet || actor == Kind.Guard || actor == Kind.Missile;
             var g = views[id];
             var other = views[victim];
+            bool stride = Person(actor) && Run(g, "Idle");
+            if (stride) g.GetComponentInChildren<Animation>().Stop();
+            if (hit && human && removed) other.GetComponentInChildren<Animation>()?.Stop();
             Vector3 dir = (to - from).normalized;
             Vector3 rise = Vector3.up * (jet ? .65f : 0);
             Vector3 launch = from + rise + dir * .19f;
@@ -405,7 +405,7 @@ namespace Game.Presentation
             Level(id, 0);
             if (hit) Level(victim, 0);
             float time = 0;
-            float duration = demo ? 3.55f : zoom ? 2.6f : hit ? 1.18f : .64f;
+            float duration = demo ? 3.55f : zoom ? 2.6f : hit ? 1.18f : stride ? .98f : .64f;
             bool fired = false, struck = false, answered = false;
             while (time < 1 && !skip)
             {
@@ -422,7 +422,12 @@ namespace Game.Presentation
                 else
                     g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
                 g.transform.rotation = orientation * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
-                Pose(g, "Travel", (time * duration * 1.7f) % 1);
+                if (stride && hit && (!advance || time < .77f))
+                    Pose(g, "Idle", time*.25f);
+                else if (stride)
+                    Pose(g, "Travel", (Vector3.Distance(from,to)*(hit ? travel : progress)*1.94f) % 1);
+                else
+                    Pose(g, "Travel", (time * duration * 1.7f) % 1);
                 if (zoom)
                 {
                     float w = demo ? 1 : Mathf.SmoothStep(0,1,Mathf.Min(time,1-time)*6);
@@ -468,6 +473,7 @@ namespace Game.Presentation
                         else if (human)
                         {
                             Pose(other,"Fall",age*1.4f);
+                            // The demo has terrain but no raised playing base.
                             if (demo) other.transform.position = to - Vector3.up * (.049f * Mathf.SmoothStep(0,1,age*2));
                         }
                         else if (age > .08f)
@@ -602,15 +608,28 @@ namespace Game.Presentation
                 {
                     if (cmd == "reset") ResetStudio();
                     if (cmd == "spin") revolving = !revolving;
-                    if (cmd == "zoom") studioDistance = Mathf.Clamp(studioDistance + F(0) * .32f,1.65f,6);
+                    bool portrait = galleryNation == 0 && Person(galleryKind);
+                    if (portrait && cmd == "idle") Run(model,"Idle");
+                    if (portrait && cmd == "walk")
+                    {
+                        studioDistance = 4.05f;
+                        studioPitch = 9;
+                        revolving = false;
+                        Run(model,"Travel");
+                    }
+                    if (cmd == "zoom") studioDistance = Mathf.Clamp(studioDistance + F(0) * .32f,portrait ? 1.08f : 1.65f,6);
                     if (cmd == "inspect")
                     {
                         revolving = false;
-                        Run(model,false);
-                        Pose(model,"Travel",0);
+                        if (portrait) Run(model,"Idle");
+                        else
+                        {
+                            model.GetComponentInChildren<Animation>()?.Stop();
+                            Pose(model,"Travel",0);
+                        }
                         spin = F(0);
                         studioPitch = F(1);
-                        studioDistance = Mathf.Clamp(F(2),1.65f,6);
+                        studioDistance = Mathf.Clamp(F(2),portrait ? 1.08f : 1.65f,6);
                     }
                 }
                 if (cmd == "drag")
@@ -697,7 +716,10 @@ namespace Game.Presentation
                 if (revolving) spin += Time.deltaTime * 9;
                 if (model)
                     model.transform.rotation = Quaternion.Euler(0, spin, 0);
-                float center = Person(galleryKind) ? Mathf.Lerp(1.46f,.93f,Mathf.InverseLerp(1.7f,3.8f,studioDistance)) :
+                float portrait = galleryNation == 0
+                    ? Mathf.Lerp(1.64f, 1.46f, Mathf.InverseLerp(1.08f, 1.7f, studioDistance))
+                    : 1.46f;
+                float center = Person(galleryKind) ? Mathf.Lerp(portrait, .93f, Mathf.InverseLerp(1.7f, 3.8f, studioDistance)) :
                     galleryKind == Kind.Plane ? .29f : galleryKind == Kind.Base ? .88f : .46f;
                 field.Aim(new Vector3(-studioDistance*.15f, center, 0), 0, studioPitch, studioDistance);
                 return;

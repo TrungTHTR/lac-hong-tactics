@@ -11,7 +11,19 @@ const assert = require("node:assert/strict")
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const report = { demos: [], errors: [], events: [], camera: [] }
   const wait = s => p.waitForFunction(s, null, { timeout: 75000 })
-  const snap = name => p.screenshot({ path: "QA/"+name+".png" })
+  const snap = async name => {
+    // Keep the captured frame even if Windows briefly locks the previous screenshot.
+    const png = await p.screenshot()
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fs.promises.writeFile("QA/"+name+".png", png)
+        return
+      } catch (e) {
+        if (attempt >= 5 || !["EBUSY","EPERM","UNKNOWN"].includes(e.code)) throw e
+        await p.waitForTimeout(90)
+      }
+    }
+  }
   p.on("pageerror", e => report.errors.push(e.message))
   p.on("console", e => {
     if (e.type() === "error" || /Exception|shader.*(?:Tide|Plume)|MissingReference/i.test(e.text())) report.errors.push(e.text())

@@ -359,7 +359,9 @@ function galleryPage() {
   main.innerHTML = `<section class="panel studio stack"><small>${gallery.nation === 0 ? t("MẪU VIỆT NAM", "VIETNAM PREVIEW") + "　·　" : ""}${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
  ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;showGallery()")}
  <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo để xoay và nghiêng. Cuộn để thu phóng.", "Drag to rotate and tilt. Scroll to zoom.")}</p>
- <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${gallery.nation === 0 && [0,2,3,4].includes(gallery.kind) ?
+ `<div class="row">${btn(t("Đứng nghỉ","Idle"),"cmd('idle')") + btn(t("Đi bộ","Walk"),"cmd('walk')")}</div>
+ ${btn(t("Chân dung","Portrait"),"cmd('inspect 166,4,1.12')")}` : ""}${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;

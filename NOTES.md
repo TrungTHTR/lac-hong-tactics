@@ -1,11 +1,13 @@
-# Lạc Hồng · Ghi chú duyệt mẫu VN-01
+# Lạc Hồng · Ghi chú duyệt mẫu VN-02
 
-**Trạng thái ngày 12/12/2026 — chờ chủ dự án duyệt.** Chỉ bộ Việt Nam dùng tạo hình mới. Chưa áp dụng sang Hoa Kỳ, Liên Xô, Anh, Đức, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ hoặc Israel.
+**Trạng thái ngày 13/12/2026 — chờ chủ dự án duyệt.** Chỉ bộ Việt Nam dùng tạo hình mới. Chưa áp dụng sang Hoa Kỳ, Liên Xô, Anh, Đức, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ hoặc Israel.
 
 ## Xem trong ba phút
 
+Mở [trang đối chiếu VN-01 và VN-02](QA/Review.html) từ thư mục đã giải nén. Video [chuyển động](QA/motion.webm) chỉ thu hình. Video [hoạt cảnh](QA/review.webm) có âm thanh.
+
 1. So sánh [tạo hình gần](QA/vietnam-0.png) với [mẫu đơn giản dùng ở khoảng cách xa](QA/vietnam-2.png). Hai bảng này do Blender dựng. [Bàn cờ 38 quân](QA/vn/Board.jpg) là ảnh từ Chrome.
-2. Trong phòng trưng bày chọn Việt Nam. Xem một quân ở trạng thái chuyển động, bấm **Cận cảnh** để dừng và phóng gần. Kéo ngang, kéo dọc, cuộn chuột. Bấm **Đặt lại** để xem chuyển động tiếp.
+2. Trong phòng trưng bày chọn Việt Nam. Thử **Chân dung**, **Đi bộ** và **Đứng nghỉ** với nhân vật. Để ý ánh mắt, nếp gấp quần áo và chuyển động bàn chân ở góc nghiêng. Với xe, chọn **Cận cảnh** rồi kéo ngang để kiểm tra độ xước, màu sơn và phản sáng.
 3. Bấm **Xem hoạt cảnh** rồi nhấn Space để bỏ qua. Thử một quân người và một phương tiện. Trong trận thật camera chỉ tự cắt cận khi có quân bị loại và đã bật camera điện ảnh.
 4. Đổi sang cùng loại quân của một quốc gia khác để so sánh tỷ lệ. Nhìn lại ở góc toàn bàn trước khi duyệt.
 
@@ -34,8 +36,8 @@
 
 ## Giới hạn và lưu ý sản xuất
 
-- Mẫu thiết kế riêng theo hướng bán hiện thực cách điệu. Khuôn mặt vẫn dùng các khối dựng bằng mã, chưa có diễn hoạt nét mặt hoặc phục trang mô phỏng vải. Bốn xe mặt đất dùng chung họ thân xe. Nhân vật dùng chung khung chuyển động, có chỉnh vị trí vai và khuỷu cho tỷ lệ mới.
-- Các ô màu, vải và vân vật liệu dùng chung trong DongSon.png. UV chồng có chủ đích để giữ một vật liệu mỗi mẫu. Không dùng trực tiếp bộ UV này để bake riêng toàn thân. Cần mở UV mới nếu muốn thêm vết xước theo từng mảng hoặc tạo bản đồ chi tiết riêng cho từng quân.
+- Mẫu thiết kế riêng theo hướng bán hiện thực cách điệu. Mặt được dựng theo đường cắt đầu, có độ nổi của mũi, gò má, hốc mắt và hàm. Cử động mặt mới có chớp mi. Vải có nếp dựng sẵn và biến dạng theo xương, chưa mô phỏng vật lý. Bốn xe mặt đất dùng chung họ thân xe. Nhân vật dùng chung khung chuyển động, có chỉnh vị trí vai và khuỷu cho tỷ lệ mới.
+- Các ô màu, vải và vân vật liệu dùng chung trong DongSon.png. Mặt nạ Weathering.png tạo dấu mòn theo lớp UV thứ hai, không có bản đồ vết xước được vẽ tay cho từng xe. UV chồng có chủ đích để giữ một vật liệu mỗi mẫu. Không dùng trực tiếp bộ UV này để bake riêng toàn thân. Cần mở UV mới nếu muốn thêm vết xước theo từng mảng hoặc tạo bản đồ chi tiết riêng cho từng quân.
 - Kết quả [kiểm tra Blender](QA/vietnam-models.json) dành cho LOD0 ở tư thế nghỉ. Vẫn có cảnh báo UV chồng, mặt đa giác, mặt khuất và độ cao gốc của một số mẫu. Unity căn lại theo biên lưới. Kiểm tra từng khung khi chạy và ngã vẫn cần người xem.
 - Khi sửa hình học, thay đổi Tools/vietnam.py và tái tạo duy nhất Việt Nam. Sao lưu mọi sửa tay trước khi chạy script. Đừng ghi đè kho Flutter hay các bộ khác. Giữ tương thích tên quân, tên LOD, xương và clip khi đổi FBX.
 - Lưu tiến độ tại trình duyệt theo địa chỉ truy cập. Xuất JSON trước khi đổi trình duyệt hoặc xóa dữ liệu. Khi đang chạy bản cũ ở cổng 8765, dừng máy chủ cũ trước khi chạy bản mới. Không cần tài khoản game.
