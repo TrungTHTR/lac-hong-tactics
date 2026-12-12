@@ -1,0 +1,273 @@
+{
+  "frames": [
+    [
+      "Infantry-burst",
+      547
+    ],
+    [
+      "Infantry-lob",
+      4366
+    ],
+    [
+      "Commander-burst",
+      8291
+    ],
+    [
+      "Commander-lob",
+      12186
+    ],
+    [
+      "Militia-burst",
+      16124
+    ],
+    [
+      "Militia-lob",
+      20001
+    ],
+    [
+      "Engineer-burst",
+      24036
+    ],
+    [
+      "Engineer-lob",
+      27901
+    ],
+    [
+      "Tank-strike",
+      31908
+    ],
+    [
+      "Artillery-strike",
+      35824
+    ],
+    [
+      "Guard-strike",
+      39812
+    ],
+    [
+      "Missile-strike",
+      43696
+    ],
+    [
+      "Plane-strike",
+      47615
+    ],
+    [
+      "Navy-strike",
+      51533
+    ]
+  ],
+  "results": [
+    {
+      "name": "Infantry-burst",
+      "actor": 2,
+      "target": 3,
+      "cues": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Infantry-lob",
+      "actor": 2,
+      "target": 5,
+      "cues": [
+        [
+          2,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Commander-burst",
+      "actor": 0,
+      "target": 2,
+      "cues": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Commander-lob",
+      "actor": 0,
+      "target": 5,
+      "cues": [
+        [
+          0,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Militia-burst",
+      "actor": 3,
+      "target": 2,
+      "cues": [
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Militia-lob",
+      "actor": 3,
+      "target": 5,
+      "cues": [
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Engineer-burst",
+      "actor": 4,
+      "target": 2,
+      "cues": [
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Engineer-lob",
+      "actor": 4,
+      "target": 5,
+      "cues": [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Tank-strike",
+      "actor": 5,
+      "target": 6,
+      "cues": [
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Artillery-strike",
+      "actor": 6,
+      "target": 5,
+      "cues": [
+        [
+          6,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Guard-strike",
+      "actor": 7,
+      "target": 9,
+      "cues": [
+        [
+          7,
+          2
+        ],
+        [
+          9,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Missile-strike",
+      "actor": 8,
+      "target": 5,
+      "cues": [
+        [
+          8,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Plane-strike",
+      "actor": 9,
+      "target": 5,
+      "cues": [
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Navy-strike",
+      "actor": 10,
+      "target": 5,
+      "cues": [
+        [
+          10,
+          2
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    }
+  ],
+  "errors": []
+}

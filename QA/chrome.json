@@ -5,28 +5,28 @@
    1080
   ],
   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 (0x00001C20) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-  "fps": 120.14487323591857,
-  "p95": 12.900000005960464,
-  "heap": 40489586,
+  "fps": 115.79735462939855,
+  "p95": 11.899999999906868,
+  "heap": 36441226,
   "metrics": {
    "totalWASMHeapSize": 173670400,
-   "usedWASMHeapSize": 160634568,
-   "totalJSHeapSize": 42147534,
-   "usedJSHeapSize": 40489586,
-   "pageLoadTime": 2788,
-   "pageLoadTimeToFrame1": 2869,
-   "fps": 80.43543997580889,
-   "movingAverageFps": 80.43543997580889,
-   "assetLoadTime": 1108,
-   "webAssemblyStartupTime": 1059.3999999985099,
-   "codeDownloadTime": 99,
-   "gameStartupTime": 1546,
-   "numJankedFrames": 27
+   "usedWASMHeapSize": 163513440,
+   "totalJSHeapSize": 38320902,
+   "usedJSHeapSize": 36441226,
+   "pageLoadTime": 2152,
+   "pageLoadTimeToFrame1": 2228,
+   "fps": 98.80242315626327,
+   "movingAverageFps": 98.80242315626327,
+   "assetLoadTime": 1104,
+   "webAssemblyStartupTime": 1062.7000000001863,
+   "codeDownloadTime": 90,
+   "gameStartupTime": 927,
+   "numJankedFrames": 14
   },
   "state": 3,
   "timings": {
-   "menu": 6368,
-   "board": 11103
+   "menu": 5309,
+   "board": 8942
   }
  },
  "errors": [],
@@ -39,12 +39,12 @@
   [
    200,
    "http://127.0.0.1:8765/ui.css",
-   "10173"
+   "10287"
   ],
   [
    200,
    "http://127.0.0.1:8765/game.js",
-   "34869"
+   "35713"
   ],
   [
    200,
@@ -59,17 +59,17 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.framework.js.gz",
-   "92465"
+   "92460"
   ],
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9230006"
+   "9235938"
   ],
   [
    200,
    "http://127.0.0.1:8765/Build/Build.data.gz",
-   "4587226"
+   "4587218"
   ],
   [
    200,
@@ -94,7 +94,7 @@
   [
    200,
    "http://127.0.0.1:8765/Packs/vietnam.bundle",
-   "13946300"
+   "14620401"
   ],
   [
    200,
@@ -107,14 +107,14 @@
    "22094"
   ],
   [
-   206,
-   "http://127.0.0.1:8765/audio/11-1-0.wav",
-   "22094"
-  ],
-  [
    200,
    "http://127.0.0.1:8765/audio/3-0-1.wav",
    "13714"
+  ],
+  [
+   206,
+   "http://127.0.0.1:8765/audio/11-1-0.wav",
+   "22094"
   ],
   [
    200,
@@ -159,7 +159,7 @@
   [
    200,
    "http://127.0.0.1:8765/ui.css",
-   "10173"
+   "10287"
   ],
   [
    304,
@@ -184,16 +184,21 @@
   [
    200,
    "http://127.0.0.1:8765/Build/Build.framework.js.gz",
-   "92465"
+   "92460"
   ],
   [
    200,
    "http://127.0.0.1:8765/Build/Build.wasm.gz",
-   "9230006"
+   "9235938"
   ],
   [
    206,
    "http://127.0.0.1:8765/audio/ambient.wav",
+   "1058444"
+  ],
+  [
+   206,
+   "http://127.0.0.1:8765/audio/lobby.wav",
    "1058444"
   ],
   [
@@ -205,11 +210,6 @@
    304,
    "http://127.0.0.1:8765/Packs/vietnam.bundle",
    null
-  ],
-  [
-   206,
-   "http://127.0.0.1:8765/audio/lobby.wav",
-   "1058444"
   ],
   [
    206,

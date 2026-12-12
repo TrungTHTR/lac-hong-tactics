@@ -7,6 +7,7 @@ const assert = require("node:assert/strict")
   try{
     const page=await browser.newPage({viewport:{width:1440,height:900}})
     const errors=[]
+    const action=process.argv.includes("--action")
     const fleet=process.argv.includes("--fleet")
     const stills=process.argv.includes("--stills-only")
     const frames=[]
@@ -20,12 +21,24 @@ const assert = require("node:assert/strict")
     await page.goto("http://127.0.0.1:8765/?review=vn&kind="+(fleet?7:2))
     await ready()
     if(fleet)await page.evaluate(()=>cmd("inspect 140,23,3.87"))
-    else await click("Chân dung")
+    else if(!action) await click("Chân dung")
     await wait(450)
-    if(!stills)await page.evaluate(async()=>{
+    if(!stills)await page.evaluate(async withAudio=>{
       // Prime canvas readback and the VP8 encoder before the first portrait.
       const stream=canvas.captureStream(30)
-      const options={mimeType:"video/webm;codecs=vp8",videoBitsPerSecond:7200000}
+      if(withAudio){
+        const ctx=new AudioContext()
+        await ctx.resume()
+        const bus=ctx.createMediaStreamDestination()
+        const Native=window.Audio
+        window.Audio=function(url){
+          const audio=new Native(url)
+          ctx.createMediaElementSource(audio).connect(bus)
+          return audio
+        }
+        stream.addTrack(bus.stream.getAudioTracks()[0])
+      }
+      const options={mimeType:withAudio?"video/webm;codecs=vp8,opus":"video/webm;codecs=vp8",videoBitsPerSecond:7200000}
       const warmup=new MediaRecorder(stream,options)
       warmup.start()
       await new Promise(resolve=>setTimeout(resolve,3000))
@@ -42,9 +55,48 @@ const assert = require("node:assert/strict")
         recorder.stop()
       })
       recorder.start()
-    })
+    },action)
     const start=Date.now()
-    if(fleet){
+    if(action){
+      const results=[]
+      await page.evaluate(()=>{
+        const dispatch=window.delta
+        window.cues=[]
+        window.delta=msg=>{
+          if(msg.type==="sound" && msg.k!==11)cues.push([msg.k,msg.eventId])
+          if(msg.type==="animate"){ window.actionAt=performance.now(); cues.length=0 }
+          dispatch(msg)
+        }
+      })
+      for(const [k,name,target,shotAt] of [
+        [2,"Infantry-burst",0,947],[2,"Infantry-lob",1,1190],
+        [0,"Commander-burst",0,1140],[0,"Commander-lob",1,1190],
+        [3,"Militia-burst",0,965],[3,"Militia-lob",1,1170],
+        [4,"Engineer-burst",0,1345],[4,"Engineer-lob",1,1160],
+        [5,"Tank-strike",1,950],[6,"Artillery-strike",1,1130],[7,"Guard-strike",2,1190],
+        [8,"Missile-strike",1,1060],[9,"Plane-strike",1,1030],[10,"Navy-strike",1,1130]
+      ]){
+        if(await page.evaluate(()=>gallery.kind)!==k){
+          await page.locator(".studio select").nth(1).selectOption(String(k))
+          await ready()
+        }
+        await page.locator(".studio select").nth(2).selectOption(String(target))
+        await wait(280)
+        await click("Xem hoạt cảnh")
+        await page.waitForFunction("animating")
+        frames.push([name,Date.now()-start])
+        await page.waitForFunction(ms=>performance.now()-actionAt>=ms,shotAt)
+        await shot(name)
+        await ready()
+        const cues=await page.evaluate(()=>window.cues)
+        const expected=target===0?(k===2?3:2):target===2?9:k===5?6:5
+        assert.deepEqual(cues,[[k,2],[expected,4]])
+        results.push({name,actor:k,target:expected,cues})
+      }
+      assert.equal(await page.evaluate(()=>!!mem.auto),false)
+      console.log(frames)
+      if(!stills) fs.writeFileSync("QA/actions.json",JSON.stringify({frames,results,errors},null,2))
+    }else if(fleet){
       for(const [k,name,angle] of [[7,"Guard","140,23,3.87"],[8,"Missile","112,14,4.1"],
         [5,"Tank","42,22,3.85"],[6,"Artillery","35,20,3.84"],[10,"Navy","58,18,3.95"],[9,"Plane","41,18,4.15"]]){
         if(k!==7){
@@ -101,7 +153,7 @@ const assert = require("node:assert/strict")
     if(!stills){
       const data=Buffer.from(await page.evaluate(()=>finishFilm()),"base64")
       assert(data.length>200000)
-      fs.writeFileSync(fleet?"QA/fleet.webm":"QA/motion.webm",data)
+      fs.writeFileSync(action?"QA/actions.webm":fleet?"QA/fleet.webm":"QA/motion.webm",data)
       console.log(data.length,errors)
     }
     await page.locator(".studio select").nth(1).selectOption('5')

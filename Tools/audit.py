@@ -14,7 +14,7 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         key = path.parent.name + '/' + name
         assert checks[key]['passed'], key
         is_person = name in ('Commander', 'Infantry', 'Militia', 'Engineer')
-        assert checks[key]['actions'] == ((4 if path.parent.name=="vietnam" else 2) if is_person else 1), key
+        assert checks[key]['actions'] == ((6 if path.parent.name=="vietnam" else 2) if is_person else 1), key
         for level,count in enumerate(counts):
             assert checks[key]['meshes'][name+'_LOD'+str(level)][0]==count, key
         assert (roster/(key+'.fbx')).is_file() and (root/'ArtSource'/(key+'.blend')).is_file()
@@ -32,14 +32,33 @@ for name, report in vn_meshes.items():
     assert checks["vietnam/"+name]["meshes"][name+"_LOD0"][0] <= 30000
 assert set(vn_motion)=={'Commander','Infantry','Militia','Engineer'}
 for name, clips in vn_motion.items():
-    for clip, count in [('Idle',97),('Signal',97),('Travel',25),('Fall',31)]:
+    for clip, count in [('Idle',97),('Signal',97),('Travel',25),('Burst',49),('Lob',49),('Fall',31)]:
         floors = clips[clip]['minZ']
         assert len(floors)==count and max(map(abs,floors)) <= .001, (name,clip)
-        if clip!='Fall':
+        if clip in ('Idle','Travel','Signal'):
             assert clips[clip]['closure'] <= .0001
     contacts=clips['Fall']['contacts']
     assert set(contacts)=={'FootL','FootR','GloveL','GloveR','Body'}
     assert max(map(abs,contacts.values()))<.004, name
+gestures = json.loads((root/'QA/gestures.json').read_text())
+cloth = json.loads((root/'QA/cloth.json').read_text())
+assert set(gestures) == set(cloth) == set(vn_motion)
+for name, clips in gestures.items():
+    assert set(clips) == set(cloth[name]) == set(vn_motion[name]) - {'Fall'}
+    for clip, timing in clips.items():
+        assert timing['frames'] == len(vn_motion[name][clip]['minZ'])
+        assert max(timing['slipMM']) < .1
+        sample = cloth[name][clip]
+        assert sample['frames'] and not sample['sleevePairs'] and not sample['torsoPairs']
+actions = json.loads((root/'QA/actions.json').read_text())
+expected = {name+'-'+action for name in gestures for action in ('burst','lob')}
+expected.update(name+'-strike' for name in fleet)
+assert not actions['errors'] and len(actions['results']) == len(expected)
+assert {scene['name'] for scene in actions['results']} == expected
+assert [name for name,ms in actions['frames']] == [scene['name'] for scene in actions['results']]
+for scene in actions['results']:
+    assert scene['cues'] == [[scene['actor'],2],[scene['target'],4]], scene
+    assert (root/'QA/vn'/(scene['name']+'.jpg')).is_file()
 effects = [f'{k}-{event}-{variation}.wav' for k in range(12) for event in range(5) for variation in range(3)]
 audio = effects + ['ambient.wav','match.wav','lobby.wav']
 for name in audio:

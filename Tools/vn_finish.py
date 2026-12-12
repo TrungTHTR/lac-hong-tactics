@@ -119,3 +119,63 @@ def finish(s):
                     box((q*.12,.39+j*.047,1.111),(.18,.02,.024),3)
                 for j in range(10):
                     box((q*.384,.737+j*.076,.506),(.032,.044,.011),23,bevel=0)
+
+def insignia(s):
+    """Small, nonfunctional livery details for the six VN-05 miniatures."""
+    if s.kind<5 or not s.mid:return
+    box=s.solid
+    for q in (-1,1):
+        if s.kind<=8:
+            # Painted flank number panels, folded fabric covers and corner lights.
+            x=q*.875
+            box((x,.008,.543),(.035,.284,.154),8,cut=.14,trim=10)
+            for i in range(s.kind-4):
+                box((q*.893,-.086+i*.046,.547),(.009,.022,.093),21,(.25,0,0),bevel=0,cut=0)
+            box((q*.596,-1.153,.581),(.256,.034,.109),3,trim=4)
+            box((q*.596,-1.178,.582),(.168,.019,.059),7,bevel=0)
+            box((q*.712,-1.177,.576),(.046,.024,.06),27,bevel=0)
+            if s.near:
+                for j in range(4):
+                    box((q*.596+(j-1.5)*.041,-1.192,.582),(.008,.012,.072),1,cut=0,bevel=0)
+                for k in range(5):
+                    y=k*.429-.858
+                    if k==2:continue
+                    box((q*.859,y-.097,.558),(.014,.057,.014),4,bevel=0)
+                    for j in range(2):
+                        box((q*.863,y-.113+j*.037,.531),(.014,.011,.017),3,bevel=0)
+                for j in range(3):
+                    box((q*.631,1.148,.553+j*.035),(.151,.017,.017),22 if j<2 else 27,cut=0,bevel=0)
+            if s.kind==7:
+                s.anchor='Sweep'
+                box((q*.54,.073,1.601),(.045,.245,.303),8,(-.219,0,0),trim=10)
+                box((q*.543,.086,1.753),(.043,.171,.027),27)
+                s.anchor='Root'
+            if s.kind==8:
+                s.anchor='Lift'
+                for j in range(3):
+                    box((q*.621,-.17+j*.072,1.38-j*.036),(.018,.036,.198),23,(-.471,0,0),bevel=0)
+                s.anchor='Root'
+        elif s.kind==9:
+            # Contrasting wingtip lights, swept livery and a canopy seam.
+            box((q*1.526,.901,.49),(.073,.118,.052),7 if q>0 else 22,trim=21)
+            for j in range(2):
+                box((q*(.957+.097*j),.632,.507),(.045,.431,.019),21 if j==0 else 22,(0,0,q*.39),bevel=0)
+            if s.near:
+                for j in range(9):
+                    box((q*(.61+.075*j),.554+.029*j,.503),(.016,.016,.012),4,rounds=6,bevel=0)
+                for j in range(12):
+                    a=tau*j/12
+                    box((q*.288+.158*cos(a),1.403,.37+.158*sin(a)),(.024,.205,.039),2,(0,-a,0),bevel=0)
+        else:
+            # Deck markers, cabin shades and running lights.
+            box((q*.339,.178,1.588),(.062,.099,.093),7 if q>0 else 22,trim=21)
+            for j in range(4):
+                box((q*.458,-.445+j*.137,1.036),(.034,.085,.061),7 if j==1 else 6,trim=4)
+            if s.near:
+                for j in range(6):
+                    box((q*.27,.772+j*.111,.508),(.035,.069,.012),21,cut=0,bevel=0)
+                for j in range(8 if q==1 else 0):
+                    a=j*tau/8
+                    b=(j+1)*tau/8
+                    s.rod((q*.25*cos(a),1.1+.25*sin(a),.509),
+                          (q*.25*cos(b),1.1+.25*sin(b),.509),.021,21,5)

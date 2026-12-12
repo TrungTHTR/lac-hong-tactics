@@ -19,7 +19,7 @@ const assert = require("node:assert/strict")
         await fs.promises.writeFile("QA/"+name+".png", png)
         return
       } catch (e) {
-        if (attempt >= 5 || !["EBUSY","EPERM","UNKNOWN"].includes(e.code)) throw e
+        if (attempt >= 24 || !["EBUSY","EPERM","UNKNOWN"].includes(e.code)) throw e
         await p.waitForTimeout(90)
       }
     }
@@ -89,6 +89,7 @@ const assert = require("node:assert/strict")
       await p.waitForTimeout(380)
       if (kind===4) await snap("kit")
       if (kind===4) await p.waitForTimeout(900)
+      if(kind===4 || kind===10) await p.locator(".studio select").nth(2).selectOption("3")
       await p.getByRole("button",{name:"Xem hoạt cảnh"}).click()
       await wait("animating")
       for (const [time, name] of shots) {

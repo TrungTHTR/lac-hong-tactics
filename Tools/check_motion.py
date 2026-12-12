@@ -6,22 +6,14 @@ result={}
 for name in ('Infantry','Commander','Militia','Engineer'):
     b.ops.wm.open_mainfile(filepath=str(root/'ArtSource/vietnam'/(name+'.blend')))
     mesh=b.data.objects[name+'_LOD0']
-    # The VN-04 prop shares WristL with the glove. Filter its generated region
-    # out of the hand contact test so it cannot substitute for a finger.
-    import sys
-    sys.path.insert(0,str(root/'Tools'))
-    import vietnam, vn_detail
-    probe=vietnam.Sculpt(0,0)
-    vn_detail.prop(probe)
-    wrist=mesh.vertex_groups["WristL"].index
-    left=[v.index for v in mesh.data.vertices if any(w.group==wrist and w.weight>.999 for w in v.groups)]
-    prop=left[-len(probe.v):]
-    assert np.allclose([mesh.data.vertices[i].co[:] for i in prop],[v[:] for v in probe.v])
-    prop=set(prop)
+    # A dedicated prop group keeps the wrist contact independent of its silhouette.
+    carry=mesh.vertex_groups['Carry'].index
+    prop={v.index for v in mesh.data.vertices if any(w.group==carry for w in v.groups)}
+    assert prop
     arm=mesh.parent
     graph=b.context.evaluated_depsgraph_get()
     clips=result[name]={}
-    for clip in ('Idle','Travel','Signal','Fall'):
+    for clip in ('Idle','Travel','Signal','Burst','Lob','Fall'):
         action=b.data.actions[clip]
         arm.animation_data.action=action
         frames=[]
@@ -36,9 +28,9 @@ for name in ('Infantry','Commander','Militia','Engineer'):
         clips[clip]=dict(minZ=frames,closure=round(float(np.abs(pos-start).max()),6),
             height=round(float(np.ptp(pos[:,2])),4))
         assert max(map(abs,frames)) <= .001,(name,clip,frames)
-        if clip!='Fall':
+        if clip in ('Idle','Travel','Signal'):
             assert clips[clip]['closure']<=.0001,(name,clip)
-        else:
+        elif clip=='Fall':
             assert clips[clip]['height']<.8,name
             contacts={}
             for key in ('FootL','FootR','Body','WristL','WristR'):

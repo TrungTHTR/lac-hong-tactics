@@ -432,8 +432,9 @@ footer i {
   max-height: 94vh;
   left: 4vw;
   padding: 1.55em;
-  gap: .78em;
+  gap: .605em;
 }
+@media(max-height:850px){.panel.studio{font-size:.82em;padding:1.15em;gap:.48em}.panel.studio p{margin:.1em 0}}
 .controls {
   position: absolute;
   bottom: 1.1em;

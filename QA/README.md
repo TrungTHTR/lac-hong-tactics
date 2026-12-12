@@ -1,23 +1,26 @@
-# Lạc Hồng · VN-04 · Kiểm thử nội bộ ngày 13/12/2026
+# Lạc Hồng · VN-05 · Kiểm thử nội bộ ngày 13/12/2026
 
 - [Bảng mẫu cận](vietnam-0.png) và [mẫu toàn bàn](vietnam-2.png) dựng từ Blender. [Ảnh WebGL](vn) và [báo cáo](vn/report.json) chụp qua đường dẫn review, chọn lần lượt 11 mẫu, đổi góc, kiểm tra không ghi ván trong phòng trưng bày và đếm 38 quân khi bắt đầu trận.
-- Cả 11 lưới LOD0 Việt Nam ở tư thế nghỉ qua kiểm tra game của blender-asset-qa. Không còn lỗi mặt trùng nhấp nháy hoặc chi tiết rời do công cụ phát hiện. Các cảnh báo còn lại được lưu trong [vietnam-models.json](vietnam-models.json). LOD0 có 4.740–29.964 tam giác, LOD2 có 252–2.968 tam giác. Một số mẫu đơn giản thấp hơn dự kiến 15.000 tam giác cận cảnh. Giữ chúng để duyệt hình trước khi thêm chi tiết.
-- Gói Việt Nam 13.946.300 byte, lõi WebGL và giao diện 16.404.276 byte theo [content.json](content.json). Gói quốc gia không bao gồm atlas DongSon và mặt nạ Weathering nằm trong Resources của Unity.
-- [So sánh tại máy](Review.html) đối chiếu bốn nhân vật với VN-03 ở góc chân dung, khi nhận lệnh và khi đi bộ. Ảnh chụp theo thời gian thực nên có thể chênh vài khung hình. [Bản quay chuyển động](motion.webm) dùng canvas ở 1440 × 900, không ghi âm. Đoạn nhân vật ghi 1.533 khung trong 51,7 giây, khoảng 29,6 FPS. Đoạn phương tiện ghi 928 khung trong 30,9 giây, khoảng 30 FPS. Nhịp video đo từ mốc thời gian WebM. Xem bằng Chrome hoặc Edge.
-- [Đo tiếp đất](motion.json) trên lưới LOD0 sau khi áp dụng xương trong Blender. Mỗi mẫu có 97 khung Idle, 97 khung Signal, 25 khung Travel và 31 khung Fall, tính cả hai đầu. Tất cả 1.000 mẫu đo có điểm thấp nhất cách sàn dưới 1 mm. Phép đo găng tay loại riêng lưới đạo cụ vẫn gắn vào cổ tay. Ở khung cuối khi ngã, điểm thấp nhất của lưng hoặc ba lô, hai bàn chân và hai găng tay được đo riêng với giới hạn 4 mm. Xem [bảng 24 tư thế](poses.png) dựng bằng Blender với `-P Tools/vn_sheet.py -- poses`. Ba chu kỳ lặp có sai lệch đỉnh đầu và cuối dưới 0,1 mm. Kiểm tra này chưa đo trượt ngang, va chạm giữa quần áo và cơ thể hoặc sai số nội suy sau nén trong Unity.
+- Cả 11 lưới LOD0 Việt Nam ở tư thế nghỉ qua kiểm tra game của blender-asset-qa. Không còn lỗi mặt trùng nhấp nháy hoặc chi tiết rời do công cụ phát hiện. Các cảnh báo còn lại được lưu trong [vietnam-models.json](vietnam-models.json). LOD0 có 4.740–29.744 tam giác, LOD2 có 252–2.900 tam giác. Một số mẫu đơn giản thấp hơn dự kiến 15.000 tam giác cận cảnh. Giữ chúng để duyệt hình trước khi thêm chi tiết.
+- Gói Việt Nam 14.620.401 byte, lõi WebGL và giao diện 16.411.153 byte theo [content.json](content.json). Gói quốc gia không bao gồm atlas DongSon và mặt nạ Weathering nằm trong Resources của Unity.
+- [So sánh tại máy](Review.html) đối chiếu bốn nhân vật với VN-04 ở góc bàn tay, cận cảnh, đi bộ và nhận lệnh. Sáu phương tiện có ảnh chi tiết hai phiên bản và ảnh hành động. Ảnh chụp theo thời gian thực nên có thể chênh vài khung hình.
+- [14 hoạt cảnh](actions.webm) có âm thanh. [Biên bản](actions.json) ghi thời điểm bắt đầu mỗi cảnh theo mili giây, quân tham gia và hai tín hiệu âm thanh hành động, bị loại. Bốn cặp cảnh nhân vật và sáu cảnh phương tiện đều được quay trong phòng trưng bày. Chạy lại bằng `node Tools/motion-vn.cjs --action --stills-only` rồi `node Tools/motion-vn.cjs --action --film-only` khi máy chủ đang mở. Chụp ảnh riêng giúp tránh khựng lúc trình duyệt lấy ảnh từ GPU.
+- Bản quay hành động có 1.649 khung trong 55,0 giây, khoảng 30 FPS. [Đoạn nhân vật](motion.webm) có 1.548 khung trong 51,6 giây và [đoạn phương tiện](fleet.webm) có 933 khung trong 31,0 giây. Hai đoạn này không ghi âm. Cả ba dùng canvas 1440 × 900. Nhịp video đo theo mốc thời gian WebM.
+- [Điểm bám](gestures.json) đo độ lệch giữa hai điểm hẹn của bàn tay và đạo cụ trong từng khung Blender. Bỏ qua tay đang thực hiện cử chỉ ở giữa Signal và Lob. Sai số trong các khung có ràng buộc dưới 0,1 mm. [Kiểm tra áo](cloth.json) lấy mẫu 104 tư thế trên bốn nhân vật, không tìm thấy cặp tam giác giao nhau giữa đạo cụ và phần tay áo, thân áo đã chọn. Chỉ xét các tam giác có cả ba đỉnh cùng nhóm kiểm tra theo trọng số xương lớn nhất. Không xét ngón tay, biên giữa nhóm hoặc nội suy trong Unity. Dùng Blender với `Tools/check_gestures.py` và `Tools/check_cloth.py` để chạy lại.
+- [Đo tiếp đất](motion.json) trên lưới LOD0 sau khi áp dụng xương trong Blender. Mỗi mẫu có 97 khung Idle, 97 khung Signal, 25 khung Travel, 49 khung Burst, 49 khung Lob và 31 khung Fall, tính cả hai đầu. Tất cả 1.392 mẫu đo có điểm thấp nhất cách sàn không quá 1 mm. Phép đo găng tay loại riêng lưới đạo cụ vẫn gắn vào cổ tay. Ở khung cuối khi ngã, điểm thấp nhất của lưng hoặc ba lô, hai bàn chân và hai găng tay được đo riêng với giới hạn 4 mm. Xem [bảng 24 tư thế](poses.png) dựng bằng Blender với `-P Tools/vn_sheet.py -- poses`. Ba chu kỳ lặp có sai lệch đỉnh đầu và cuối dưới 0,1 mm. Kiểm tra này chưa đo trượt ngang, va chạm giữa quần áo và cơ thể hoặc sai số nội suy sau nén trong Unity.
 - [Biên bản chuyển động FBX](acting.json) kiểm tra 17 khớp ở từng mẫu khi nhận lệnh. Đo ma trận cục bộ để tránh nhầm chuyển động của đầu hoặc thân với chuyển động nét mặt và ngón tay. Chạy Blender với `-P Tools/check_acting.py` để kiểm tra lại.
-- Công cụ kiểm tra lưới dùng ngưỡng khoảng cách mặt 0,05 mm cho chi tiết mí mắt và đường may trên người, 1 mm cho các mẫu còn lại. Báo cáo lưu ngưỡng của từng mẫu. Có thể chạy lại bằng Blender với `Tools/vn_qa.py` và `Tools/check_motion.py`. Chạy `node Tools/check_review.cjs` để kiểm tra ảnh và giải mã ba video.
+- Công cụ kiểm tra lưới dùng ngưỡng khoảng cách mặt 0,05 mm cho chi tiết mí mắt và đường may trên người, 1 mm cho các mẫu còn lại. Báo cáo lưu ngưỡng của từng mẫu. Có thể chạy lại bằng Blender với `Tools/vn_qa.py` và `Tools/check_motion.py`. Chạy `node Tools/check_review.cjs` để kiểm tra ảnh và giải mã bốn video, kiểm tra kênh âm thanh của bản quay hành động và thử tốc độ 0,5×.
 
 Bản Unity 6000.3.30f1 WebGL 2, Windows, GPU GTX 1060. Các số đo trong chrome.json và msedge.json do Playwright thu khi chạy trên trình duyệt cài trên máy. Dùng trường measurements.metrics.fps của Unity để đọc tốc độ game. Trường measurements.fps riêng đo nhịp callback JavaScript của trang.
 
 | Kiểm tra | Chrome | Edge |
 |---|---:|---:|
-| Bàn cờ sau một lượt AI, 1920 × 1080 | 80,4 FPS | 89,3 FPS |
-| Bộ nhớ WASM đang sử dụng | 160,6 MB | 160,6 MB |
-| Đến menu trong phiên thử | 6,4 giây | 6,9 giây |
+| Bàn cờ sau một lượt AI, 1920 × 1080 | 98,8 FPS | 65,1 FPS |
+| Bộ nhớ WASM đang sử dụng | 163,5 MB | 163,5 MB |
+| Đến menu trong phiên thử | 5,3 giây | 8,8 giây |
 | Lỗi thao tác hoặc exception do smoke test ghi nhận | 0 | 0 |
 
-Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Số đo này không dùng để xếp hạng trình duyệt. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
+Các phiên thử tự động có thời gian lấy mẫu khoảng 4 giây trên bàn tĩnh. Máy cũng chạy các tác vụ kiểm thử khác trong phiên đo. Đây chưa phải đo tải dài, chạy trên toàn bộ cấu hình hoặc cận cảnh liên tục. Số đo này không dùng để xếp hạng trình duyệt. Unity có ghi cảnh báo shader phụ trợ URP trên WebGL. Các ảnh chrome-*.png và msedge-*.png được chụp từ bản build thực tế.
 
 ## Kiểm tra luồng
 

@@ -151,7 +151,7 @@ def face(s):
 def cloth(s,levels,color,frequency,phase=0,fold=.006):
     # Tension lines around the elbow/waist and crumpling at trouser cuffs.
     rings=[]
-    n=(18,12,8)[s.lod]
+    n=(18 if levels[0][0]<.9 else 17,12,7)[s.lod]
     rows=(3,2,1)[s.lod]
     for j in range((len(levels)-1)*rows+1):
         seg=min(j//rows,len(levels)-2)

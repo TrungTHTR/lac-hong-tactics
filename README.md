@@ -1,16 +1,16 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-04 · Bản duyệt bốn nhân vật và sáu phương tiện Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+**VN-05 · Bản duyệt bốn nhân vật và sáu phương tiện Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
 
 ![Tư lệnh, Bộ binh, Dân quân và Công binh trong sáu tư thế](QA/poses.png)
 
-[So sánh hai phiên bản tại máy](QA/Review.html) · [Video chuyển động](QA/motion.webm) · [Ảnh từ WebGL](QA/vn) · [Video phương tiện](QA/fleet.webm) · [Video hoạt cảnh](QA/review.webm) · [Mẫu toàn bàn](QA/vietnam-2.png)
+[14 cảnh ăn quân có âm thanh](QA/actions.webm) · [So sánh hai phiên bản tại máy](QA/Review.html) · [Video chuyển động](QA/motion.webm) · [Ảnh từ WebGL](QA/vn) · [Video phương tiện](QA/fleet.webm) · [Video hoạt cảnh](QA/review.webm) · [Mẫu toàn bàn](QA/vietnam-2.png)
 
-Mở **QA/Review.html** sau khi giải nén để xem ảnh cũ và mới, chân dung bốn nhân vật, ba video và bảng mẫu. Trong **Phòng trưng bày → Việt Nam**, chọn **Chân dung** để thấy chớp mắt và chuyển hướng nhìn. **Bàn tay** theo cổ tay để xem độ cong của ngón và nếp ở tay áo. **Nhận lệnh** phát cử chỉ giơ tay và gật đầu trong phòng trưng bày. **Biểu cảm** đưa máy quay đến gần khuôn mặt trong lúc thực hiện cử chỉ. **Đi bộ** đưa camera về toàn thân. **Đứng nghỉ** cho xem nhịp thở và chuyển trọng tâm. Kéo chuột để xoay, cuộn để thu phóng và dùng **Cận cảnh** để xem trang phục hoặc bề mặt xe. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
+Mở **QA/Review.html** sau khi giải nén để xem ảnh cũ và mới, bốn góc nhân vật, sáu phương tiện, bốn video và bảng mẫu. Trong **Phòng trưng bày → Việt Nam**, chọn **Chân dung** để thấy chớp mắt và chuyển hướng nhìn. **Bàn tay** theo cổ tay để xem độ cong của ngón và nếp ở tay áo. **Nhận lệnh** phát cử chỉ giơ tay và gật đầu trong phòng trưng bày. **Biểu cảm** đưa máy quay đến gần khuôn mặt trong lúc thực hiện cử chỉ. **Đi bộ** đưa camera về toàn thân. **Đứng nghỉ** cho xem nhịp thở và chuyển trọng tâm. Kéo chuột để xoay, cuộn để thu phóng và dùng **Cận cảnh** để xem trang phục hoặc bề mặt xe. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
 
 Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệu ván đấu được giữ tại trình duyệt. Bản này không có máy chủ tài khoản hay ghép trận.
 
-VN-04 có thêm tóc mai, các lớp tóc dưới mũ, sắc da và nếp vải mới. Mỗi nhân vật cầm một đạo cụ năng lượng hư cấu ở tay trái. Chọn **Việt Nam → Không quân → Bay một vòng** để xem máy bay nghiêng cánh và trở về điểm đầu. Các phương tiện còn lại tự chạy hoạt cảnh ngay cả khi chọn **Cận cảnh**.
+VN-05 thêm tư thế cầm hai tay, nhịp chuyển vai và hai hoạt cảnh theo đối thủ. Mở Bộ binh [gặp quân người](http://127.0.0.1:8765/?review=vn&kind=2&scene=person) hoặc [gặp phương tiện](http://127.0.0.1:8765/?review=vn&kind=2&scene=vehicle) rồi bấm **Xem hoạt cảnh**. Chọn **Việt Nam → Không quân → Bay một vòng** để xem máy bay nghiêng cánh và trở về điểm đầu. Các phương tiện còn lại tự chạy hoạt cảnh ngay cả khi chọn **Cận cảnh**.
 
 ## Chơi
 
@@ -22,7 +22,7 @@ VN-04 có thêm tóc mai, các lớp tóc dưới mũ, sắc da và nếp vải 
 
 ## Xem thử hiệu ứng
 
-Chọn **Phòng trưng bày**, chọn quốc gia và quân, rồi bấm **Xem hoạt cảnh**. Không quân, Phòng không và Tên lửa diễn cảnh tấn công. Các quân khác diễn phản ứng khi bị loại. Mỗi lần xem dùng hai mẫu riêng và không ghi vào ván đang lưu. Nhấn Space để bỏ qua. Cài đặt rung màn hình và âm lượng có hiệu lực trong phần xem thử.
+Chọn **Phòng trưng bày**, chọn quốc gia và quân, rồi bấm **Xem hoạt cảnh**. Với mười mẫu Việt Nam mới, chọn **Đánh quân người**, **Đánh phương tiện**, **Đánh máy bay** hoặc **Khi bị hạ**. Đây là các cảnh diễn thử, có thể xem cả những cặp quân mà luật không cho phép gặp nhau trong trận. Các mẫu cũ giữ cảnh mặc định. Mỗi lần xem dùng hai mẫu riêng và không ghi vào ván đang lưu. Nhấn Space để bỏ qua. Cài đặt rung màn hình và âm lượng có hiệu lực trong phần xem thử.
 
 Trong trận, sát thương chưa đủ để loại quân chỉ làm quân rung nhẹ. Khi bị loại, bốn loại quân người chuyển sang hoạt cảnh ngã. Các mẫu còn lại có chớp sáng, khói và mảnh lửa. Tắt lưới và dùng con lăn để nhìn sát mặt nước, bờ đá và tre ven bàn.
 

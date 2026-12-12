@@ -333,6 +333,7 @@ function credits() {
     "narrow",
   );
 }
+const galleryScenes = ["person", "vehicle", "air", "fall"];
 let reviewOpened = false;
 function openReview() {
   const link = new URLSearchParams(location.search);
@@ -340,6 +341,8 @@ function openReview() {
   reviewOpened = true;
   const k = Number(link.get("kind"));
   gallery = {nation: 0, kind: Number.isInteger(k) && k >= 0 && k < 11 ? k : 0};
+  const scene = galleryScenes.indexOf(link.get("scene"));
+  if (scene >= 0 && gallery.kind !== 1) gallery.preview = scene;
   showGallery();
 }
 function inspectModel() {
@@ -356,13 +359,20 @@ function galleryPage() {
   screenName = "gallery";
   dialog.innerHTML = "";
   labels.innerHTML = "";
+  const vnActor=gallery.nation===0 && gallery.kind!==1;
+  const defaultChoice=gallery.kind===7?2:gallery.kind>=5?1:0;
+  if (vnActor && !galleryScenes[gallery.preview]) gallery.preview = defaultChoice;
+  const preview=vnActor ? select(t("Hoạt cảnh","Action"),[
+    t("Đánh quân người","Against personnel"),t("Đánh phương tiện","Against vehicle"),
+    t("Đánh máy bay","Against aircraft"),t("Khi bị hạ","Defeat")
+  ],gallery.preview,"gallery.preview=+this.value") : "";
   main.innerHTML = `<section class="panel studio stack"><small>${gallery.nation === 0 ? t("MẪU VIỆT NAM", "VIETNAM PREVIEW") + "　·　" : ""}${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
- ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;showGallery()")}
- <div class="row">${btn("←", "gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo để xoay và nghiêng. Cuộn để thu phóng.", "Drag to rotate and tilt. Scroll to zoom.")}</p>
+ ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;delete gallery.preview;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;delete gallery.preview;showGallery()")}
+ <div class="row">${btn("←", "delete gallery.preview;gallery.kind=(gallery.kind+10)%11;showGallery()") + btn("→", "delete gallery.preview;gallery.kind=(gallery.kind+1)%11;showGallery()")}</div><p>${t("Kéo để xoay và nghiêng. Cuộn để thu phóng.", "Drag to rotate and tilt. Scroll to zoom.")}</p>
  <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${gallery.nation === 0 && [0,2,3,4].includes(gallery.kind) ?
  `<div class="row">${btn(t("Đứng nghỉ","Idle"),"cmd('idle')") + btn(t("Đi bộ","Walk"),"cmd('walk')")}</div>
  <div class="row">${btn(t("Chân dung","Portrait"),"cmd('inspect 169,3,.82')") + btn(t("Bàn tay","Hands"),"cmd('hands')")}</div>
- <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.nation===0 && gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${btn(t("Xem hoạt cảnh", "Preview action"), "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.nation===0 && gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${preview}${btn(t("Xem hoạt cảnh", "Preview action"), vnActor ? "cmd('demo '+galleryScenes[gallery.preview])" : "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;

@@ -1,0 +1,234 @@
+{
+  "Infantry": {
+    "Idle": {
+      "frames": [
+        1,
+        24,
+        50,
+        73
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Travel": {
+      "frames": [
+        1,
+        7,
+        13,
+        19
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Burst": {
+      "frames": [
+        1,
+        7,
+        12,
+        17,
+        24,
+        32,
+        38,
+        46
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Lob": {
+      "frames": [
+        1,
+        10,
+        17,
+        25,
+        35,
+        43
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Signal": {
+      "frames": [
+        15,
+        39,
+        56,
+        76
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    }
+  },
+  "Commander": {
+    "Idle": {
+      "frames": [
+        1,
+        24,
+        50,
+        73
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Travel": {
+      "frames": [
+        1,
+        7,
+        13,
+        19
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Burst": {
+      "frames": [
+        1,
+        7,
+        12,
+        17,
+        24,
+        32,
+        38,
+        46
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Lob": {
+      "frames": [
+        1,
+        10,
+        17,
+        25,
+        35,
+        43
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Signal": {
+      "frames": [
+        15,
+        39,
+        56,
+        76
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    }
+  },
+  "Militia": {
+    "Idle": {
+      "frames": [
+        1,
+        24,
+        50,
+        73
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Travel": {
+      "frames": [
+        1,
+        7,
+        13,
+        19
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Burst": {
+      "frames": [
+        1,
+        7,
+        12,
+        17,
+        24,
+        32,
+        38,
+        46
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Lob": {
+      "frames": [
+        1,
+        10,
+        17,
+        25,
+        35,
+        43
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Signal": {
+      "frames": [
+        15,
+        39,
+        56,
+        76
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    }
+  },
+  "Engineer": {
+    "Idle": {
+      "frames": [
+        1,
+        24,
+        50,
+        73
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Travel": {
+      "frames": [
+        1,
+        7,
+        13,
+        19
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Burst": {
+      "frames": [
+        1,
+        7,
+        12,
+        17,
+        24,
+        32,
+        38,
+        46
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Lob": {
+      "frames": [
+        1,
+        10,
+        17,
+        25,
+        35,
+        43
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Signal": {
+      "frames": [
+        15,
+        39,
+        56,
+        76
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    }
+  }
+}

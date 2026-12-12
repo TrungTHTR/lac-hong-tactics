@@ -1,4 +1,4 @@
-"""VN-04. Local +Y follows bone length (up), +Z points towards the face."""
+"""VN-05. Local +Y follows bone length (up), +Z points towards the face."""
 from math import pi, sin, cos, exp, sqrt
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -12,6 +12,10 @@ def controls(arm):
         bone.head=xyz
         bone.tail=Vector(xyz)+Vector((0,0,size))
         bone.parent=arm.edit_bones[parent]
+    from vn_pose import REST, PALM
+    joint('Carry',REST,'Body')
+    joint('CarryFx',REST+Vector((0,-.657,.072)),'Carry')
+    joint('CastFx',Vector((.233,-.115,.944))+PALM['R'],'WristR')
     joint('Blink',(0,-.089,1.669),'Head')
     joint('Gaze',(0,-.092,1.669),'Blink')
     joint('Jaw',(0,-.011,1.646),'Head')

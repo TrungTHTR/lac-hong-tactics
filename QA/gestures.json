@@ -1,0 +1,230 @@
+{
+  "Commander": {
+    "Idle": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.083,
+        2.549
+      ]
+    },
+    "Signal": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.113,
+        46.275
+      ]
+    },
+    "Travel": {
+      "frames": 25,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        20.767,
+        26.283
+      ]
+    },
+    "Burst": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        30.109,
+        65.325
+      ]
+    },
+    "Lob": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        49.205,
+        180.443
+      ]
+    }
+  },
+  "Infantry": {
+    "Idle": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.098,
+        2.584
+      ]
+    },
+    "Signal": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.159,
+        45.892
+      ]
+    },
+    "Travel": {
+      "frames": 25,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        20.779,
+        26.361
+      ]
+    },
+    "Burst": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        30.116,
+        63.981
+      ]
+    },
+    "Lob": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        49.223,
+        179.993
+      ]
+    }
+  },
+  "Militia": {
+    "Idle": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.089,
+        2.503
+      ]
+    },
+    "Signal": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.187,
+        46.875
+      ]
+    },
+    "Travel": {
+      "frames": 25,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        20.784,
+        26.223
+      ]
+    },
+    "Burst": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        30.118,
+        66.685
+      ]
+    },
+    "Lob": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        49.229,
+        179.825
+      ]
+    }
+  },
+  "Engineer": {
+    "Idle": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.087,
+        2.619
+      ]
+    },
+    "Signal": {
+      "frames": 97,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        2.228,
+        45.52
+      ]
+    },
+    "Travel": {
+      "frames": 25,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        20.775,
+        26.41
+      ]
+    },
+    "Burst": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        30.114,
+        62.614
+      ]
+    },
+    "Lob": {
+      "frames": 49,
+      "slipMM": [
+        0.0,
+        0.0
+      ],
+      "maxStepMM": [
+        49.216,
+        180.161
+      ]
+    }
+  }
+}

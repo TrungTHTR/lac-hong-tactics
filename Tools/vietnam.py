@@ -266,7 +266,7 @@ class Sculpt:
             B((x,0,.265),(.356,2.128,.49),BLACK,cut=.34)
             B((x,0,.576),(.389,2.275,.146),OLIVE,trim=SAGE)
             B((x,-1.1,.548),(.312,.103,.139),SEAM)
-            B((x,-1.156,.568),(.18,.028,.051),ICE)
+            if not self.mid:B((x,-1.156,.568),(.18,.028,.051),ICE)
             B((x,1.125,.55),(.191,.052,.061),RED)
             if not self.mid:
                 for j in range(6):
@@ -467,6 +467,7 @@ class Sculpt:
         else:self.tracks()
         import vn_finish
         vn_finish.finish(self)
+        vn_finish.insignia(self)
         if self.kind>=5:
             import vn_fleet
             vn_fleet.vents(self)

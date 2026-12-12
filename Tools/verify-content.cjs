@@ -54,6 +54,8 @@ const fs=require("node:fs")
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
         const flights=await page.getByRole("button",{name:"Fly a circuit",exact:true}).count()
         if(flights!==(n===0 && k===9 ? 1 : 0)) throw Error("Unexpected flight control for "+n+"/"+k)
+        if(await page.locator(".studio select").count()!==(n===0&&k!==1?3:2))
+          throw Error("Wrong preview options for "+n+"/"+k)
         report.gallery++
         if(n===0) {
           await page.getByRole("button",{name:"Preview action"}).click()

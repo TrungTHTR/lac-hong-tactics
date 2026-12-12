@@ -60,6 +60,7 @@ namespace Game.Presentation
             public float size;
             public Kind kind;
         }
+        readonly Transform[] carryFx = new Transform[39], castFx = new Transform[39];
         readonly Engine[] engines = new Engine[39];
         float bankTime = -1;
         float vaporClock;
@@ -210,6 +211,15 @@ namespace Game.Presentation
                 animation.Stop();
             }
             engines[id]=default;
+            carryFx[id]=castFx[id]=null;
+            if (n==0 && Person(k))
+            {
+                foreach (var joint in obj.GetComponentsInChildren<Transform>(true))
+                {
+                    if (joint.name=="CarryFx") carryFx[id]=joint;
+                    if (joint.name=="CastFx") castFx[id]=joint;
+                }
+            }
             if (n==0 && (int)k>=5)
             {
                 var engine=new Engine {body=root.transform,size=size,kind=k};
@@ -400,7 +410,7 @@ namespace Game.Presentation
         Transform handFocus;
         int galleryNation;
         Kind galleryKind;
-        IEnumerator Demonstrate()
+        IEnumerator Demonstrate(string choice)
         {
             int token = epoch;
             busy = true;
@@ -412,8 +422,18 @@ namespace Game.Presentation
             bool firing = galleryKind == Kind.Plane || galleryKind == Kind.Missile || galleryKind == Kind.Guard;
             Kind actor = firing ? galleryKind : Kind.Plane;
             Kind target = firing ? (actor == Kind.Guard ? Kind.Plane : Kind.Tank) : galleryKind;
-            Vector3 a = Pos(Stats.Cell(target == Kind.Navy ? "b4" : "d5"));
-            Vector3 b = Pos(Stats.Cell(target == Kind.Navy ? "b7" : "g5"));
+            if (galleryNation==0 && galleryKind!=Kind.Base)
+            {
+                if(choice=="fall") { actor=Kind.Plane; target=galleryKind; }
+                else
+                {
+                    actor=galleryKind;
+                    target=choice=="person" ? (actor==Kind.Infantry ? Kind.Militia : Kind.Infantry)
+                        : choice=="air" ? Kind.Plane : actor==Kind.Tank ? Kind.Artillery : Kind.Tank;
+                }
+            }
+            Vector3 a = Pos(Stats.Cell(actor==Kind.Navy ? "a4" : target == Kind.Navy ? "b4" : "d5"));
+            Vector3 b = Pos(Stats.Cell(actor==Kind.Navy ? "d5" : target == Kind.Navy ? "b7" : "g5"));
             views[1] = Piece(galleryNation, actor, null, .95f, 1);
             views[2] = Piece(galleryNation, target, null, .91f, 2);
             views[2].transform.position = b;
@@ -440,6 +460,11 @@ namespace Game.Presentation
             var g = views[id];
             var other = views[victim];
             bool stride = Person(actor) && Run(g, "Idle");
+            bool acting = hit && stride && carryFx[id] && castFx[id];
+            bool fleet = hit && engines[id].body;
+            bool toss = acting && !human;
+            Vector3 release=Vector3.zero;
+            bool released=false;
             if (stride) g.GetComponentInChildren<Animation>().Stop();
             if (hit && human && removed) other.GetComponentInChildren<Animation>()?.Stop();
             Vector3 dir = (to - from).normalized;
@@ -468,7 +493,23 @@ namespace Game.Presentation
                 else
                     g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
                 g.transform.rotation = orientation * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
-                if (stride && hit && (!advance || time < .77f))
+                if (fleet)
+                {
+                    float pulse=Mathf.Clamp01((time-.21f)*7);
+                    float bounce=Mathf.Sin(Mathf.PI*pulse)*(1-pulse);
+                    if (actor==Kind.Tank || actor==Kind.Artillery)
+                    {
+                        g.transform.position-=dir*bounce*(actor==Kind.Artillery ? .19f : .128f);
+                        g.transform.rotation*=Quaternion.Euler(-bounce*(actor==Kind.Artillery ? 15 : 8),0,0);
+                    }
+                    if (actor==Kind.Navy)
+                        g.transform.rotation*=Quaternion.Euler(0,0,Mathf.Sin(24*time)*6*Mathf.Sin(time*Mathf.PI));
+                    if (jet)
+                        g.transform.position+=Vector3.up*(.26f*Mathf.Sin(time*Mathf.PI))+dir*(.29f*Mathf.Sin(time*2*Mathf.PI));
+                }
+                if (acting && (!advance || time < .77f))
+                    Pose(g,toss ? "Lob" : "Burst",Mathf.Clamp01(time/.77f));
+                else if (stride && hit && (!advance || time < .77f))
                     Pose(g, "Idle", time*.25f);
                 else if (stride)
                     Pose(g, "Travel", (Vector3.Distance(from,to)*(hit ? travel : progress)*1.94f) % 1);
@@ -478,9 +519,16 @@ namespace Game.Presentation
                 {
                     float w = demo ? 1 : Mathf.SmoothStep(0,1,Mathf.Min(time,1-time)*6);
                     float approach = Mathf.SmoothStep(0,1,(time-.29f)/.31f);
+                    if (acting || fleet) approach=Mathf.SmoothStep(0,1,(time-.36f)/.28f);
                     if (counter != 0) approach *= .21f;
                     float dist = Mathf.Lerp(2.38f+Vector3.Distance(from,to)*.91f,2.41f,approach);
                     Vector3 frameTarget = Vector3.Lerp((to+from)*.5f,to,approach)+Vector3.up*(.53f-.2f*approach);
+                    if (acting && (demo || Vector3.Distance(from,to)>1.5f))
+                    {
+                        float reveal=Mathf.SmoothStep(0,1,(time-.165f)/.155f);
+                        frameTarget=Vector3.Lerp(from+dir*.24f+Vector3.up*.59f,frameTarget,reveal);
+                        dist=Mathf.Lerp(2.14f,dist,reveal);
+                    }
                     var focus = Vector3.Lerp(field.focus,frameTarget,w);
                     if (options.shake && age>0 && age<.19f && !human && removed)
                         focus += UnityEngine.Random.insideUnitSphere*.031f*(1-age/.19f);
@@ -488,7 +536,7 @@ namespace Game.Presentation
                     field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,26+4*approach,w), Mathf.Lerp(field.distance,dist,w));
                 }
                 effects.StartFrame(options.quality);
-                if (!fired && (!hit || time >= .18f))
+                if (!fired && (!hit || time >= (acting ? (toss ? .278f : .255f) : .18f)))
                 {
                     Sound(actor, hit ? 2 : 1);
                     fired = true;
@@ -497,7 +545,31 @@ namespace Game.Presentation
                     effects.Wake(g.transform.position,dir,actor,time);
                 else
                 {
-                    if (projectile) effects.Launch(launch+Vector3.up*.28f,end,actor,(time-.18f)/.25f);
+                    if (acting)
+                    {
+                        if (toss)
+                        {
+                            if (!released)
+                            {
+                                release=castFx[id].position;
+                                if (time>=.278f) released=true;
+                                else if (time>.102f) effects.Toss(release,end,0);
+                            }
+                            if (released) effects.Toss(release,end,(time-.278f)/.152f);
+                        }
+                        else effects.Burst(carryFx[id].position,to+Vector3.up*.58f,time);
+                    }
+                    else if (fleet)
+                    {
+                        float h=actor==Kind.Artillery?.51f:actor==Kind.Guard||actor==Kind.Missile?.45f:.28f;
+                        if (!released)
+                        {
+                            release=g.transform.position+Vector3.up*h+dir*(actor==Kind.Tank?.44f:.21f);
+                            if (time>=.18f) released=true;
+                        }
+                        effects.VehicleAction(release,end,actor,time);
+                    }
+                    else if (projectile) effects.Launch(launch+Vector3.up*.28f,end,actor,(time-.18f)/.25f);
                     if (counter != 0)
                     {
                         var guard = game.frames[frame-1].units[counter];
@@ -524,6 +596,7 @@ namespace Game.Presentation
                         }
                         else if (age > .08f)
                             other.SetActive(false);
+                        if (removed && engines[victim].body) effects.Debris(to,target,age);
                         effects.Impact(to,age,removed && !human,human,target==Kind.Navy);
                     }
                 }
@@ -637,7 +710,7 @@ namespace Game.Presentation
                 }
                 if (cmd == "demo" && mode == 2 && !busy)
                 {
-                    StartCoroutine(Demonstrate());
+                    StartCoroutine(Demonstrate(arg));
                     return;
                 }
                 if (cmd == "pause")

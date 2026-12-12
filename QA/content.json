@@ -3,15 +3,15 @@
   "lodRange": [
     [
       4740,
-      29964
+      29744
     ],
     [
       1376,
-      12614
+      12530
     ],
     [
       228,
-      2968
+      2900
     ]
   ],
   "effects": 180,
@@ -27,7 +27,7 @@
     "soviet_union.bundle": 8799120,
     "united_kingdom.bundle": 9398632,
     "usa.bundle": 8207776,
-    "vietnam.bundle": 13946300
+    "vietnam.bundle": 14620401
   },
-  "coreBytes": 16404276
+  "coreBytes": 16411153
 }

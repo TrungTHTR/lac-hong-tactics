@@ -108,6 +108,108 @@ namespace Game.Presentation
             }
         }
 
+        // Arcade cues. All coordinates are positions in the presentation scene.
+        void Flash(Vector3 p, Vector3 d, float f, float radius)
+        {
+            if (f<0 || f>1) return;
+            float light=1-f;
+            Puff(p,radius*(1+f),flame,light*.86f);
+            Ray(p+d*radius*.44f,d*radius*(1.75f-f),radius*.4f,core,light);
+            Puff(p,.55f*radius,Color.white,light);
+            for(int i=0;i<(economy?3:7);i++)
+            {
+                float a=i*2.4f;
+                var v=(eye.right*Cos(a)+eye.up*Sin(a))*radius;
+                Ray(p+v*(1+f),v*.53f,radius*.075f,core,.82f*light);
+            }
+        }
+
+        public void Burst(Vector3 origin, Vector3 end, float t)
+        {
+            for(int j=0;j<3;j++)
+            {
+                float f=(t-.255f-j*.057f)/.061f;
+                if(f<0 || f>2.2f) continue;
+                var target=end+up*((j-1)*.038f);
+                var d=(target-origin).normalized;
+                Flash(origin,d,f*1.18f,.115f);
+                if(f<=1)
+                {
+                    var p=Lerp(origin,target,f);
+                    Ray(p,d*Min(.21f,Distance(origin,end)*.22f),.021f,core,1);
+                    Puff(p,.038f,Color.white,1);
+                }
+                else Puff(target,.075f,core,.75f*(2.2f-f));
+                Puff(origin+up*f*.074f,.058f+.052f*f,Color.gray,.22f*(1-f*.45f));
+            }
+        }
+
+        public void Toss(Vector3 start,Vector3 end,float f)
+        {
+            if (f<0 || f>1) return;
+            Vector3 Path(float u) => Lerp(start,end,u)+up*(u*(1-u)*2.55f);
+            var p=Path(f);
+            for(int j=1;j<=12;j++)
+            {
+                float u=f-j*.019f;
+                if(u>=0) Puff(Path(u),.029f,core,(13-j)*.047f);
+            }
+            Puff(p,.096f,new Color(1,.56f,.13f),.64f);
+            Puff(p,.067f,new Color(.07f,.13f,.09f),1);
+            Ray(p,(eye.right*Cos(f*13)+eye.up*Sin(f*13))*.049f,.017f,core,.98f);
+        }
+
+        public void VehicleAction(Vector3 start,Vector3 end,Kind kind,float t)
+        {
+            var d=(end-start).normalized;
+            if(kind==Kind.Plane || kind==Kind.Guard || kind==Kind.Missile)
+            {
+                Launch(start,end,kind,(t-.18f)/.25f);
+                if(kind==Kind.Missile) Puff(start+up*.12f,.31f,dust,.63f*Clamp01(1-Abs(t-.21f)*14));
+                return;
+            }
+            bool sea=kind==Kind.Navy, arc=kind==Kind.Artillery;
+            for(int i=0;i<(sea?2:1);i++)
+            {
+                float f=(t-.21f-i*.068f)/(sea?.152f:.22f);
+                if (f<0 || f>1.5f) continue;
+                float height=arc ? 1.03f : sea ? .32f : .04f;
+                var p=Lerp(start,end,f)+up*(height*Sin(PI*Clamp01(f)));
+                var v=(end-start+up*(height*PI*Cos(PI*f))).normalized;
+                Flash(start,d,f*3,arc?.235f:sea?.146f:.21f);
+                if(f<1)
+                {
+                    Ray(p,v*.14f,.044f,sea?foam:flame,1);
+                    Puff(p,.052f,Color.white,1);
+                }
+                for(int j=1;j<15;j++)
+                {
+                    float k=j/15f, a=f-k*(arc?.48f:.29f);
+                    if (a<0 || a>1) continue;
+                    var q=Lerp(start,end,a)+up*(height*Sin(PI*a));
+                    Puff(q,.027f+.058f*k,arc?Color.gray:sea?foam:core,(1-k)*.78f);
+                }
+                Puff(start+up*f*.17f,.11f+f*.17f,Color.gray,.39f*(1-f*.68f));
+            }
+        }
+
+        public void Debris(Vector3 p, Kind k, float t)
+        {
+            if(t<0 || t>=1) return;
+            bool sea=k==Kind.Navy;
+            bool air=k==Kind.Plane;
+            for(int j=0;j<(economy?6:15);j++)
+            {
+                float a=Min(1,t*(1+.11f*(j%4)));
+                var radial=Scatter(j);
+                var h=(air?.49f:sea?.12f:.24f)*(1-a)+a*(1-a)*(sea?3.3f:2.3f);
+                var pos=p+up*h+radial*(.12f+a*(air?1.13f:sea?.51f:.73f));
+                var axis=(eye.up*Cos(j+a*12)+eye.right*Sin(j+a*12))*.071f;
+                Ray(pos,axis,.032f,sea?foam:new Color(.13f,.13f,.11f),1-a);
+                Puff(pos+axis,.053f,sea?Color.white:flame,(1-a)*.69f);
+            }
+        }
+
         public void Launch(Vector3 start,Vector3 end,Kind type,float t)
         {
             if(t<0 || t>1.46f) return;

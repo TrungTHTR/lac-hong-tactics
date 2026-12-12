@@ -1,4 +1,4 @@
-"""Blender round trip check for VN-04 acting controls on the actual exported FBX."""
+"""Blender round trip check for VN-05 acting controls on the actual exported FBX."""
 import bpy as b
 from pathlib import Path
 import json
