@@ -7,6 +7,9 @@ const assert = require("node:assert/strict")
   try{
     const page=await browser.newPage({viewport:{width:1440,height:900}})
     const errors=[]
+    const fleet=process.argv.includes("--fleet")
+    const stills=process.argv.includes("--stills-only")
+    const frames=[]
     page.on("pageerror",e=>errors.push(e.message))
     page.on("console",e=>{if(e.type()==="error"||/exception|missingreference|shader.*Brocade/i.test(e.text()))errors.push(e.text())})
     const click=name=>page.getByRole("button",{name,exact:true}).click()
@@ -14,11 +17,12 @@ const assert = require("node:assert/strict")
     const ready=()=>page.waitForFunction("screenName==='gallery' && !animating && !dialog.innerHTML",null,{timeout:65000})
     // Avoid screenshot readback stalls when recording the final review on WebGL.
     const shot=name=>process.argv.includes("--film-only") ? Promise.resolve() : page.screenshot({path:"QA/vn/"+name+".jpg",type:"jpeg",quality:95})
-    await page.goto("http://127.0.0.1:8765/?review=vn&kind=2")
+    await page.goto("http://127.0.0.1:8765/?review=vn&kind="+(fleet?7:2))
     await ready()
-    await click("Chân dung")
+    if(fleet)await page.evaluate(()=>cmd("inspect 140,23,3.87"))
+    else await click("Chân dung")
     await wait(450)
-    await page.evaluate(async()=>{
+    if(!stills)await page.evaluate(async()=>{
       // Prime canvas readback and the VP8 encoder before the first portrait.
       const stream=canvas.captureStream(30)
       const options={mimeType:"video/webm;codecs=vp8",videoBitsPerSecond:7200000}
@@ -39,7 +43,31 @@ const assert = require("node:assert/strict")
       })
       recorder.start()
     })
-    for(const [k,name] of [[2,"Infantry"],[0,"Commander"],[3,"Militia"],[4,"Engineer"]]){
+    const start=Date.now()
+    if(fleet){
+      for(const [k,name,angle] of [[7,"Guard","140,23,3.87"],[8,"Missile","112,14,4.1"],
+        [5,"Tank","42,22,3.85"],[6,"Artillery","35,20,3.84"],[10,"Navy","58,18,3.95"],[9,"Plane","41,18,4.15"]]){
+        if(k!==7){
+          await page.locator(".studio select").nth(1).selectOption(String(k))
+          await ready()
+          await page.evaluate(a=>cmd("inspect "+a),angle)
+        }
+        frames.push([name,Date.now()-start])
+        const flight=page.getByRole("button",{name:"Bay một vòng",exact:true})
+        assert.equal(await flight.count(),k===9?1:0)
+        await wait(450)
+        await shot(name+"-idle")
+        await wait(k===8?2410:1180)
+        await shot(name+"-active")
+        if(k===9){
+          await flight.click()
+          await wait(1870)
+          await shot("Plane-circuit")
+          await wait(4940)
+        }else await wait(k===7?4500:k===8?3230:k===10?3290:820)
+      }
+      console.log("Fleet timeline",frames)
+    }else for(const [k,name] of [[2,"Infantry"],[0,"Commander"],[3,"Militia"],[4,"Engineer"]]){
       if(k!==2){
         await page.locator(".studio select").nth(1).selectOption(String(k))
         await ready()
@@ -70,14 +98,17 @@ const assert = require("node:assert/strict")
       await click("Đứng nghỉ")
       await wait(480)
     }
+    if(!stills){
+      const data=Buffer.from(await page.evaluate(()=>finishFilm()),"base64")
+      assert(data.length>200000)
+      fs.writeFileSync(fleet?"QA/fleet.webm":"QA/motion.webm",data)
+      console.log(data.length,errors)
+    }
     await page.locator(".studio select").nth(1).selectOption('5')
     await ready()
     for(const button of ['Đi bộ','Bàn tay','Nhận lệnh','Biểu cảm'])
       assert.equal(await page.getByRole("button",{name:button,exact:true}).count(),0)
-    const data=Buffer.from(await page.evaluate(()=>finishFilm()),"base64")
-    assert(data.length>200000)
-    fs.writeFileSync("QA/motion.webm",data)
-    console.log(data.length,errors)
+    console.log("Errors",errors)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

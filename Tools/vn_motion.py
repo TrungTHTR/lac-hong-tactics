@@ -1,4 +1,4 @@
-"""VN03. In-place cycles at 24 fps. Axes follow the upright rest bones."""
+"""VN04. In-place cycles at 24 fps. Axes follow the upright rest bones."""
 from math import sin,cos,radians,pi,exp
 from vn_performance import expression,gestures
 
@@ -36,13 +36,16 @@ def animate(rig,kind):
             hand=pulse(f,20,37,55,76) if signal else 0
             lag=pulse(f,24,41,56,80) if signal else 0
             nod=pulse(f,39,45,46,55) if signal else 0
-            breath=sin(p+.33*style)+.19*sin(2*p)
+            breath=sin(p+.33*style)+.19*sin(2*p)+.075*sin(3*p-.4)
+            settle=pulse(f,53,63,67,87) if signal else 0
+            glance+=.044*sin(2*p+.25*kind)-.073*settle
             w=sin(p-.42)
             look=pulse(beat,10,13,29,41)-.79*pulse(beat,49,52,63,71)
+            look+=.16*pulse(beat,24,26,30,33)-.12*pulse(beat,53,56,61,65)+.05*sin(p*3)
             voice=(.96*pulse(f,32,36,38,43)+.66*pulse(f,43,46,48,54)) if signal else .17*(1-breath)
             pose('Root',0,-2*w,0,loc=(.016*w,-.003,.004*breath))
-            pose('Body',1.8+.86*breath+nod,3*style+4*glance-5*hand,1.05*w,loc=(0,.005*breath,0))
-            pose('Head',-2+1.25*cos(p)+8*nod,style*(-6+21*glance)-9*hand,-1.6*w-2*hand)
+            pose('Body',1.8+1.16*breath+nod-.75*settle,3*style+4*glance-5*hand,1.41*w+.61*settle,loc=(0,.005*breath,0))
+            pose('Head',-2+1.25*cos(p)+8*nod-1.9*settle+.47*sin(2*p-.72),style*(-6+21*glance)-9*hand,-1.6*w-2*hand)
             blink=lids(f,18+kind)+lids(f,69+kind*2)
             expression(pose,kind,(.92 if signal else .7)*alert,look,blink,voice,breath)
             for t,q in [('L',-1),('R',1)]:
@@ -53,10 +56,11 @@ def animate(rig,kind):
                 pose('Leg'+t,2*flex)
                 pose('Foot'+t,-flex)
                 bend=9+5*style+4*q-2*cos(p)+77*lift
-                pose('Arm'+t,4+3*q+2*sin(p-.35)-49*lift,-4*q-9*lift,q*(8+w+8*lift))
+                pose('Arm'+t,4+3*q+2*sin(p-.35)-49*lift,-4*q-9*lift,q*(10+w+8*lift+1.1*sin(p-.9)))
                 pose('Hand'+t,-bend,q*3,-4*q-4*lift)
                 pose('Wrist'+t,4+3*w-10*follow,6*q+37*follow,2*q+4*follow)
                 grip=.31+.09*sin(p-.48*q)+.27*alert
+                if q<0:grip=1.23+.03*breath
                 if signal and q==1:
                     grip=grip*(1-follow)+follow*({0:.03,2:.88,3:.16,4:.56}[kind])
                 gestures(pose,t,q,lift,bend,grip,p,q*.32*w)
@@ -80,10 +84,10 @@ def animate(rig,kind):
             pose('Thigh'+t,a,-3*q,1.4*q)
             pose('Leg'+t,b)
             pose('Foot'+t,c-a-b)
-            pose('Arm'+t,5-18*q*cos(p-.23)*style,-8*q,q*(8+sin(2*p)))
+            pose('Arm'+t,5-(12 if q<0 else 18)*q*cos(p-.23)*style,-8*q,q*(10+sin(2*p)))
             pose('Hand'+t,-15-9*q*cos(p-.56),5*q,-4*q)
             pose('Wrist'+t,4+6*q*sin(p-.46),q*6)
-            gestures(pose,t,q,.16*(1-q*cos(p)),15+9*q*cos(p-.56),.43+.14*q*sin(p-.47),2*p,b/55)
+            gestures(pose,t,q,.16*(1-q*cos(p)),15+9*q*cos(p-.56),1.23 if q<0 else .43+.14*q*sin(p-.47),2*p,b/55)
     store('Travel')
     for f,tilt,lift,slide,chest,knee,spread,chin in [
         (1,0,-.003,0,2,5,7,0),(4,-5,-.02,.04,-8,15,19,-5),
@@ -107,9 +111,15 @@ def animate(rig,kind):
             pose('Leg'+t,flex*1.77)
             pose('Foot'+t,-.48*flex)
             pose('Arm'+t,4+spread*(.19+.16*q),-q*spread*.5,q*spread)
-            pose('Hand'+t,((24+q*6 if kind==0 else -11) if f>=21 else -15-.33*spread),0,-4*q)
-            pose('Wrist'+t,-12 if f>=21 else -spread*.23)
-            gestures(pose,t,q,0,15+.33*spread,.27+.35*pulse(f,1,7,9,20),0,flex/45)
+            # Roll the forearm on the way down. The hand settles with the prop
+            # facing out, clear of the ground and of the sleeve.
+            roll=ease(9,21,f) if q<0 else 0
+            elbow=(30 if kind==0 else -11) if f>=21 else -15-.33*spread
+            pose('Hand'+t,elbow*(1-roll)-14*roll,60*roll,-4*q)
+            rest=(-12 if f>=21 else -spread*.23)*(1-roll)
+            pose('Wrist'+t,rest+(-20 if kind==0 else -40)*roll,
+                (5 if kind==0 else -5)*roll,(-10 if kind==0 else -30)*roll)
+            gestures(pose,t,q,0,15+.33*spread,1.21 if q<0 else .27+.35*pulse(f,1,7,9,20),0,flex/45)
     store('Fall')
     rig.animation_data.action=idle
 

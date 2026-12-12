@@ -6,6 +6,18 @@ result={}
 for name in ('Infantry','Commander','Militia','Engineer'):
     b.ops.wm.open_mainfile(filepath=str(root/'ArtSource/vietnam'/(name+'.blend')))
     mesh=b.data.objects[name+'_LOD0']
+    # The VN-04 prop shares WristL with the glove. Filter its generated region
+    # out of the hand contact test so it cannot substitute for a finger.
+    import sys
+    sys.path.insert(0,str(root/'Tools'))
+    import vietnam, vn_detail
+    probe=vietnam.Sculpt(0,0)
+    vn_detail.prop(probe)
+    wrist=mesh.vertex_groups["WristL"].index
+    left=[v.index for v in mesh.data.vertices if any(w.group==wrist and w.weight>.999 for w in v.groups)]
+    prop=left[-len(probe.v):]
+    assert np.allclose([mesh.data.vertices[i].co[:] for i in prop],[v[:] for v in probe.v])
+    prop=set(prop)
     arm=mesh.parent
     graph=b.context.evaluated_depsgraph_get()
     clips=result[name]={}
@@ -36,7 +48,7 @@ for name in ('Infantry','Commander','Militia','Engineer'):
                 if key.startswith("Wrist"):
                     fingers={g.index for g in mesh.vertex_groups if g.name.endswith(key[-1])
                         and g.name.startswith(("Wrist","Thumb","Index","Middle","Ring","Little"))}
-                    indices=[v.index for v in mesh.data.vertices if any(w.group in fingers for w in v.groups)]
+                    indices=[v.index for v in mesh.data.vertices if v.index not in prop and any(w.group in fingers for w in v.groups)]
                     key="Glove"+key[-1]
                 contacts[key]=round(float(pos[indices,2].min()),4)
             print('Contact',name,contacts)

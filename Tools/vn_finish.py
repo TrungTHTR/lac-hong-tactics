@@ -38,9 +38,11 @@ def finish(s):
                     for j in range(4):
                         box((q*.284,.193+.041*j,1.191),(.145,.023,.018),8)
                 if s.kind==8:
+                    s.anchor='Lift'
                     for j in range(3):
                         y=-.408+j*.293
                         box((q*.323,y,1.614-.509*(y+.139)),(.504,.036,.115),8,(-.471,0,0),trim=10)
+                    s.anchor='Root'
             # Soft field roll compressed by two canvas straps
             x=q*.642
             box((x,.703,.739),(.21,.218,.682),13 if s.kind%2 else 12,

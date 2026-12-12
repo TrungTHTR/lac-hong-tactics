@@ -74,7 +74,27 @@ Shader "LacHong/Brocade"
                 {
                     half fabric = ((index >= 8 && index <= 15) || index == 29) ? 1 : 0;
                     half thread = SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*2.1).g;
-                    color *= 1 + fabric*(thread-.5)*.32;
+                    // Woven cotton catches a broad grazing highlight. Tighter highlights
+                    // are reserved for moist skin around the eye and the bridge of the nose.
+                    color *= 1 + fabric*(thread-.5)*.41;
+                    if (index >= 32)
+                    {
+                        float2 st = float2(frac(i.uv.x*4)-.5, (i.uv.y-.5)*2);
+                        float2 bridge = st*float2(21,8)-float2(0,3.14);
+                        half oil = exp(-dot(bridge,bridge));
+                        half pore = SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.xy*6).g;
+                        half scatter = saturate(dot(n,key)*.46+.53);
+                        color += half3(.09,.035,.022)*base*(1-fill)*scatter;
+                        color *= 1+(pore-.5)*.22;
+                        color += pow(saturate(dot(n,h)),58)*(.023+.089*oil);
+                        color += half3(.08,.035,.015)*rim*scatter;
+                    }
+                    if (index == 16 || index == 1)
+                    {
+                        half strand = SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*float2(4,.72)).g;
+                        color += half3(.042,.034,.031)*strand*(rim+spec);
+                    }
+                    if (index == 7) color += half3(.03,.31,.42);
                     color += half3(.09,.10,.082)*fabric*rim;
                     color *= lerp(half3(.43,.38,.355),half3(1,1,1),i.ao);
                     color += half3(.034,.013,.009)*skin*saturate(1-fill)*i.ao;

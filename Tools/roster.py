@@ -193,6 +193,13 @@ def rig():
   if country==0:
    import vn_performance
    vn_performance.controls(arm)
+ if country==0 and kind>=5:
+  import vn_fleet
+  vn_fleet.controls(arm,kind)
+  B.ops.object.mode_set(mode='POSE')
+  vn_fleet.animate(o,kind)
+  B.ops.object.mode_set(mode='OBJECT')
+  return o
  B.ops.object.mode_set(mode='POSE')
  if person and country==0:
   import vn_motion
@@ -295,7 +302,7 @@ for country in range(int(args[0]),int(args[1])):
    vn_motion.ground(arm,B.data.objects[name+'_LOD0'])
   elif person:fall(arm)
   B.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
-  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,bake_anim_simplify_factor=.02 if person and country==0 else 1.,path_mode='RELATIVE',use_mesh_modifiers=True)
+  B.ops.export_scene.fbx(filepath=str(folder/(name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,bake_anim_use_all_actions=person,bake_anim_use_nla_strips=False,bake_anim_simplify_factor=.02 if country==0 and kind!=1 else 1.,path_mode='RELATIVE',use_mesh_modifiers=True)
   report.append([name,counts])
  existing=dict(json.loads((src/'metrics.json').read_text())) if (src/'metrics.json').exists() else {}
  existing.update(dict(report))

@@ -22,6 +22,9 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         rows.append(counts)
 assert len(rows)==121
 vn_meshes = json.loads((root/'QA/vietnam-models.json').read_text())
+fleet = json.loads((root/'QA/fleet.json').read_text())
+assert set(fleet)=={'Tank','Artillery','Guard','Missile','Plane','Navy'}
+assert all(c['frames']==145 and c['loopError']<.0001 for c in fleet.values())
 vn_motion = json.loads((root/'QA/motion.json').read_text())
 assert set(vn_meshes) == {key.split('/')[1] for key in checks if key.startswith("vietnam/")}
 for name, report in vn_meshes.items():

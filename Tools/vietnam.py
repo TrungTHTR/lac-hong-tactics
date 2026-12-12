@@ -2,7 +2,7 @@
 from math import radians as rad, sin, cos, pi, tau
 from mathutils import Vector, Euler
 import bpy
-import vn_surface, vn_tailor
+import vn_surface, vn_tailor, vn_detail
 
 # 8 x 4 cells. Values are artist sRGB swatches, in bottom-to-top order.
 BLACK,SEAM,RUBBER,STEEL,EDGE,CHROME,GLASS,ICE=range(8)
@@ -11,7 +11,7 @@ HAIR,SHADE,SKIN,CHEEK,LIP,LINEN,RED,GOLD=range(16,24)
 SLATE,HULL,PALE,AMBER,RUST,CAMO,BLUE,STRIPE=range(24,32)
 swatches="""0c1317 19262a 2f3939 485356 859496 c3ccc4 103444 80e7ea
 1f3028 3a5140 627655 939e74 494737 686348 94825d bfa477
-19191b 945637 bf8055 d9956b 8a463c e1d9be b72724 f3bd48
+171617 ad6752 bf8055 d9956b 984e42 d5c8b7 b72724 f3bd48
 273b43 486464 86968a ed8724 623a26 576a43 376780 f5e3aa""".split()
 
 def atlas(path):
@@ -207,6 +207,7 @@ class Sculpt:
                 else:
                     for j in range(3):
                         B((q*.092,-.151,1.215+j*.009),(.124,.036,.004),WEB)
+        vn_detail.prop(self)
         self.head()
 
     def head(self):
@@ -317,6 +318,7 @@ class Sculpt:
         elif k==7:
             L([(.78,.931,1.227),(.962,1.019,1.236),(1.17,.813,.936)],OLIVE,power=.46,n=8,smooth=False)
             B((0,.101,1.257),(.351,.356,.332),STEEL)
+            self.anchor='Sweep'
             B((0,.077,1.509),(1.116,.221,.586),SLATE,(-.219,0,0),trim=EDGE)
             B((0,-.036,1.534),(.994,.055,.461),GLASS,(-.219,0,0))
             if self.mid:
@@ -324,9 +326,11 @@ class Sculpt:
                     B(((i-3)*.131,-.065,1.535),(.021,.027,.399),BLUE,(-.219,0,0))
                 for i in [-1,0,1]:
                     B((0,-.077+i*.032,1.533+i*.13),(.947,.022,.016),ICE,(-.219,0,0))
+            self.anchor='Root'
             for s in [-1,1]:
                 B((s*.49,-.425,1.02),(.26,.776,.209),CAMO,(-.35,0,0))
         else:
+            self.anchor='Lift'
             for s in [-1,1]:
                 x=s*.321
                 B((x,.01,1.216),(.562,1.668,.513),SHADOW,(-.471,0,0))
@@ -335,6 +339,7 @@ class Sculpt:
                 for i in [-1,1]:
                     for j in [-1,1]:
                         B((x+.123*i,-.793+j*.055,1.626+j*.107),(.211,.211,.082),SLATE,(1.10,0,0),rounds=8,trim=EDGE)
+        self.anchor='Root'
         if self.near:
             for s in [-1,1]:
                 for j in range(5):
@@ -462,6 +467,9 @@ class Sculpt:
         else:self.tracks()
         import vn_finish
         vn_finish.finish(self)
+        if self.kind>=5:
+            import vn_fleet
+            vn_fleet.vents(self)
         mesh=bpy.data.meshes.new(name)
         mesh.from_pydata(self.v,[],self.f)
         mesh.update()

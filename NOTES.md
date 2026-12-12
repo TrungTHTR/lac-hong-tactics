@@ -1,17 +1,17 @@
-# Lạc Hồng · Ghi chú duyệt mẫu VN-03
+# Lạc Hồng · Ghi chú duyệt mẫu VN-04
 
 **Trạng thái ngày 13/12/2026 — chờ chủ dự án duyệt.** Chỉ bộ Việt Nam dùng tạo hình mới. Chưa áp dụng sang Hoa Kỳ, Liên Xô, Anh, Đức, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ hoặc Israel.
 
 ## Xem trong ba phút
 
-Mở [trang đối chiếu VN-02 và VN-03](QA/Review.html) từ thư mục đã giải nén. Video [chuyển động](QA/motion.webm) chỉ thu hình. Video [hoạt cảnh](QA/review.webm) có âm thanh.
+Mở [trang đối chiếu VN-03 và VN-04](QA/Review.html) từ thư mục đã giải nén. Video [chuyển động](QA/motion.webm) chỉ thu hình. Video [hoạt cảnh](QA/review.webm) có âm thanh.
 
 1. So sánh [tạo hình gần](QA/vietnam-0.png) với [mẫu đơn giản dùng ở khoảng cách xa](QA/vietnam-2.png). Hai bảng này do Blender dựng. [Bàn cờ 38 quân](QA/vn/Board.jpg) là ảnh từ Chrome.
 2. Trong phòng trưng bày chọn Việt Nam. Thử **Chân dung**, **Biểu cảm**, **Bàn tay**, **Nhận lệnh**, **Đi bộ** và **Đứng nghỉ** với nhân vật. Để ý ánh mắt, nếp gấp quần áo và chuyển động bàn chân ở góc nghiêng. Với xe, chọn **Cận cảnh** rồi kéo ngang để kiểm tra độ xước, màu sơn và phản sáng.
 3. Bấm **Xem hoạt cảnh** rồi nhấn Space để bỏ qua. Thử một quân người và một phương tiện. Trong trận thật camera chỉ tự cắt cận khi có quân bị loại và đã bật camera điện ảnh.
 4. Đổi sang cùng loại quân của một quốc gia khác để so sánh tỷ lệ. Nhìn lại ở góc toàn bàn trước khi duyệt.
 
-## Các góc cần duyệt ở VN-03
+## Các góc cần duyệt ở VN-04
 
 | Mẫu | Chân dung | Bàn tay | Nhận lệnh |
 |---|---|---|---|
@@ -20,7 +20,11 @@ Mở [trang đối chiếu VN-02 và VN-03](QA/Review.html) từ thư mục đã
 | Dân quân | [Biểu cảm](QA/vn/Militia-expression.jpg) | [Găng tay](QA/vn/Militia-hand.jpg) | [Gật đầu](QA/vn/Militia-signal.jpg) |
 | Công binh | [Kính nâng lên](QA/vn/Engineer-expression.jpg) | [Găng tay](QA/vn/Engineer-hand.jpg) | [Phản ứng](QA/vn/Engineer-signal.jpg) |
 
-VN-03 chỉ thay bốn nhân vật. Góc chân dung gần hơn VN-02. Phần bàn tay theo khớp cổ tay, có thể xoay để xem từng ngón. Hoạt cảnh nhận lệnh dùng cho trưng bày. Luật, sức mạnh quân và cách chuyển camera trong trận được giữ nguyên.
+VN-04 thay bốn nhân vật và sáu phương tiện. So sánh khuôn mặt với VN-03 ở cùng góc nhìn. Phần bàn tay theo khớp cổ tay, có thể xoay để xem từng ngón. Hoạt cảnh nhận lệnh dùng cho trưng bày. Luật, sức mạnh quân và cách chuyển camera trong trận được giữ nguyên.
+
+## Phương tiện ở VN-04
+
+[Xem video sáu phương tiện](QA/fleet.webm). Ở góc cận, quan sát độ đều của vòng quay, nhịp nâng hạ, khói có xuất hiện đúng vị trí khi xoay mẫu và độ rõ của hai vệt khí. Với Không quân, bấm **Bay một vòng**. Kéo chuột hoặc đổi góc để ngắt vòng lượn. Trong trận, máy bay di chuyển theo nước đi. Khói giảm ở góc toàn bàn để giữ rõ quân cờ.
 
 ## Ảnh WebGL theo quân
 

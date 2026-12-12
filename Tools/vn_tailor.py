@@ -1,6 +1,6 @@
 """Fitted portrait, continuous garments and anatomical weight transitions for the review cast."""
 import math
-import vn_performance
+import vn_performance, vn_detail
 from math import cos, sin, exp, pi, tau, sqrt, atan2
 from mathutils import Vector
 import numpy as np
@@ -20,7 +20,7 @@ def gauss(x,z,cx,cz,w,h):
 def face(s):
     role=(0,2,3,4).index(s.kind)
     jaw=(1.045,1.,.923,.978)[role]
-    brow=(.009,.006,.004,.005)[role]
+    brow=(.008,.006,.004,.005)[role]
     width=(1.015,1.,.965,1.045)[role]
     def section(z):
         i=next(i for i in range(1,len(PROFILE)) if PROFILE[i][0]>=z-1e-7)
@@ -38,21 +38,28 @@ def face(s):
           +.013*g(.012,1.637,.008,.006)-.004*g(.008,1.632,.006,.003)
           +.006*g(.007,1.617,.015,.019)+.004*g(.016,1.606,.017,.01)
           -.003*g(0,1.62,.003,.009)-.002*g(0,1.59,.018,.005)
-          +.007*g(0,1.577,.023,.012)-.002*g(.033,1.604,.007,.012))
+          +.007*g(0,1.577,.023,.012)-.002*g(.033,1.604,.007,.012)
+          +.003*g(.028,1.652,.019,.009)-.002*g(.032,1.658,.021,.003)
+          +.0038*g(.009,1.639,.01,.006)-.0018*g(.017,1.636,.003,.007)
+          -.0021*g(.018+.45*(1.63-z),1.616,.003,.016)
+          +.0028*g(.006,1.608,.017,.004)+.0025*g(0,1.602,.013,.003)
+          -.0016*g(0,1.605,.02,.0015)-.0032*g(.013,1.593,.017,.004))
     def front(x,z):
         w,a,b=section(z)
         f=max(0,1-(x/w)**2)**.37
         return (a+b)/2 - ((b-a)/2+relief(x,z))*f
     rings=[]
     rows=(50,27,12)[s.lod]
-    steps=(60,36,16)[s.lod]
+    steps=(64,36,16)[s.lod]
     for j in range(rows+1):
-        z=1.555+.235*j/rows
+        u=j/rows
+        # Spend more of the fixed face budget on lips, nose and eyes.
+        z=1.555+.235*u+.013*sin(tau*u)
         w,a,b=section(z)
         ring=[]
         for i in range(steps):
             angle=(i/steps-.5)*tau
-            angle-=.504*sin(angle)
+            angle-=.565*sin(angle)
             x=sin(angle)*w
             y=front(x,z) if cos(angle)>=0 else (a+b)*.5+(b-a)*.5*(-cos(angle))
             ring.append(Vector((x,y,z)))
@@ -61,6 +68,7 @@ def face(s):
     s.bands(rings,32+role,True)
     s.anchor="Head"
     if not s.mid:return
+    vn_detail.hair(s,front,width)
     # Narrow curved strips follow the face surface exactly instead of pasted-on cuboids.
     def ridge(xs,centers,heights,offset,material,depth=.0022):
         sections=[]
@@ -70,43 +78,74 @@ def face(s):
         s.bands(sections,material,True)
     for q in (-1,1):
         s.anchor='Head'
-        s.ball((q*.084*width,.001,1.641),(.025,.037,.059),18,9)
-        if s.near:s.ball((q*.093*width,-.004,1.643),(.011,.026,.038),17,7)
+        s.ball((q*.084*width,.001,1.641),(.024,.038,.06),18,10)
+        if s.near:
+            s.ball((q*.092*width,-.004,1.643),(.009,.024,.036),17,8)
+            if s.kind in (0,3):
+                s.ball((q*.094*width,-.013,1.64),(.009,.013,.019),18,6)
+                for j in range(6):
+                    a,b=j*.62-.38,(j+1)*.62-.38
+                    point=lambda t:(q*.096*width,.001+.014*cos(t),1.643+.023*sin(t))
+                    s.rod(point(a),point(b),.0048,18,5)
         if s.mid:
             s.anchor='Blink'
             x=np.linspace(-1,1,13 if s.near else 7)
-            peak=np.sqrt(1-x*x)
+            peak=np.maximum(0,1-x*x)**.76
             X=.033*q+x*.0149
-            Z=1.669+.0011*x*q
-            ridge(X,Z,.00445*peak+.00033,.00045,5,.0034)
+            Z=1.669+.00135*x*q+.00038*peak
+            ridge(X,Z,.00412*peak+.00025,.0004,21,.0033)
             s.anchor="Gaze"
-            s.ball((.032*q,front(.032,1.669)-.0039,1.6695),(.0127,.0038,.0102),16,12)
-            s.anchor="Blink"
-            ridge(X+x*.00085,Z+.00435*peak,.00048+.00091*peak,.00245,16)
+            eye=front(.032,1.669)
+            s.ball((.032*q,eye-.00365,1.6696),(.0113,.0037,.0103),16,10)
             if s.near:
-                ridge(X+x*.00142,Z+.0062*peak,.00052+.0015*peak,.00148,17,.0028)
+                s.ball((.032*q,eye-.00515,1.6696),(.0088,.0015,.0087),28,8)
+                s.ball((.032*q,eye-.00594,1.6696),(.0054,.0011,.0056),0,7)
+            s.anchor="Blink"
+            ridge(X+x*.00085,Z+.00352*peak,.00029+.00082*peak,.00412,16)
+            if s.near:
+                ridge(X+x*.00142,Z+.0055*peak,.00049+.0019*peak,.00313,17,.00285)
             if s.near:
                 s.anchor="Gaze"
-                s.ball((.032*q-.0017,front(.032,1.669)-.0056,1.671),(.0024,.0016,.0022),31,6)
+                s.ball((.032*q-.0017,eye-.0065,1.6713),(.0019,.0011,.0018),31,6)
                 s.anchor="Blink"
-                ridge(X-x*.00045,Z-.004*peak-.0007,.0006+.0012*peak,.0012,17)
+                ridge(X-x*.00045,Z-.00384*peak-.0004,.00038+.00113*peak,.00232,18)
             s.anchor='Brow'+('L' if q<0 else 'R')
-            ridge(.035*q+x*.022,1.684+.0024*np.cos(x*2)+q*(.0024+.00045*role)*x,.00059+(.0027-.0002*role)*peak-.00044*x*q,.0011,16,.0024)
+            ridge(.035*q+x*.022,1.684+.0024*np.cos(x*2)+q*(.0024+.00045*role)*x,.00038+(.0024-.00018*role)*peak-.00027*x*q,.00092,16,.00195)
+            if s.near:
+                for j in range(9):
+                    t=j/8
+                    a=q*(.016+.034*t)
+                    h=1.684+.0025*sin(t*pi)+.003*(2*t-1)
+                    vn_detail.lock(s,(a,front(a,h)-.0025,h-.0013),
+                        (a+.002*q,front(a,h)-.0048,h+.0018),
+                        (a+.005*q,front(a+.005*q,h)-.0034,h+.003+.0006*sin(j*3)),.00081,16)
             s.anchor="Head"
             if s.near:
                 s.ball((q*.009,front(.009,1.634),1.634),(.008,.0036,.0031),28,7)
         if s.kind!=0:
-            s.rod((q*.089,.011,1.71),(q*.073,-.013,1.608),.013,8)
-            s.rod((q*.073,-.013,1.608),(q*.034,-.068,1.566),.013,8)
+            # Follow the jaw continuously instead of cutting through the cheek.
+            strap=[(.09,.008,1.71),(.085,-.019,1.64),(.08,-.024,1.614),
+                   (.071,-.037,1.593),(.057,-.053,1.572),(.038,-.063,1.556),
+                   (.015,-.063,1.551),(0,-.063,1.551)]
+            rows=[]
+            for j,(a,b,c) in enumerate(strap):
+                v=Vector((a*q,b,c))
+                d,e,f=strap[min(j+1,len(strap)-1)]
+                u,r,h=strap[max(0,j-1)]
+                axis=Vector((q*(d-u),e-r,f-h)).normalized()
+                normal=Vector((0,1,0)).cross(axis).normalized()
+                tangent=axis.cross(normal)
+                rows.append([v+.0043*cos(i*tau/6)*normal+.0087*sin(i*tau/6)*tangent for i in range(6)])
+            s.bands(rows,8,True)
     x=np.linspace(-1,1,19 if s.near else 9)
     curve=(1-x*x)
-    z=1.605+curve*.0012-.0006*np.exp(-15*x*x)
+    z=1.605+curve*.00145-.0011*np.exp(-17*x*x)+.00028*x
     s.anchor='LipTop'
-    ridge(x*.024,z+.00193,.00254*curve+.00036,.00055,20,.00265)
+    ridge(x*.024,z+.00155,.00232*curve**1.6+.0002,.00025,20,.00186)
     s.anchor='LipBase'
-    ridge(x*.023,z-.0023,.00336*curve+.00041,.00081,17,.0031)
+    ridge(x*.023,z-.0023,.00358*curve**1.9+.0002,.00036,17,.00207)
     s.anchor='LipLine'
-    ridge(x*.0247,z-.00037,.00235*curve+.00024,.00166,28,.00112)
+    ridge(x*.0247,z-.00044,.00054*curve+.00022,.00161,28,.00096)
     s.anchor='Head'
 
 def cloth(s,levels,color,frequency,phase=0,fold=.006):
@@ -128,11 +167,15 @@ def cloth(s,levels,color,frequency,phase=0,fold=.006):
             t=tau*i/n
             compressed=sin(angle+2.6*cos(t+phase)+.47*sin(3*t))
             longitudinal=.24*cos(t*6+angle*.07)+.16*sin(3*t-z*4)
-            drape=fold*limit*(longitudinal+(.14+.69*compression)*compressed)
+            # Narrow pinches with broad, slack fabric between them.
+            compress=compressed-.33*(2*compressed*compressed-1)
+            cross=sin(64*z+3.8*sin(t+phase)+1.3*cos(z*11-t))
+            drape=fold*limit*(longitudinal+(.19+.82*compression)*compress
+                +.37*compression*cross+.19*sin(4*t+z*11)*max(0,cos(t+phase)))
             if not sleeve and z<.46:
                 drape+=.006*exp(-((z-.374)/.063)**2)*max(0,sin(t))
             # Diagonal tension lines redirect across the outside of a flexed joint.
-            bias=.006*limit*compression*sin(2*t+phase+.28*angle)
+            bias=.009*limit*compression*sin(2*t+phase+.28*angle)
             row.append(Vector((x+(.5*w+drape)*cos(t),y+(.5*d+drape)*sin(t),z+bias)))
         rings.append(row)
     s.bands(rings,color,True)
@@ -179,7 +222,7 @@ def jacket(s,coat):
             t=tau*i/s.n
             pull=exp(-((z-1.091)/.093)**2)
             bias=.012*pull*sin(t*2+z*27)
-            pinch=.007*pull*(cos(t*5+.54)+.61*cos(t*8+z*29))
+            pinch=.008*pull*(cos(t*5+.54)+.61*cos(t*8+z*29))+.004*sin(t*5+z*37)*exp(-((z-1.31)/.17)**2)
             loop.append(Vector(((w*.5+pinch)*power(cos(t)),(d*.5+pinch)*power(sin(t)),z+bias)))
         rings.append(loop)
     s.bands(rings,coat,True)

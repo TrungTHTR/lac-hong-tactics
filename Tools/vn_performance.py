@@ -1,4 +1,4 @@
-"""VN-03. Local +Y follows bone length (up), +Z points towards the face."""
+"""VN-04. Local +Y follows bone length (up), +Z points towards the face."""
 from math import pi, sin, cos, exp, sqrt
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -102,8 +102,9 @@ def expression(pose,kind,engage,look,blink,voice,breath):
 
 def gestures(pose,tag,q,lift,flex,grip,phase,step):
     pose('Clavicle'+tag,0,0,q*lift*2,loc=(0,lift*.018+.002*sin(phase),lift*.019))
-    pose('Crease'+tag,-flex*.43,loc=(0,.005*lift,.006*lift),blink=1-.19*lift)
-    pose('Cuff'+tag,x=2.7*step,loc=(0,.004*step,.002*sin(phase)))
+    lag=sin(phase-.78+.24*q)
+    pose('Crease'+tag,-flex*.43+1.8*lag,loc=(q*.002*lag,.006*lift+.003*lag,.008*lift),blink=1-.23*lift+.024*lag)
+    pose('Cuff'+tag,x=2.7*step,loc=(.002*q*lag,.005*step+.002*lag,.003*sin(phase-.61)))
     pose('Thumb'+tag,-3+grip*12,-q*(6+grip*18),q*(3-7*grip))
     for j,(name,_,_,_) in enumerate(DIGITS):
         curl=grip*(.79+.069*j)+.034*sin(phase-.4*j)

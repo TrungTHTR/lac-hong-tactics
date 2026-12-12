@@ -1,4 +1,4 @@
-"""VN-03 procedural surface library. Bottom half for swatches, top half for four faces."""
+"""VN-04 procedural surface library. Bottom half for swatches, top half for four faces."""
 import bpy
 import numpy as np
 from math import atan2, pi, sin
@@ -85,7 +85,23 @@ def generate(path,colors):
         shade(.054,1.625,.022,.015,(-.074,-.061,-.048))
         for j in range(2):
             shade(.018,1.7+j*.006+.0014*np.cos(x*105),.026,.00062,(-.057*age,-.047*age,-.038*age))
-        pores=rng.normal(0,.012,(1024,512))
+        # Cold sockets, warm malar fat pads, the rim of the lips and temple fade.
+        shade(.029,1.65,.023,.007,(.042,.015,.004))
+        shade(.049,1.661,.011,.004,(-.046,-.042,-.031))
+        shade(.034,1.679+.0012*np.cos(x*167),.018,.0009,(-.079,-.069,-.047))
+        shade(.018,1.621,.007,.012,(.04,.009,.004))
+        shade(.014,1.606,.015,.004,(.011,-.048,-.038))
+        shade(.008,1.599,.014,.0016,(.061,.017,.009))
+        shade(.02+(1.623-z)*.4,1.61,.0021,.01,(-.057*age,-.033*age,-.027*age))
+        shade(.081,1.681,.011,.026,(-.225,-.152,-.108))
+        for i in range(3):
+            shade(.056,1.666+(i-1)*(.002+(x-.05)*.25),.009,.00062,(-.092*age,-.063*age,-.045*age))
+        pores=rng.normal(0,.015,(1024,512))
+        mottling=np.random.default_rng(402+role)
+        for k,strength in ((23,.011),(61,.009),(141,.006)):
+            face+=noise(mottling,1024,k)[:,:512,None]*np.array([1,.71,.49])*strength
+        flecks=np.maximum(0,mottling.normal(0,1,(1024,512))-1.85)
+        face-=flecks[:,:,None]*np.array([.084,.065,.043])*front[:,:,None]
         pigment=np.random.default_rng(1975+role)
         beard=np.clip((1.621-z)*49+np.clip((x-.049)*23,0,.91),0,1)
         beard*=np.clip((1.654-z)*30,0,1)

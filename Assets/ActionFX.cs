@@ -67,6 +67,47 @@ namespace Game.Presentation
             =>Quad(p,d,Cross(eye.forward,d).normalized*w,c,alpha);
         static Vector3 Scatter(int i)=>new Vector3(Sin(i*8.47f),0,Cos(i*8.47f));
 
+        // Render ambient exhaust in one shared mesh. Distances are relative to the token.
+        public void Vapor(Transform socket, Vector3 aft, Kind kind, float size, float t, bool studio)
+        {
+            var origin = socket.position;
+            if (kind == Kind.Plane)
+            {
+                float pulse = .94f+.053f*Sin(40*t)+.06f*Sin(17*t);
+                var axis = aft*size*pulse;
+                Puff(origin,.068f*size,new Color(.35f,.79f,1f),.85f);
+                for (int j=0; j<3; j++)
+                {
+                    float length=.19f-.043f*j;
+                    Ray(origin+axis*length,axis*length,size*(.064f-.015f*j),
+                        j==0 ? new Color(.12f,.35f,1) : j==1 ? new Color(.05f,.79f,1) : new Color(.9f,1,1), .63f);
+                }
+                for (int j=0; j<6; j++)
+                {
+                    float u=Repeat(t*2+j/6f,1);
+                    Puff(origin+axis*(.09f+u*.43f),size*(.028f+u*.025f),
+                        new Color(.48f,.77f,.95f),.33f*(1-u));
+                }
+                return;
+            }
+            bool ship = kind == Kind.Navy;
+            int count = studio ? 21 : economy ? 4 : 8;
+            float strength = studio ? 1 : .55f;
+            for (int j=0; j<count; j++)
+            {
+                float u=Repeat(t*(ship ? .52f : .78f)+j/(float)count,1);
+                float curl=Sin(4*t+11*u+j*1.23f);
+                float swirl=Cos(5*t-9*u+j*.49f);
+                float puff = .73f+.26f*Sin((t-u/(ship ? .52f : .78f))*7);
+                var offset=up*((ship ? .43f : .25f)*u+.031f*u*swirl)
+                    +aft*((ship ? .26f : .21f)*u+.034f*u*curl)
+                    +right*(u*.046f*curl);
+                var color = Color.Lerp(new Color(.19f,.22f,.23f), new Color(.74f,.78f,.79f), Sqrt(u));
+                Puff(origin+size*offset, size*(.019f+u*(ship ? .12f : .085f))*(1+.22f*swirl),
+                    color,strength*puff*(1-u)*(studio ? .36f : .52f));
+            }
+        }
+
         public void Launch(Vector3 start,Vector3 end,Kind type,float t)
         {
             if(t<0 || t>1.46f) return;

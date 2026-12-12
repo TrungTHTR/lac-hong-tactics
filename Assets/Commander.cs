@@ -53,7 +53,33 @@ namespace Game.Presentation
         Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         Match game;
         Field field;
-        ActionFX effects;
+        ActionFX effects, atmosphere;
+        struct Engine
+        {
+            public Transform body, left, right;
+            public float size;
+            public Kind kind;
+        }
+        readonly Engine[] engines = new Engine[39];
+        float bankTime = -1;
+        float vaporClock;
+        void LateUpdate()
+        {
+            if (atmosphere == null) return;
+            if (loading || mode == 0) { atmosphere.Hide(); return; }
+            if (!pause) vaporClock += Time.deltaTime;
+            atmosphere.StartFrame(options.quality);
+            for (int i=0; i<engines.Length; i++)
+            {
+                var unit=engines[i];
+                if (!unit.body || !unit.body.gameObject.activeInHierarchy || !unit.left) continue;
+                if (mode!=2 && !busy && options.quality==0 && field.distance>15 && selected!=i) continue;
+                var aft=-unit.body.forward;
+                atmosphere.Vapor(unit.left,aft,unit.kind,unit.size,vaporClock+i*.31f,i==0);
+                if (unit.right) atmosphere.Vapor(unit.right,aft,unit.kind,unit.size,vaporClock+i*.31f+.134f,i==0);
+            }
+            atmosphere.Show();
+        }
         int frame, epoch, selected, mode; // menu, play, gallery, playback
         Move goal; List<Move> choices = new List<Move>();
         GameObject[] views = new GameObject[39];
@@ -74,6 +100,7 @@ namespace Game.Presentation
 #endif
             field = new Field();
             effects = new ActionFX(field.cam);
+            atmosphere = new ActionFX(field.cam);
             Home();
         }
         void Home()
@@ -182,6 +209,18 @@ namespace Game.Presentation
                 animation.playAutomatically = false;
                 animation.Stop();
             }
+            engines[id]=default;
+            if (n==0 && (int)k>=5)
+            {
+                var engine=new Engine {body=root.transform,size=size,kind=k};
+                foreach (var joint in obj.GetComponentsInChildren<Transform>(true))
+                {
+                    if (joint.name=="Vapor0") engine.left=joint;
+                    if (joint.name=="Vapor1") engine.right=joint;
+                }
+                engines[id]=engine;
+                Run(root,"Scene",id*.381966f % 1);
+            }
             lods[id] = renderers;
             Level(id, id == 0 ? 0 : 2);
             return root;
@@ -218,11 +257,13 @@ namespace Game.Presentation
             field.studio.SetActive(true);
             model = Piece(n, (Kind)k, null, 2, 0);
             ResetStudio();
-            Run(model, n == 0 && Person(galleryKind) ? "Idle" : "Travel");
+            if (!engines[0].body) Run(model, n == 0 && Person(galleryKind) ? "Idle" : "Travel");
             Emit("gallery");
         }
         void ResetStudio()
         {
+            bankTime = -1;
+            if (model) model.transform.position = Vector3.zero;
             handFocus = null;
             spin = 148;
             studioPitch = Person(galleryKind) ? 11 : 29;
@@ -232,6 +273,8 @@ namespace Game.Presentation
         void Clear()
         {
             effects.Hide();
+            atmosphere.Hide();
+            Array.Clear(engines,0,engines.Length);
             if (model)
                 Destroy(model);
             foreach (var o in views)
@@ -429,7 +472,7 @@ namespace Game.Presentation
                     Pose(g, "Idle", time*.25f);
                 else if (stride)
                     Pose(g, "Travel", (Vector3.Distance(from,to)*(hit ? travel : progress)*1.94f) % 1);
-                else
+                else if (!engines[id].body)
                     Pose(g, "Travel", (time * duration * 1.7f) % 1);
                 if (zoom)
                 {
@@ -488,7 +531,7 @@ namespace Game.Presentation
                 yield return null;
             }
             effects.Hide();
-            if (g.activeSelf) Pose(g,"Travel",0);
+            if (g.activeSelf && !engines[id].body) Pose(g,"Travel",0);
         }
 
         IEnumerator Act(Move m)
@@ -609,6 +652,14 @@ namespace Game.Presentation
                 }
                 if (mode == 2 && !busy)
                 {
+                    if (bankTime>=0 && (cmd=="drag" || cmd=="inspect" || cmd=="zoom")) ResetStudio();
+                    if (cmd=="fly" && galleryNation==0 && galleryKind==Kind.Plane)
+                    {
+                        ResetStudio();
+                        revolving=false;
+                        spin=62;
+                        bankTime=0;
+                    }
                     if (cmd == "reset") ResetStudio();
                     if (cmd == "spin") revolving = !revolving;
                     bool portrait = galleryNation == 0 && Person(galleryKind);
@@ -654,7 +705,7 @@ namespace Game.Presentation
                         revolving = false;
                         handFocus = null;
                         if (portrait) Run(model,"Idle");
-                        else
+                        else if (!engines[0].body)
                         {
                             model.GetComponentInChildren<Animation>()?.Stop();
                             Pose(model,"Travel",0);
@@ -745,6 +796,22 @@ namespace Game.Presentation
             if (mode == 2)
             {
                 if (busy) return;
+                if (bankTime >= 0 && model)
+                {
+                    // A single banked circuit confined to the gallery, never a board move.
+                    bankTime+=Time.deltaTime;
+                    float u=Mathf.Clamp01(bankTime/6.4f);
+                    float theta=Mathf.SmoothStep(0,1,u)*Mathf.PI*2;
+                    float arc=Mathf.Sin(u*Mathf.PI);
+                    var yaw=Quaternion.Euler(0,spin,0);
+                    var offset=yaw*new Vector3(1.62f*(1-Mathf.Cos(theta)),.59f*arc,1.62f*Mathf.Sin(theta));
+                    model.transform.position=offset;
+                    model.transform.rotation=yaw*Quaternion.Euler(-9*Mathf.Sin(theta),theta*Mathf.Rad2Deg,-37*arc);
+                    float distance=studioDistance+2.65f*arc;
+                    field.Aim(offset*.58f+new Vector3(-.15f*distance,.29f+.25f*arc,0),0,studioPitch-11*arc,distance);
+                    if (u>=1) { bankTime=-1; model.transform.position=Vector3.zero; }
+                    return;
+                }
                 if (revolving) spin += Time.deltaTime * 9;
                 if (model)
                     model.transform.rotation = Quaternion.Euler(0, spin, 0);
