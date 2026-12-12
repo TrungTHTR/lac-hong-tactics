@@ -15,7 +15,7 @@ const fs=require("node:fs")
     for(let i=0;i<20;i++){
       await page.evaluate(i=>study(i),i)
       await wait("state && !state.result && info.data.lesson==="+i)
-      await page.evaluate(()=>cmd("select "+info.source))
+      await page.evaluate(()=>{hint();cmd("select "+info.sourceId)})
       await wait("info.moves.length>0")
       await page.evaluate(()=>{
         target(info.goal)
@@ -59,3 +59,4 @@ const fs=require("node:fs")
   }catch(e){errors.push(e.message);await page.screenshot({path:"QA/tmp/interaction.png"})}
   finally{save();console.log(report);await browser.close();if(errors.length)process.exitCode=1}
 })().catch(e=>{console.error(e);process.exit(1)})
+

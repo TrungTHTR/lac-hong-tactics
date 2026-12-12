@@ -512,9 +512,9 @@ function target(cell) {
 }
 function hint() {
   toast(
-    kinds()[state.units[info.source].k] +
+    kinds()[state.units[info.sourceId].k] +
       " · " +
-      coordinate(state.units[info.source].pos) +
+      coordinate(info.source) +
       " → " +
       coordinate(info.goal),
   );
@@ -682,6 +682,12 @@ window.delta = (msg) => {
       screenName = msg.type;
       info = msg;
       state = info.state;
+      // Lessons use a board coordinate, including the cell shared by a carrier and passenger.
+      if (info.data.lesson >= 0) {
+        const unit = state.units.find(u => u.hp > 0 && u.side === 0 && u.pos === info.source &&
+            (info.data.lesson !== 6 || u.carrier !== 0));
+        info.sourceId = unit?.id || 0;
+      }
       dialog.innerHTML = "";
       if (track !== "match") musicFor("match");
       if (turn !== state.turn) {
@@ -783,5 +789,3 @@ async function boot() {
   document.body.append(js);
 }
 boot();
-
-
