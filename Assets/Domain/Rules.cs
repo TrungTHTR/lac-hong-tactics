@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using Game.Core;
+using static Game.Core.Kind;
+using static Game.Core.Stats;
+namespace Game.Rules
+{
+    public interface IRuleSet
+    {
+        State Start(); List<Move> Legal(State s); State Preview(State s, Move m); State Apply(State s, Move m); Result Outcome(State s);
+    }
+    public sealed class BoardRules : IRuleSet
+    {
+        readonly bool tactics;
+        public BoardRules(bool tactical = false)
+        {
+            tactics = tactical;
+        }
+        public State Start()
+        {
+            State s = new State { tactical = tactics };
+            string[] rows = { "......C....", ".N..FH.HF..", "...A..S..A.", "..N.GT.TG..", "..IE..M..EI" };
+            for (int side = 0; side < 2; side++)
+            for (int y = 0; y < 5; y++)
+            for (int x = 0; x < 11; x++)
+            {
+                int k = "CHIMETAGSFN".IndexOf(rows[y][x]);
+                if (k >= 0)
+                    s.Add((Kind)k, side, x + 11 * (side == 0 ? y : 11 - y));
+            }
+            return s;
+        }
+        static bool Cargo(Kind host, Kind sub)
+        {
+            bool light = sub == Commander || sub == Infantry || sub == Militia;
+            switch (host)
+            {
+                case Base:
+                    return sub == Commander;
+                case Tank:
+                    return light;
+                case Engineer:
+                    return Heavy(sub);
+                case Navy:
+                    return light || sub == Tank || sub == Plane;
+                case Plane:
+                    return light || sub == Tank;
+                default:
+                    return false;
+            }
+        }
+        static bool Heavy(Kind k) => k == Artillery || k == Guard || k == Missile;
+        static bool CanJoin(State s, Unit a, Unit b)
+        {
+            if (!Cargo(b.k, a.k) || a.carrier != 0 || s.Used(b.id))
+                return false;
+            foreach (var u in s.units)
+            if (u.Alive)
+            {
+                if (u.carrier == a.id)
+                    return false;
+                if (u.carrier == b.id)
+                {
+                    Kind special = b.k == Navy ? Plane : Tank;
+                    if ((b.k != Navy && b.k != Plane) || (u.k == special) == (a.k == special))
+                        return false;
+                }
+            }
+            return true;
+        }
+        // Abstract board zones only. A covered destination allows an exchange, never a landing.
+        static bool Zone(State s, int p, int team)
+        {
+            foreach (var u in s.units)
+            if (u.Alive && u.side != team && u.carrier == 0 && (u.k == Guard || u.k == Navy || u.k == Missile))
+            {
+                int dx = Math.Abs(u.pos % 11 - p % 11), dy = Math.Abs(u.pos / 11 - p / 11);
+                if (dx + dy > 0 && (dx + dy == 1 || u.k == Missile && dx + dy <= 2))
+                    return true;
+            }
+            return false;
+        }
+        static bool CanStop(Kind k, int p) => k == Navy ? Water(p) : !Sea(p);
+        static bool Cross(Kind k, int a, int b)
+        {
+            if (k == Navy && a % 11 != b % 11 && a / 11 != b / 11 && !Water(a % 11 + b / 11 * 11) && !Water(b % 11 + a / 11 * 11))
+                return false;
+            return !Heavy(k) || (a / 11 < 6) == (b / 11 < 6) || a % 11 == b % 11 && (a % 11 == 5 || a % 11 == 7);
+        }
+        static readonly int[] Ranges = { 12, 0, 1, 1, 1, 2, 3, 1, 2, 4, 4 };
+        // Returns true on first attack when testing a commander's square.
+        static bool Generate(State s, Unit a, List<Move> output, int test = -1)
+        {
+            Kind k = a.k;
+            int range = Ranges[(int)k];
+            for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                bool diag = dx * dy != 0;
+                if (dx == 0 && dy == 0 || diag && !(k == Militia || k == Artillery || k == Missile || k == Plane || k == Navy))
+                    continue;
+                bool walk = true;
+                int prev = a.pos;
+                for (int n = 1; n <= range; n++)
+                {
+                    int x = a.pos % 11 + dx * n, y = a.pos / 11 + dy * n;
+                    if (x < 0 || x >= 11 || y < 0 || y >= 12 || diag && k == Missile && n > 1)
+                        break;
+                    int p = x + 11 * y;
+                    Unit b = s.units[s.board[p]];
+                    bool defended = k == Plane && Zone(s, p, a.side);
+                    bool pass = Cross(k, prev, p);
+                    prev = p;
+                    bool stop = CanStop(k, p) && pass;
+                    if (k == Navy && !pass)
+                        break;
+                    bool canWalk = walk && stop && !defended;
+                    if (b.Alive && b.side != a.side)
+                    {
+                        bool remote = k == Artillery || k == Plane || k == Missile || k == Navy && n <= 3 || Sea(p) && (k == Guard || k == Tank);
+                        bool hit = (k != Commander || n == 1) && (canWalk || remote);
+                        if (hit)
+                        {
+                            if (test == p)
+                                return true;
+                            if (test < 0)
+                            {
+                                if (canWalk)
+                                    output.Add(new Move(a.id, p, Order.Capture));
+                                if (remote && (!canWalk || k != Navy || !Sea(p)))
+                                    output.Add(new Move(a.id, p, Order.Stay));
+                            }
+                        }
+                    }
+                    else if (test < 0)
+                    {
+                        if (!b.Alive && canWalk)
+                            output.Add(new Move(a.id, p, Order.Move));
+                        if (b.Alive && walk && pass && !defended && (stop || b.k == Navy) && CanJoin(s, a, b))
+                            output.Add(new Move(a.id, p, Order.Join));
+                    }
+                    if (defended)
+                        break;
+                    if (k != Plane && (!stop || b.Alive))
+                    {
+                        walk = false;
+                        if (k != Artillery && k != Missile && k != Navy)
+                            break;
+                        if (k == Navy && b.Alive && b.k == Navy)
+                            break;
+                    }
+                }
+            }
+            return false;
+        }
+        public static bool Threat(State s, int team)
+        {
+            Unit a = s.units[s.Commander(team)];
+            if (!a.Alive)
+                return true;
+            Unit b = s.units[s.Commander(1 - team)];
+            if (a.carrier == 0 && b.Alive && b.carrier == 0 && (a.pos % 11 == b.pos % 11 || a.pos / 11 == b.pos / 11))
+            {
+                int step = a.pos % 11 == b.pos % 11 ? 11 : 1;
+                bool clear = true;
+                for (int p = Math.Min(a.pos, b.pos) + step; p < Math.Max(a.pos, b.pos); p += step)
+                if (s.board[p] != 0)
+                {
+                    clear = false;
+                    break;
+                }
+                if (clear)
+                    return true;
+            }
+            foreach (var u in s.units)
+            if (u.Alive && u.side != team && u.k != Base && Generate(s, u, null, a.pos))
+                return true;
+            return false;
+        }
+        public List<Move> Legal(State s)
+        {
+            var moves = new List<Move>(80);
+            if (s.result != Result.Playing)
+                return moves;
+            foreach (Unit a in s.units)
+            if (a.Alive && a.side == s.side && !s.Used(a.id) && a.k != Base)
+                Generate(s, a, moves);
+            if (!s.tactical)
+            {
+                int j = 0;
+                for (int i = 0; i < moves.Count; i++)
+                {
+                    var m = moves[i];
+                    var next = Preview(s, m);
+                    if (next.Commander(s.side) != 0 && (next.Commander(1 - s.side) == 0 || !Threat(next, s.side)))
+                        moves[j++] = m;
+                }
+                moves.RemoveRange(j, moves.Count - j);
+            }
+            else if (s.steps > 0)
+                moves.Add(Move.Pass);
+            return moves;
+        }
+        static void Remove(State s, int i)
+        {
+            var u = s.units[i];
+            if (u.carrier == 0)
+                s.board[u.pos] = 0;
+            s.units[i].hp = 0;
+            for (int j = 1; j < 39; j++)
+            if (s.units[j].carrier == i)
+                s.units[j].hp = 0;
+        }
+        public State Preview(State original, Move m)
+        {
+            State s = original.Copy();
+            s.check = false;
+            if (m.op != Order.End)
+            {
+                int i = m.id, p = m.to, t = s.board[p];
+                Unit a = s.units[i];
+                bool advance = m.op != Order.Stay;
+                if (s.tactical)
+                {
+                    s.used |= 1L << i;
+                    if (a.carrier > 0)
+                        s.used |= 1L << a.carrier;
+                    if (m.op == Order.Join)
+                        s.used |= 1L << t;
+                    for (int j = 1; j < 39; j++)
+                    if (s.units[j].carrier == i)
+                        s.used |= 1L << j;
+                }
+                if (m.op == Order.Capture || m.op == Order.Stay)
+                {
+                    bool exchange = a.k == Plane && Zone(s, p, a.side);
+                    s.units[t].hp -= s.tactical ? Math.Max(1, a.Power - Cover(p)) : 100;
+                    if (s.units[t].hp <= 0)
+                        Remove(s, t);
+                    else
+                        advance = false;
+                    if (exchange)
+                    {
+                        Remove(s, i);
+                        advance = false;
+                    }
+                }
+                if (advance)
+                {
+                    if (a.carrier == 0)
+                        s.board[a.pos] = 0;
+                    s.units[i].carrier = m.op == Order.Join ? t : 0;
+                    if (m.op != Order.Join)
+                        s.board[p] = i;
+                    s.units[i].pos = p;
+                    for (int j = 1; j < 39; j++)
+                    if (s.units[j].carrier == i)
+                        s.units[j].pos = p;
+                }
+                s.steps++;
+            }
+            if (!s.tactical || s.steps >= 3 || m.op == Order.End)
+            {
+                s.side = 1 - s.side;
+                s.turn++;
+                s.steps = 0;
+                s.used = 0;
+            }
+            if (s.Commander(0) == 0)
+                s.result = s.Commander(1) == 0 ? Result.Draw : Result.Blue;
+            else if (s.Commander(1) == 0)
+                s.result = Result.Red;
+            return s;
+        }
+        public State Apply(State s, Move m)
+        {
+            if (!Legal(s).Exists(a => a.Same(m)))
+                throw new ArgumentException("Illegal move");
+            State n = Preview(s, m);
+            n.result = Outcome(n);
+            return n;
+        }
+        public Result Outcome(State s)
+        {
+            if (s.result != Result.Playing)
+                return s.result;
+            s.check = !s.tactical && Threat(s, s.side);
+            return Legal(s).Count > 0 ? Result.Playing : !s.check ? Result.Draw : s.side == 0 ? Result.Blue : Result.Red;
+        }
+    }
+}

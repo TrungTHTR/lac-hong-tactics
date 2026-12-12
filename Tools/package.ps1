@@ -1,0 +1,12 @@
+$ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot)
+if (!(Test-Path Build/index.html)) {throw 'Run Tools/build.ps1 first.'}
+$target = 'BuildLocal'
+New-Item -Type Directory -Force $target, "$target/Tools", "$target/Build", "$target/Build/Packs" | Out-Null
+Copy-Item Tools/serve.py "$target/Tools/" -Force
+Copy-Item StartGame.bat, README.md $target -Force
+Copy-Item QA/samples $target -Recurse -Force
+Copy-Item Build/Build, Web/* "$target/Build/" -Recurse -Force
+Copy-Item Build/Packs/*.bundle "$target/Build/Packs/" -Force
+Compress-Archive "$target/*" BuildLocal.zip -Force -CompressionLevel Fastest
+

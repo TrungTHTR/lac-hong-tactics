@@ -1,0 +1,42 @@
+using System;
+using Game.Core;
+using Game.Rules;
+using System.Collections.Generic;
+namespace Game.Persistence
+{
+    [Serializable]
+    public class Record
+    {
+        public int version = 1, red, blue, level = 1, human, lesson = -1, resign = -1; public bool tactics, local;
+        public List<Move> moves = new List<Move>();
+    }
+    public class Match
+    {
+        public Record data; public BoardRules rules; public List<State> frames = new List<State>();
+        public State S => frames[frames.Count - 1];
+        public Match(Record record, State start = null)
+        {
+            if (record == null || record.version != 1 || record.moves == null || record.moves.Count > 4000 || record.red < 0 || record.red > 10 || record.blue < 0 || record.blue > 10 || record.human < 0 || record.human > 1 || record.level < 0 || record.level > 2 || record.lesson < -1 || record.lesson >= 20)
+                throw new ArgumentException();
+            data = record;
+            rules = new BoardRules(record.tactics);
+            frames.Add(start ?? rules.Start());
+            foreach (var m in record.moves)
+                Advance(m);
+            if (record.resign >= 0)
+                S.result = record.resign == 0 ? Result.Blue : Result.Red;
+        }
+        void Advance(Move m)
+        {
+            var n = rules.Apply(S, m);
+            frames.Add(n);
+            if (n.result == Result.Playing && frames.FindAll(x => x.Key() == n.Key()).Count >= 3)
+                n.result = Result.Draw;
+        }
+        public void Play(Move m)
+        {
+            Advance(m);
+            data.moves.Add(m);
+        }
+    }
+}

@@ -1,0 +1,133 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using Game.Core;
+using Game.Rules;
+using Game.AI;
+using Game.Persistence;
+using static Game.Core.Stats;
+using static Game.Core.Kind;
+class Tests
+{
+    static void Check(bool ok, string msg)
+    {
+        if (!ok)
+            throw new Exception(msg);
+    }
+    static State Pair(bool t = false)
+    {
+        var s = new State { tactical = t };
+        s.Add(Commander, 0, Cell("f1"));
+        s.Add(Commander, 1, Cell("g12"));
+        return s;
+    }
+    static void Main()
+    {
+        Positions.Run();
+        for (int i = 0; i < 20; i++)
+        {
+            var st = Study.Setup(i, out var g);
+            var rules = new BoardRules(st.tactical);
+            Check(rules.Legal(st).Exists(a => a.Same(g)), "study " + i);
+            if (i >= 8)
+                Check(rules.Apply(st, g).result == Result.Red, "problem " + i);
+        }
+        foreach (bool t in new[] { false, true })
+        {
+            var r = new BoardRules(t);
+            var s = r.Start();
+            Check(s.units.Count(u => u.Alive) == 38 && s.units.Where(u => u.Alive).Select(u => u.k).Distinct().Count() == 11, "roster");
+            Check(!r.Legal(s).Any(m => s.units[m.id].k == Base), "base");
+            s = Pair(t);
+            int a = s.Add(Infantry, 0, Cell("c4")), b = s.Add(Tank, 0, Cell("d4"));
+            var j = new Move(a, Cell("d4"), Order.Join);
+            s = r.Apply(s, j);
+            Check(s.units[a].carrier == b && (!t || s.Used(a) && s.Used(b)), "load");
+            s.used = 0;
+            s.side = 0;
+            s = r.Apply(s, new Move(a, Cell("c4"), Order.Move));
+            Check(s.board[Cell("c4")] == a && s.units[a].carrier == 0, "split");
+            s = Pair(t);
+            a = s.Add(Artillery, 0, Cell("e6"));
+            Check(!r.Legal(s).Any(m => m.id == a && m.to == Cell("e7")), "river");
+            b = s.Add(Infantry, 1, Cell("e5"));
+            var mv = new Move(a, Cell("e5"), Order.Stay);
+            var p = r.Preview(s, mv);
+            s = r.Apply(s, mv);
+            Check(s.Key() == p.Key() && s.units[b].hp == (t ? 2 : 0) && s.units[a].pos == Cell("e6"), "damage");
+            s = Pair(t);
+            a = s.Add(Infantry, 0, Cell("g11"));
+            s.units[2].hp = 1;
+            Check(r.Apply(s, new Move(a, Cell("g12"), Order.Capture)).result == Result.Red, "win");
+            if (t)
+            {
+                s = r.Start();
+                for (int i = 0; i < 3; i++)
+                {
+                    var m = r.Legal(s).First();
+                    Check(!s.Used(m.id), "used");
+                    s = r.Apply(s, m);
+                }
+                Check(s.side == 1, "turn");
+            }
+            else
+            {
+                Check(!r.Legal(Pair()).Any(m => m.to == Cell("g1")), "facing");
+            }
+            for (int level = 0; level < 3; level++)
+            {
+                var ai = new Search(r);
+                s = r.Start();
+                foreach (var _ in ai.Think(s, level, 750))
+                {
+                }
+                Check(r.Legal(s).Exists(m => m.Same(ai.Best)), "AI");
+            }
+            int[] results = new int[4];
+            Record shortestWin = null;
+            Parallel.For(0, 100, new ParallelOptions { MaxDegreeOfParallelism = 3 }, index =>
+            {
+                var game = new Match(new Record { tactics = t });
+                var ai = new Search(game.rules, index * 19 + 4);
+                for (int i = 0; i < 1200 && game.S.result == 0; i++)
+                {
+                    var moves = game.rules.Legal(game.S);
+                    var m = ai.Quick(game.S, moves, i < 45 ? 24 : 1);
+                    if (i < 60 && i % 4 == index % 4)
+                    {
+                        foreach (var _ in ai.Think(game.S, 1, 150))
+                        {
+                        }
+                        m = ai.Best;
+                    }
+                    if (i >= 90)
+                        ai.Seen.Clear();
+                    game.Play(m);
+                    foreach (var u in game.S.units)
+                    if (u.Alive)
+                        Check(game.S.board[u.pos] == (u.carrier > 0 ? u.carrier : u.id), "map mismatch");
+                }
+                lock (results)
+                {
+                    results[(int)game.S.result]++;
+                    if ((game.S.result == Result.Red || game.S.result == Result.Blue) &&
+                        (shortestWin == null || shortestWin.moves.Count > game.data.moves.Count))
+                        shortestWin = game.data;
+                }
+            });
+            Console.WriteLine($"tactics={t}, unfinished/red/blue/draw {string.Join(",", results)}");
+            Check(results[0] == 0, "limit");
+            if (shortestWin != null && Environment.GetEnvironmentVariable("WRITE_REPLAYS")=="1")
+            {
+                System.IO.Directory.CreateDirectory("QA/samples");
+                string name=t?"tactical":"classic";
+                var restored=new Match(shortestWin);
+                Check(restored.S.result!=Result.Playing,"nonterminal sample");
+                System.IO.File.WriteAllText($"QA/samples/{name}.json",System.Text.Json.JsonSerializer.Serialize(
+                    shortestWin,new System.Text.Json.JsonSerializerOptions{IncludeFields=true}));
+                Console.WriteLine($"{name} replay: {shortestWin.moves.Count} orders, {restored.S.result}");
+            }
+        }
+    }
+}

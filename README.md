@@ -1,0 +1,52 @@
+# Cờ Tư Lệnh 3D
+
+Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệu ván đấu được giữ tại trình duyệt. Bản này không có máy chủ tài khoản hay ghép trận.
+
+## Chơi
+
+1. Nếu nhận file ZIP, giải nén đầy đủ. Máy cần Python 3.10 trở lên.
+2. Chạy **StartGame.bat** và giữ cửa sổ máy chủ trong lúc chơi. Đường dẫn mặc định là http://127.0.0.1:8765/.
+3. Chọn **Chơi mới** để đấu AI hoặc chơi hai người. Chọn **Huấn luyện** để học qua tám tình huống. Âm thanh bắt đầu sau lần bấm đầu tiên.
+4. Kéo chuột để xoay, giữ chuột phải và kéo để dịch chuyển, dùng con lăn để thu phóng. Chọn quân và điểm được tô sáng, xem lệnh rồi xác nhận. Nhấn Space để bỏ qua hoạt cảnh và Esc để mở menu.
+5. Trong trận, bấm Menu để lưu thủ công. Trên menu chính, **Lịch sử và xem lại** cho phép tải, xuất và nhập bản ghi JSON. Không xoá dữ liệu trang nếu chưa xuất các ván cần giữ. Trình duyệt và địa chỉ khác có kho lưu riêng.
+
+Hai bản ghi mẫu nằm trong thư mục samples của ZIP, hoặc QA/samples trong mã nguồn. Mở **Lịch sử và xem lại → Nhập ván đã lưu**, chọn classic.json hoặc tactical.json, sau đó nhấn **Xem lại** ở màn hình kết quả.
+
+Khi cần thử trong mạng nội bộ tin cậy, dừng máy chủ trên bằng Ctrl+C rồi chạy `python Tools/serve.py --lan`. Mở địa chỉ IP của máy chủ với cổng 8765 từ máy còn lại. Chế độ này chỉ phục vụ file game, mỗi trình duyệt chơi độc lập.
+
+## Luật và mặc định
+
+- Luật cộng đồng tham khảo từ [bài cơ bản](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide). Chưa áp dụng phong Anh hùng hoặc tính điểm chiếm Sở chỉ huy.
+- Cổ điển dùng một lệnh mỗi lượt. Bắt Tư lệnh hoặc chiếu hết để thắng. Khi có nhiều cách bắt, chọn tiến vào hoặc đứng tại chỗ. Chọn nhóm quân, sau đó chọn quân thành viên để tách. Tư lệnh trong nhóm được che mặt.
+- Chiến thuật dùng tối đa ba lệnh cho ba quân, có thể kết thúc sau lệnh đầu. Quân chở và thành viên liên quan không thể lặp hành động trong lượt. Không áp dụng chiếu. Mất Tư lệnh là thua.
+- Che chắn cố định giảm 1 hoặc 2 máu sát thương, tối thiểu còn 1. Nếu quân đích sống sót, quân đánh giữ nguyên vị trí. Ván hòa nếu cùng trạng thái xuất hiện ba lần hoặc hết nước hợp lệ ngoài thế chiếu. Hai bên dùng cùng chỉ số.
+- Một số tình huống không có mô tả chi tiết trong bài cơ bản được quy định trong mã trò chơi, gồm tương tác địa hình hỗn hợp, nhóm quân, vùng cấm, cách tính lặp thế và hòa. Đây là biến thể thử nghiệm độc lập.
+
+## Phát triển từ mã nguồn
+
+Dùng Unity Editor 6000.3.30f1 cùng Web Build Support, URP 17.3, Blender 5.3, .NET SDK 11 và Python 3.12. Repository đã kèm FBX và âm thanh. Không cần chạy lại bước tạo tài nguyên khi chỉ đổi gameplay.
+
+```powershell
+dotnet run --project Checks -c Release
+./Tools/build.ps1
+python Tools/serve.py
+```
+
+Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để phát lại 20 bài và mở lần lượt 121 mẫu bằng trình duyệt.
+
+Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
+
+## Tái tạo tài nguyên
+
+Các lệnh sau ghi lại tài nguyên do công cụ tạo. Chạy từ thư mục gốc với Python có numpy và Pillow.
+
+```powershell
+python Tools/atlas.py
+python Tools/sound.py
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/roster.py -- 0 11
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/contact.py
+```
+
+Tham số 0 và 11 là chỉ số bắt đầu và kết thúc loại trừ. Dùng 0 và 1 khi chỉ làm lại Việt Nam. Các bộ quân được tạo theo tham số, lưu thành các tệp riêng với ba mức chi tiết, dùng chung atlas màu Patina và khung chuyển động theo nhóm. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
+

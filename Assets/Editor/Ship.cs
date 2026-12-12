@@ -1,0 +1,80 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+public class RosterImport : AssetPostprocessor
+{
+    void OnPreprocessModel()
+    {
+        if (!assetPath.StartsWith("Assets/Roster/"))
+            return;
+        var m = (ModelImporter)assetImporter;
+        m.animationType = ModelImporterAnimationType.Legacy;
+        m.importAnimation = true;
+        m.importLights = false;
+        m.importCameras = false;
+        m.materialImportMode = ModelImporterMaterialImportMode.None;
+        m.generateSecondaryUV = false;
+        m.isReadable = false;
+    }
+}
+public static class Ship
+{
+    public static void Build()
+    {
+        var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/River.asset");
+        if (!pipeline)
+        {
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(renderer, "Assets/Forward.asset");
+            pipeline = UniversalRenderPipelineAsset.Create(renderer);
+            AssetDatabase.CreateAsset(pipeline, "Assets/River.asset");
+        }
+        pipeline.msaaSampleCount = 2;
+        pipeline.shadowDistance = 25;
+        pipeline.supportsHDR = false;
+        pipeline.shadowCascadeCount = 1;
+        GraphicsSettings.defaultRenderPipeline = pipeline;
+        QualitySettings.renderPipeline = pipeline;
+        var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        if (!File.Exists("Assets/Resources/Field.mat"))
+            AssetDatabase.CreateAsset(mat, "Assets/Resources/Field.mat");
+        new GameObject("Match").AddComponent<Game.Presentation.Commander>();
+        EditorSceneManager.SaveScene(sc, "Assets/Delta.unity");
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Delta.unity", true) };
+        PlayerSettings.companyName = "Delta";
+        PlayerSettings.productName = "Commander Chess";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = false;
+        PlayerSettings.stripEngineCode = false;
+        PlayerSettings.WebGL.template = "APPLICATION:Default";
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
+        AssetDatabase.SaveAssets();
+        Packs();
+        var report = BuildPipeline.BuildPlayer(new[] { "Assets/Delta.unity" }, "Build", BuildTarget.WebGL, BuildOptions.None);
+        if (report.summary.result != BuildResult.Succeeded)
+            throw new Exception(report.summary.result.ToString());
+        Debug.Log("SHIP_OK " + report.summary.totalSize);
+    }
+    public static void Packs()
+    {
+        Directory.CreateDirectory("Build/Packs");
+        var packs = Directory.GetDirectories("Assets/Roster").Select(d => new AssetBundleBuild
+        {
+            assetBundleName = Path.GetFileName(d) + ".bundle",
+            assetNames = Directory.GetFiles(d, "*.fbx").Select(p => p.Replace('\\', '/')).ToArray()
+        }).ToArray();
+        if (packs.Length != 11 || packs.Any(p => p.assetNames.Length != 11))
+            throw new Exception("Roster incomplete");
+        if (!BuildPipeline.BuildAssetBundles("Build/Packs", packs, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL))
+            throw new Exception("Packs");
+        Debug.Log("PACKS_OK");
+    }
+}
