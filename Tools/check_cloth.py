@@ -18,7 +18,7 @@ for name in ['Infantry','Commander','Militia','Engineer']:
         vertices,ix=np.unique(ids,return_inverse=True)
         return vertices,ix.reshape((-1,3))
     buckets=[faces(groups) for groups in [('Carry',),('ArmL','HandL','CreaseL','ArmR','HandR','CreaseR'),('Body','Head','ClavicleL','ClavicleR')]]
-    for clip,frames in [('Idle',[1,24,50,73]),('Travel',[1,7,13,19]),('Burst',[1,7,12,17,24,32,38,46]),('Lob',[1,10,17,25,35,43]),('Signal',[15,39,56,76])]:
+    for clip,frames in [('Ride',[1,17,38,60]),('Climb',[1,7,13,18,22,29,35,41]),('Idle',[1,24,50,73]),('Travel',[1,7,13,19]),('Burst',[1,7,12,17,24,32,38,46]),('Lob',[1,10,17,25,35,43]),('Signal',[15,39,56,76])]:
         rig.animation_data.action=bpy.data.actions[clip]
         checks=[]
         for frame in frames:
@@ -31,4 +31,4 @@ for name in ['Infantry','Commander','Militia','Engineer']:
         report[name][clip] = dict(frames=frames, sleevePairs=sum(a for a,c in checks), torsoPairs=sum(c for a,c in checks))
         assert not any(a or c for a,c in checks), (name,clip,checks)
 Path("QA/cloth.json").write_text(json.dumps(report,indent=2))
-print("VN-05 cloth OK",sum(len(clip["frames"]) for row in report.values() for clip in row.values()))
+print("VN-06 cloth OK",sum(len(clip["frames"]) for row in report.values() for clip in row.values()))

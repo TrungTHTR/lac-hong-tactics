@@ -124,6 +124,23 @@ namespace Game.Presentation
             }
         }
 
+        public void Boarding(Vector3 p,Vector3 ahead,Kind host,Kind sub,float t,float size)
+        {
+            float contact=Clamp01(1-Abs(t-.866f)*7);
+            bool sea=host==Kind.Navy;
+            var side=Cross(up,ahead);
+            for(int j=0;j<(economy?5:12);j++)
+            {
+                float f=Repeat(t*2.1f+j*.382f,1);
+                var dir=Scatter(j);
+                var center=p+size*(dir*(.09f+.155f*f)+up*(.018f+.05f*Sin(f*PI)));
+                Puff(center,size*(.019f+f*.031f),sea?foam:dust,contact*(1-f)*.68f);
+                if(sub==Kind.Plane)
+                    Ray(p+side*(j%2==0?1:-1)*size*.16f-ahead*f*.44f*size,
+                        ahead*.063f*size,.014f*size,foam,(1-f)*Sin(t*PI)*.54f);
+            }
+        }
+
         public void Burst(Vector3 origin, Vector3 end, float t)
         {
             for(int j=0;j<3;j++)
@@ -284,6 +301,18 @@ namespace Game.Presentation
         public void Wake(Vector3 p,Vector3 dir,Kind k,float t)
         {
             bool boat=k==Kind.Navy;
+            if(boat || k==Kind.Plane)
+            {
+                var side=Cross(up,dir);
+                for(int q=-1;q<=1;q+=2)
+                for(int j=0;j<(economy?6:15);j++)
+                {
+                    float f=Repeat(j*.17f+2*t,1);
+                    var offset=side*q*(boat?.115f+.21f*f:.32f);
+                    var center=p+offset-dir*(boat?.22f+.58f*f:.24f+.51f*f)+up*(boat?.01f:.13f);
+                    Ray(center,(dir-side*q*(boat?.38f:0))*.082f,.021f,foam,(1-f)*Sin(t*PI)*.47f);
+                }
+            }
             float mix=Sin(t*PI);
             for(int j=0;j<14;j++)
             {

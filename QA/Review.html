@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lạc Hồng · VN-05</title>
+<title>Lạc Hồng · VN-06</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b171d;color:#f4f0e5;font:16px/1.55 system-ui,sans-serif}
 main,header{max-width:1220px;padding:0 4%;margin:auto}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:22px;border-bottom:1px solid #344348}
@@ -11,19 +11,29 @@ section{padding:38px 0;border-bottom:1px solid #344348}
 nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{justify-content:space-between;margin:14px 0}
 button,select{background:#162d35;border:1px solid #425a63;border-radius:5px;color:inherit;padding:9px 14px;font:inherit;cursor:pointer}
 button:hover,select:hover{border-color:#ebc78d}button[aria-pressed=true]{background:#ebc78d;border-color:#ebc78d;color:#0b171d}
-video,img{display:block;width:100%;border-radius:6px;background:#061013}#reel{max-height:69vh;aspect-ratio:16/10}
+video,img{display:block;width:100%;border-radius:6px;background:#061013}#reel,#voyage{max-height:69vh;aspect-ratio:16/10}
 figure{margin:0}figcaption{font-size:14px;margin:7px 0 5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .grid a{display:block}footer{padding:22px 0 50px} @media(max-width:680px){.grid{grid-template-columns:1fr}section{padding:24px 0}}
 </style>
-<header><strong>LẠC HỒNG　 /　 VN-05</strong><nav><a href="#cast">Nhân vật</a> · <a href="#fleet">Phương tiện</a> · <a href="#field">Bàn cờ</a></nav></header>
+<header><strong>LẠC HỒNG　 /　 VN-06</strong><nav><a href="#action">Ăn quân</a> · <a href="#cast">Nhân vật</a> · <a href="#fleet">Phương tiện</a> · <a href="#field">Bàn cờ</a></nav></header>
 <main>
-<section><small>01　 /　 VIỆT NAM　　·　　WEBGL</small>
+<section id="transport"><small>01　 /　 VIỆT NAM　　·　　WEBGL</small>
+<h1>Đội hình vận chuyển</h1>
+<p>Xem Bộ binh lên xe, Máy bay chở hai quân và hai cách bố trí trên boong tàu. Sau khi lên đủ quân, bạn có thể xoay mẫu trong phòng trưng bày để kiểm tra chỗ ngồi và khoảng cách giữa các quân.</p>
+<video id="voyage" controls playsinline preload="metadata" poster="vn/cargo-10-wingtank.jpg" src="transport.webm"></video>
+<div class="bar"><small>04 CẢNH　 /　 CÓ ÂM THANH</small><label>Tốc độ　<select id="pace"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select></label></div>
+<nav id="carriers" aria-label="Phương tiện vận chuyển"></nav>
+<div class="bar"><select id="manifest" aria-label="Quân đi cùng"></select><a id="live">Mở tình huống trong game ↗</a></div>
+<div class="grid" id="cargo"></div>
+<p><a href="climb.png">Xem sáu pha leo và ngồi trong Blender</a>. Chọn ảnh để xem bản gốc. Liên kết vào game cần máy chủ cục bộ. Khi trưng bày mở ra, bấm <b>Xem hoạt cảnh</b>.</p>
+</section>
+<section id="action"><small>02　 /　 HÀNH ĐỘNG</small>
 <h1>Khi đối thủ thay đổi</h1>
 <p>Xem cùng một nhân vật gặp quân người rồi gặp phương tiện. Sau bốn cặp cảnh là sáu lượt của các phương tiện. Bật âm thanh để nghe nhịp hành động và phản ứng khi quân rời bàn.</p>
 <video id="reel" controls playsinline preload="metadata" poster="vn/Infantry-burst.jpg" src="actions.webm"></video>
 <div class="bar"><small>14 HOẠT CẢNH　 /　 1440 × 900</small><label>Tốc độ　<select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option></select></label></div>
 </section>
-<section id="cast"><small>02　 /　 NHÂN VẬT</small><h2>Từ dáng nghỉ đến lúc ăn quân</h2>
+<section id="cast"><small>03　 /　 NHÂN VẬT</small><h2>Từ dáng nghỉ đến lúc ăn quân</h2>
 <p>Chọn nhân vật, sau đó chọn góc so sánh. Bấm ảnh để mở bản gốc. Ảnh ở hai phiên bản có thể lệch vài khung hình.</p>
 <nav id="actors" aria-label="Nhân vật"></nav><div class="bar"><nav id="views" aria-label="Góc nhìn"></nav></div>
 <div class="grid" id="comparison"></div><div class="grid" id="scenes"></div>
@@ -31,20 +41,21 @@ figure{margin:0}figcaption{font-size:14px;margin:7px 0 5px}.grid{display:grid;gr
 <nav><a id="person">Gặp quân người</a> · <a id="vehicle">Gặp phương tiện</a></nav>
 <div class="grid"><figure><video controls preload="none" poster="vn/Commander-portrait.jpg" src="motion.webm"></video><figcaption>Chuyển động bốn nhân vật · Không âm thanh</figcaption></figure><div id="poses"></div></div>
 </section>
-<section id="fleet"><small>03　 /　 PHƯƠNG TIỆN</small><h2>Sáu nhịp chuyển động</h2>
+<section id="fleet"><small>04　 /　 PHƯƠNG TIỆN</small><h2>Sáu nhịp chuyển động</h2>
 <p>Chọn phương tiện để xem chi tiết cũ và mới, trạng thái chờ hoặc di chuyển và khoảnh khắc ra đòn.</p>
 <nav id="vehicles" aria-label="Phương tiện"></nav>
 <div class="grid" id="panels"></div><div class="grid">
 <figure><video controls preload="none" poster="vn/Plane-circuit.jpg" src="fleet.webm"></video><figcaption>Hiệu ứng khi trưng bày · Không âm thanh</figcaption></figure>
 <figure><video controls preload="none" poster="vn/Navy-strike.jpg" src="review.webm"></video><figcaption>Camera và phản ứng khi bị loại · Có âm thanh</figcaption></figure></div>
 </section>
-<section id="field"><small>04　 /　 TOÀN CẢNH</small><h2>Nhận diện ở khoảng cách xa</h2><div class="grid" id="lineup"></div></section>
+<section id="field"><small>05　 /　 TOÀN CẢNH</small><h2>Nhận diện ở khoảng cách xa</h2><p>Khi nhìn từ trên cao, chữ vàng cạnh tên quân cho biết ai đang đi cùng. Bấm ảnh để xem toàn bộ bàn cờ hoặc kiểm tra đội hình sau khi phóng gần.</p>
+<div class="grid" id="boards"></div><div class="grid" id="lineup"></div></section>
 <footer><a href="../NOTES.md">Ghi chú duyệt mẫu</a>　·　<a href="README.md">Kết quả kiểm thử</a></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id)
 const figure=(path,label)=>'<figure><a href="'+path+'" target="_blank" rel="noopener"><img alt="'+label+'" src="'+path+'"></a><figcaption>'+label+'</figcaption></figure>'
-const compare=(key,label)=>figure("vn04/"+key+".jpg","VN-04　·　"+label)+figure("vn/"+key+".jpg","VN-05　·　"+label)
+const compare=(key,label)=>figure("vn05/"+key+".jpg","VN-05　·　"+label)+figure("vn/"+key+".jpg","VN-06　·　"+label)
 function buttons(id,items,render){
   const nav=el(id)
   items.forEach(item=>{
@@ -57,6 +68,22 @@ function buttons(id,items,render){
     nav.append(b)
   })
   nav.firstChild.click()
+}
+const names={troop:"Bộ binh",armor:"Xe tăng",lift:"Xe tăng và Bộ binh",wing:"Máy bay",wingtank:"Máy bay và Xe tăng",wingtroop:"Máy bay và Bộ binh"}
+buttons("carriers",[[5,"Xe tăng",["troop"]],[9,"Không quân",["lift","armor","troop"]],[10,"Hải quân",["wingtank","wingtroop","wing","armor","troop"]]],([kind,title,keys])=>{
+  const list=el("manifest")
+  list.replaceChildren(...keys.map(key=>new Option(names[key],key)))
+  list.onchange=()=>{
+    const key=list.value
+    const prefix="vn/cargo-"+kind+"-"+key
+    el("cargo").innerHTML=figure(prefix+"-board.jpg",title+" · Lên phương tiện")+figure(prefix+".jpg",title+" · Chở "+names[key])
+    el("live").href="http://127.0.0.1:8765/?review=vn&kind="+kind+"&scene="+key
+  }
+  list.onchange()
+})
+el("pace").onchange=e=>el("voyage").playbackRate=Number(e.target.value)
+for(const video of document.querySelectorAll("video"))video.onplay=()=>{
+  for(const other of document.querySelectorAll("video"))if(other!==video)other.pause()
 }
 let actor,view
 function show(){
@@ -72,6 +99,7 @@ buttons("vehicles",[["Tank","Xe tăng","idle"],["Artillery","Pháo binh","idle"]
   el("panels").innerHTML=compare(key+"-detail",title)+figure("vn/"+key+"-"+state+".jpg",title+" · Trưng bày")+figure("vn/"+key+"-strike.jpg",title+" · Hành động")
 })
 el("poses").innerHTML=figure("poses.png","Blender · 24 tư thế")
+el("boards").innerHTML=[["tank","Xe tăng · Dân quân"],["air","Máy bay · Xe tăng và Dân quân"],["deck","Hải quân · Máy bay và Xe tăng"],["airwing","Hải quân · Máy bay và Bộ binh"]].map(([key,title])=>figure("vn/board-"+key+".jpg",title)+figure("vn/board-"+key+"-near.jpg",title+" · Cận cảnh")).join("")
 el("lineup").innerHTML=figure("vietnam-2.png","Blender · 11 mẫu toàn bàn")+figure("vn/Board.jpg","WebGL · 38 quân")
 el("speed").onchange=e=>el("reel").playbackRate=Number(e.target.value)
 </script></html>

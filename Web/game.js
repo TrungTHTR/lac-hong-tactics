@@ -333,7 +333,14 @@ function credits() {
     "narrow",
   );
 }
-const galleryScenes = ["person", "vehicle", "air", "fall"];
+function galleryScenes() {
+  const scenes=["person","vehicle","air","fall"];
+  if(gallery.nation!==0) return scenes;
+  if(gallery.kind===5) scenes.push("troop");
+  if(gallery.kind===9) scenes.push("troop","armor","lift");
+  if(gallery.kind===10) scenes.push("troop","armor","wing","wingtank","wingtroop");
+  return scenes;
+}
 let reviewOpened = false;
 function openReview() {
   const link = new URLSearchParams(location.search);
@@ -341,7 +348,7 @@ function openReview() {
   reviewOpened = true;
   const k = Number(link.get("kind"));
   gallery = {nation: 0, kind: Number.isInteger(k) && k >= 0 && k < 11 ? k : 0};
-  const scene = galleryScenes.indexOf(link.get("scene"));
+  const scene = galleryScenes().indexOf(link.get("scene"));
   if (scene >= 0 && gallery.kind !== 1) gallery.preview = scene;
   showGallery();
 }
@@ -360,11 +367,20 @@ function galleryPage() {
   dialog.innerHTML = "";
   labels.innerHTML = "";
   const vnActor=gallery.nation===0 && gallery.kind!==1;
-  const defaultChoice=gallery.kind===7?2:gallery.kind>=5?1:0;
-  if (vnActor && !galleryScenes[gallery.preview]) gallery.preview = defaultChoice;
+  const scenes=galleryScenes();
+  const defaultChoice=scenes.length>4 ? (gallery.kind===10 ? 7 : scenes.length-1) : gallery.kind===7?2:gallery.kind>=5?1:0;
+  const cargoNames={
+    troop:t("Cõng Bộ binh","Carry Infantry"),
+    armor:t("Cõng Xe tăng","Carry Tank"),
+    lift:t("Cõng Xe tăng và Bộ binh","Carry Tank and Infantry"),
+    wing:t("Cõng Máy bay","Carry Aircraft"),
+    wingtank:t("Cõng Máy bay và Xe tăng","Carry Aircraft and Tank"),
+    wingtroop:t("Cõng Máy bay và Bộ binh","Carry Aircraft and Infantry")
+  };
+  if (vnActor && !galleryScenes()[gallery.preview]) gallery.preview = defaultChoice;
   const preview=vnActor ? select(t("Hoạt cảnh","Action"),[
     t("Đánh quân người","Against personnel"),t("Đánh phương tiện","Against vehicle"),
-    t("Đánh máy bay","Against aircraft"),t("Khi bị hạ","Defeat")
+    t("Đánh máy bay","Against aircraft"),t("Khi bị hạ","Defeat"),...scenes.slice(4).map(key=>cargoNames[key])
   ],gallery.preview,"gallery.preview=+this.value") : "";
   main.innerHTML = `<section class="panel studio stack"><small>${gallery.nation === 0 ? t("MẪU VIỆT NAM", "VIETNAM PREVIEW") + "　·　" : ""}${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
  ${select(t("Quốc gia", "Nation"), countries(), gallery.nation, "gallery.nation=+this.value;delete gallery.preview;showGallery()") + select(t("Loại quân", "Unit"), kinds(), gallery.kind, "gallery.kind=+this.value;delete gallery.preview;showGallery()")}
@@ -372,7 +388,7 @@ function galleryPage() {
  <div class="row">${btn(t("Cận cảnh", "Close-up"), "inspectModel()") + btn(t("Đặt lại", "Reset"),"showGallery()")}</div>${gallery.nation === 0 && [0,2,3,4].includes(gallery.kind) ?
  `<div class="row">${btn(t("Đứng nghỉ","Idle"),"cmd('idle')") + btn(t("Đi bộ","Walk"),"cmd('walk')")}</div>
  <div class="row">${btn(t("Chân dung","Portrait"),"cmd('inspect 169,3,.82')") + btn(t("Bàn tay","Hands"),"cmd('hands')")}</div>
- <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.nation===0 && gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${preview}${btn(t("Xem hoạt cảnh", "Preview action"), vnActor ? "cmd('demo '+galleryScenes[gallery.preview])" : "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
+ <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.nation===0 && gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${preview}${btn(t("Xem hoạt cảnh", "Preview action"), vnActor ? "cmd('demo '+galleryScenes()[gallery.preview])" : "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
   if (data.lesson >= 0) return;
@@ -571,12 +587,12 @@ function mark() {
         );
       continue;
     }
-    const carry = u.id
-      ? state.units.filter((a) => a.hp > 0 && a.carrier === u.id).length
-      : 0;
+    const riders = u.id ? state.units.filter(a=>a.hp>0 && a.carrier===u.id) : [];
+    const carry = riders.length;
+    const deck = carry && info.data[u.side ? "blue" : "red"]===0 && [5,9,10].includes(u.k);
     let text = u.id
       ? short()[u.k] +
-        (carry ? " +" + carry : "") +
+        (deck ? '<span class="riders">'+riders.map(a=>short()[a.k]).join(" · ")+"</span>" : carry ? " +" + carry : "") +
         (state.tactical
           ? `<sub>${u.hp}</sub><i class="hp" style="width:${(u.hp / [8, 10, 5, 4, 5, 9, 6, 6, 6, 6, 10][u.k]) * 100}%"></i>`
           : "")
@@ -584,6 +600,7 @@ function mark() {
     let title =
       (u.id ? kinds()[u.k] + " " : "") +
       coordinate(p) +
+      (deck ? " · "+riders.map(a=>kinds()[a.k]).join(" + ") : "") +
       (state.tactical && cover ? " ▥" + cover : "");
     labels.insertAdjacentHTML(
       "beforeend",

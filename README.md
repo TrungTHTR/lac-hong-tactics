@@ -1,16 +1,30 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-05 · Bản duyệt bốn nhân vật và sáu phương tiện Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+**VN-06 · Bản duyệt bốn nhân vật và sáu phương tiện Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
 
 ![Tư lệnh, Bộ binh, Dân quân và Công binh trong sáu tư thế](QA/poses.png)
 
-[14 cảnh ăn quân có âm thanh](QA/actions.webm) · [So sánh hai phiên bản tại máy](QA/Review.html) · [Video chuyển động](QA/motion.webm) · [Ảnh từ WebGL](QA/vn) · [Video phương tiện](QA/fleet.webm) · [Video hoạt cảnh](QA/review.webm) · [Mẫu toàn bàn](QA/vietnam-2.png)
+[Video cõng quân](QA/transport.webm) · [14 cảnh ăn quân có âm thanh](QA/actions.webm) · [So sánh hai phiên bản tại máy](QA/Review.html) · [Video chuyển động](QA/motion.webm) · [Ảnh từ WebGL](QA/vn) · [Video phương tiện](QA/fleet.webm) · [Video hoạt cảnh](QA/review.webm) · [Mẫu toàn bàn](QA/vietnam-2.png)
 
-Mở **QA/Review.html** sau khi giải nén để xem ảnh cũ và mới, bốn góc nhân vật, sáu phương tiện, bốn video và bảng mẫu. Trong **Phòng trưng bày → Việt Nam**, chọn **Chân dung** để thấy chớp mắt và chuyển hướng nhìn. **Bàn tay** theo cổ tay để xem độ cong của ngón và nếp ở tay áo. **Nhận lệnh** phát cử chỉ giơ tay và gật đầu trong phòng trưng bày. **Biểu cảm** đưa máy quay đến gần khuôn mặt trong lúc thực hiện cử chỉ. **Đi bộ** đưa camera về toàn thân. **Đứng nghỉ** cho xem nhịp thở và chuyển trọng tâm. Kéo chuột để xoay, cuộn để thu phóng và dùng **Cận cảnh** để xem trang phục hoặc bề mặt xe. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
+Mở **QA/Review.html** sau khi giải nén để xem ảnh cũ và mới, bốn góc nhân vật, sáu phương tiện, năm video và bảng mẫu. Trong **Phòng trưng bày → Việt Nam**, chọn **Chân dung** để thấy chớp mắt và chuyển hướng nhìn. **Bàn tay** theo cổ tay để xem độ cong của ngón và nếp ở tay áo. **Nhận lệnh** phát cử chỉ giơ tay và gật đầu trong phòng trưng bày. **Biểu cảm** đưa máy quay đến gần khuôn mặt trong lúc thực hiện cử chỉ. **Đi bộ** đưa camera về toàn thân. **Đứng nghỉ** cho xem nhịp thở và chuyển trọng tâm. Kéo chuột để xoay, cuộn để thu phóng và dùng **Cận cảnh** để xem trang phục hoặc bề mặt xe. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
 
 Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệu ván đấu được giữ tại trình duyệt. Bản này không có máy chủ tài khoản hay ghép trận.
 
-VN-05 thêm tư thế cầm hai tay, nhịp chuyển vai và hai hoạt cảnh theo đối thủ. Mở Bộ binh [gặp quân người](http://127.0.0.1:8765/?review=vn&kind=2&scene=person) hoặc [gặp phương tiện](http://127.0.0.1:8765/?review=vn&kind=2&scene=vehicle) rồi bấm **Xem hoạt cảnh**. Chọn **Việt Nam → Không quân → Bay một vòng** để xem máy bay nghiêng cánh và trở về điểm đầu. Các phương tiện còn lại tự chạy hoạt cảnh ngay cả khi chọn **Cận cảnh**.
+VN-06 điều chỉnh dáng cầm hai tay, độ trễ giữa hông và vai, chuyển động khi đổi tư thế và nhịp camera lúc ăn quân. Mở Bộ binh [gặp quân người](http://127.0.0.1:8765/?review=vn&kind=2&scene=person) hoặc [gặp phương tiện](http://127.0.0.1:8765/?review=vn&kind=2&scene=vehicle) rồi bấm **Xem hoạt cảnh**. Chọn **Việt Nam → Không quân → Bay một vòng** để xem máy bay nghiêng cánh và trở về điểm đầu. Các phương tiện còn lại tự chạy hoạt cảnh ngay cả khi chọn **Cận cảnh**.
+
+Khi Unity đang build vào thư mục Build, chờ lệnh hoàn tất trước khi mở hoặc tải lại trang. Unity có thể ghi tệp dữ liệu sớm hơn mã WebAssembly. Tệp từ hai bản khác nhau có thể làm trình duyệt dừng ở màn hình tải.
+
+## Duyệt vận chuyển
+
+Sau khi bật máy chủ, chọn một đường dẫn và bấm **Xem hoạt cảnh**. Xoay bằng cách kéo chuột sau khi quân đã lên đủ. Trong danh sách **Hoạt cảnh** có cả phương án chở lẻ.
+
+| Mẫu Việt Nam | Tình huống |
+|---|---|
+| Xe tăng | [Bộ binh leo lên ghế bên xe](http://127.0.0.1:8765/?review=vn&kind=5&scene=troop) |
+| Máy bay | [Chở xe tăng và Bộ binh](http://127.0.0.1:8765/?review=vn&kind=9&scene=lift) |
+| Hải quân | [Chở máy bay và xe tăng](http://127.0.0.1:8765/?review=vn&kind=10&scene=wingtank) · [Chở máy bay và Bộ binh](http://127.0.0.1:8765/?review=vn&kind=10&scene=wingtroop) |
+
+Trong trận có thể thử nhanh bằng **Huấn luyện** bài 6 và 7. Cõng và tách giữ góc toàn bàn. Khi tua replay, mô hình được dựng theo trạng thái sau nước đã chọn.
 
 ## Chơi
 
@@ -66,6 +80,8 @@ python Tools/sound.py
 & 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/vn_sheet.py
 & 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/vn_sheet.py -- poses
 & 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_motion.py
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_gestures.py
+& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_cloth.py
 ```
 
 Hai số đầu 0 và 1 giới hạn ở Việt Nam. Mười chỉ số tiếp theo lọc bốn nhân vật và sáu phương tiện, giữ nguyên Sở chỉ huy. Chỉ số kết thúc không được tính. Lệnh ghi đè các tệp nguồn và FBX tương ứng. Mẫu Việt Nam dùng [vietnam.py](Tools/vietnam.py), các mô-đun vn_detail, vn_fleet, vn_tailor, vn_motion, vn_performance, vn_finish, vn_surface, atlas DongSon, mặt nạ Weathering và ba mức chi tiết. Mười bộ còn lại dùng Patina. Bảng [24 tư thế](QA/poses.png) và báo cáo [tiếp đất](QA/motion.json) được tạo bởi hai lệnh cuối. Giữ cấu trúc thư mục để Blender đọc `Assets/Resources/DongSon.png` theo đường dẫn tương đối. Khi đổi atlas trong Resources cần chạy build đầy đủ. Nếu đã cài skill blender-asset-qa, có thể chạy Blender với `-P Tools/vn_qa.py` để kiểm tra các lưới LOD0 ở tư thế nghỉ. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.

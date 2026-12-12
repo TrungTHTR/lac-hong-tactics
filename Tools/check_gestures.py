@@ -13,7 +13,7 @@ for name in ('Commander','Infantry','Militia','Engineer'):
     bones=rig.pose.bones
     def at(joint,offset):
         return bones[joint].matrix@(B.transposed()@offset)
-    for clip in ('Idle','Signal','Travel','Burst','Lob'):
+    for clip in ('Idle','Signal','Travel','Burst','Lob','Climb','Ride'):
         action=bpy.data.actions[clip]
         rig.animation_data.action=action
         prev=None
@@ -26,7 +26,7 @@ for name in ('Commander','Infantry','Militia','Engineer'):
             for i,side in enumerate('LR'):
                 p=at('Wrist'+side,PALM[side])
                 current.append(p)
-                if i==0 or clip in ('Travel','Idle','Burst') or f in (1,last):
+                if i==0 or clip in ('Travel','Idle','Burst','Climb','Ride') or f in (1,last):
                     slips[i]=max(slips[i],(at('Carry',CONTACT[side])-p).length)
                 if prev:jumps[i]=max(jumps[i],(prev[i]-p).length)
             prev=current

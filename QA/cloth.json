@@ -1,5 +1,29 @@
 {
   "Infantry": {
+    "Ride": {
+      "frames": [
+        1,
+        17,
+        38,
+        60
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Climb": {
+      "frames": [
+        1,
+        7,
+        13,
+        18,
+        22,
+        29,
+        35,
+        41
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
     "Idle": {
       "frames": [
         1,
@@ -58,6 +82,30 @@
     }
   },
   "Commander": {
+    "Ride": {
+      "frames": [
+        1,
+        17,
+        38,
+        60
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Climb": {
+      "frames": [
+        1,
+        7,
+        13,
+        18,
+        22,
+        29,
+        35,
+        41
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
     "Idle": {
       "frames": [
         1,
@@ -116,6 +164,30 @@
     }
   },
   "Militia": {
+    "Ride": {
+      "frames": [
+        1,
+        17,
+        38,
+        60
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Climb": {
+      "frames": [
+        1,
+        7,
+        13,
+        18,
+        22,
+        29,
+        35,
+        41
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
     "Idle": {
       "frames": [
         1,
@@ -174,6 +246,30 @@
     }
   },
   "Engineer": {
+    "Ride": {
+      "frames": [
+        1,
+        17,
+        38,
+        60
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
+    "Climb": {
+      "frames": [
+        1,
+        7,
+        13,
+        18,
+        22,
+        29,
+        35,
+        41
+      ],
+      "sleevePairs": 0,
+      "torsoPairs": 0
+    },
     "Idle": {
       "frames": [
         1,

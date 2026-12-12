@@ -46,17 +46,22 @@ def poses():
     sc.render.resolution_y=1552
     columns=[('Idle',24,'Đứng nghỉ'),('Signal',38,'Nhận lệnh'),('Travel',13,'Bước đi'),
              ('Burst',18,'Đối đầu'),('Lob',17,'Ném'),('Fall',31,'Tiếp đất')]
+    climb='climb' in sys.argv
+    if climb:
+        columns=[('Climb',1,'Tiếp cận'),('Climb',10,'Dồn chân'),('Climb',16,'Bước lên'),
+                 ('Climb',23,'Nhấc người'),('Climb',32,'Hạ trọng tâm'),('Ride',19,'Ngồi trên xe')]
+    sources=list(dict.fromkeys(c[0] for c in columns))
     for j,(_,frame,title) in enumerate(columns):
         label(((j-2.5)*2.18+.24,4.38,2),title,.204,(1,.729,.319))
     for row,name in enumerate(roster[:4]):
         path=root/'ArtSource'/'vietnam'/(name+'.blend')
         with b.data.libraries.load(str(path)) as (av,out):
             out.objects=[name+'_LOD0','Rig']
-            out.actions=['Idle','Travel','Signal','Fall','Burst','Lob']
+            out.actions=sources.copy()
         ob,rig=out.objects
         for item in (ob,rig):
             sc.collection.objects.link(item)
-        clips=dict(zip(('Idle','Travel','Signal','Fall','Burst','Lob'),out.actions))
+        clips=dict(zip(sources,out.actions))
         y=2.155-row*2.22
         label((-6.06,y-.18,2),titles[row],.167,(.91,.884,.79))
         for j,(clip,f,_) in enumerate(columns):
@@ -66,7 +71,7 @@ def poses():
             data=b.data.meshes.new_from_object(ob.evaluated_get(graph),depsgraph=graph)
             sample=b.data.objects.new(name+str(j),data)
             sc.collection.objects.link(sample)
-            M=Matrix.Rotation(-math.pi/2,4,'X')@Matrix.Rotation((.29,.62,-.42,-1.18,1.27,-1.27)[j],4,'Z')
+            M=Matrix.Rotation(-math.pi/2,4,'X')@Matrix.Rotation(-1.14 if climb else (.29,.62,-.42,-1.18,1.27,-1.27)[j],4,'Z')
             xs=[(M@v.co).x for v in data.vertices]
             x=(j-2.5)*2.18+.24
             sample.matrix_world=Matrix.Translation(Vector((x-(max(xs)+min(xs))*.5,y,0)))@M
@@ -74,7 +79,7 @@ def poses():
             line=b.context.object
             line.dimensions=(2.065,.009,.009)
         ob.hide_render=rig.hide_render=True
-    sc.render.filepath=str(root/'QA'/'poses.png')
+    sc.render.filepath=str(root/'QA'/('climb.png' if climb else 'poses.png'))
     b.ops.render.render(write_still=True)
 
 if 'poses' in sys.argv:

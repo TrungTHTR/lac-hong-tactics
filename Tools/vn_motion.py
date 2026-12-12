@@ -1,4 +1,4 @@
-"""VN05. In-place cycles at 24 fps. Axes follow the upright rest bones."""
+"""VN06. In-place cycles at 24 fps. Axes follow the upright rest bones."""
 from math import sin,cos,radians,pi,exp
 from vn_performance import expression,gestures
 from vn_pose import stage
@@ -57,15 +57,19 @@ def animate(rig,kind):
                 swing=pulse(f,9,20,22,37) if throwing else 0
                 lean=pulse(f,2,14,27,46)
                 kick=0 if throwing else sum(exp(-((f-v)/1.4)**2) for v in (17,20.5,24))
-                turn=3*style+17*draw-19*swing-(5 if throwing else 34)*lean
+                # Hips lead the chest. Weight rebounds before the shoulders relax.
+                shift=pulse(f,1,8,10,17)
+                recovery=pulse(f,25,32,34,47)
+                turn=3*style+17*draw-19*swing-(5 if throwing else 34)*lean+4*shift-3*recovery
+                w+=.94*shift-.66*swing-.4*lean+.57*recovery
                 pose('Root',0,-2*w+5*draw-6*swing,0,loc=(.016*w,-.003-.022*lean,.004*breath+.025*swing))
-                pose('Body',1.8+1.16*breath+4*lean+9*swing-4*draw-2*kick,turn,1.41*w-4*draw+3*swing,loc=(0,.005*breath,0))
+                pose('Body',1.8+1.16*breath+5*lean+9*swing-4*draw-2*kick-3*shift+2.6*recovery,turn,1.41*w-4*draw+3*swing,loc=(0,.005*breath,0))
                 pose('Head',-2+1.25*cos(p)-2*lean-8*swing+2*draw,-6*style+3*style-turn,-1.6*w-4*lean)
                 expression(pose,kind,lean,.16*sin(p),lids(f,27),.26*lean,breath)
             for t,q in [('L',-1),('R',1)]:
                 lift=hand if q==1 else 0
                 follow=lag if q==1 else 0
-                flex=4+q*(1+1.4*w)
+                flex=5.5+q*(1+1.8*w)+.85*sin(p-.8)
                 if actionClip:
                     flex+=(4.5+.9*q)*lean+2.1*draw+q*1.6*swing
                 pose('Thigh'+t,-flex,-6*q,2*q)
@@ -93,7 +97,7 @@ def animate(rig,kind):
         lift=.419*cos(radians(a))+.361*cos(radians(a+b))-.78
         lift+=max(.187*sin(radians(c)),-.093*sin(radians(c)))+.155*(cos(radians(c))-1)
         pose('Root',0,4*cos(p),0,(.024*sin(p-.42),lift,.004*sin(2*p)))
-        pose('Body',4+style+cos(2*p),-10*cos(p-.19),2*sin(p))
+        pose('Body',4+style+1.4*cos(2*p-.42),-10*cos(p-.32),2.8*sin(p-.31))
         pose('Head',-3-cos(2*p-.33),5*cos(p-.3),-sin(p))
         expression(pose,kind,.42,.34*sin(p),0,.11+.065*cos(p*2),sin(p*2))
         for t,q in [('L',-1),('R',1)]:
@@ -104,11 +108,36 @@ def animate(rig,kind):
             pose('Arm'+t,5-(12 if q<0 else 18)*q*cos(p-.23)*style,-8*q,q*(10+sin(2*p)))
             pose('Hand'+t,-15-9*q*cos(p-.56),5*q,-4*q)
             pose('Wrist'+t,4+6*q*sin(p-.46),q*6)
-            gestures(pose,t,q,.16*(1-q*cos(p)),15+9*q*cos(p-.56),1.23 if q<0 else .43+.14*q*sin(p-.47),2*p,b/55)
+            gestures(pose,t,q,.16*(1-q*cos(p)),15+9*q*cos(p-.56),1.2 if q<0 else 1.03+.048*sin(p-.47),2*p,b/55)
         stage(pose,rig,kind,'Travel',f,p)
     for f in range(2,25,2):
         stage(pose,rig,kind,'Travel',f,(f-1)*pi/12)
     store('Travel')
+    # Local, reversible climb and seated idle. World motion belongs to the carrier.
+    for clip in ('Climb','Ride'):
+        seated=clip=='Ride'
+        for f in range(1,74 if seated else 42):
+            p=2*pi*(f-1)/(72 if seated else 40)
+            seat=1 if seated else ease(24,39,f)
+            tuck=0 if seated else pulse(f,1,8,18,31)
+            step=0 if seated else pulse(f,7,16,17,25)
+            lift=0 if seated else pulse(f,15,23,26,34)
+            beat=sin(p-.3)
+            dip=0 if seated else pulse(f,31,36,36,41)
+            pose('Root',0,3*step-5*lift,0,(.038*(lift-step),-.41*seat,.009*beat))
+            pose('Body',2+14*tuck+5*lift+3*seat+4*dip+1.3*beat,
+                 3*style-13*step+10*lift+3*sin(p)*seat,3*step-4*lift+1.4*beat)
+            pose('Head',-2-7*tuck-3*seat+3*dip,-3*style+11*step-9*lift+13*sin(p-.14)*seat,-1.6*beat)
+            expression(pose,kind,.4,.36*cos(p),lids(f,26+kind),.12,beat)
+            for t,q in [('L',-1),('R',1)]:
+                knee=step if q>0 else lift
+                flex=5+9*tuck+52*knee+seat*81+4*dip
+                pose('Thigh'+t,-flex,(-6+11*seat+7*knee)*q,3*q)
+                pose('Leg'+t,2*flex-79*seat-39*knee)
+                pose('Foot'+t,-flex+79*seat+32*knee)
+                gestures(pose,t,q,0,15,1.16 if q<0 else 1.07,p,.2*beat)
+            stage(pose,rig,kind,clip,f,p)
+        store(clip)
     for f,tilt,lift,slide,chest,knee,spread,chin in [
         (1,0,-.003,0,2,5,7,0),(4,-5,-.02,.04,-8,15,19,-5),
         (9,-19,-.06,.16,10,34,42,13),(14,-49,.01,.34,16,38,61,23),
@@ -185,7 +214,7 @@ def ground(rig,mesh):
                     if z>floor+.001:lo=test
                     else:hi=test
                 joint.keyframe_insert('rotation_euler',index=0,frame=frame)
-    for clip in ('Idle','Signal','Travel','Fall','Burst','Lob'):
+    for clip in ('Idle','Signal','Travel','Fall','Burst','Lob','Climb','Ride'):
         action=bpy.data.actions[clip]
         rig.animation_data.action=action
         samples=[]

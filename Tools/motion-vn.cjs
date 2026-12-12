@@ -7,6 +7,7 @@ const assert = require("node:assert/strict")
   try{
     const page=await browser.newPage({viewport:{width:1440,height:900}})
     const errors=[]
+    const cargo=process.argv.includes("--cargo")
     const action=process.argv.includes("--action")
     const fleet=process.argv.includes("--fleet")
     const stills=process.argv.includes("--stills-only")
@@ -18,10 +19,10 @@ const assert = require("node:assert/strict")
     const ready=()=>page.waitForFunction("screenName==='gallery' && !animating && !dialog.innerHTML",null,{timeout:65000})
     // Avoid screenshot readback stalls when recording the final review on WebGL.
     const shot=name=>process.argv.includes("--film-only") ? Promise.resolve() : page.screenshot({path:"QA/vn/"+name+".jpg",type:"jpeg",quality:95})
-    await page.goto("http://127.0.0.1:8765/?review=vn&kind="+(fleet?7:2))
+    await page.goto("http://127.0.0.1:8765/?review=vn&kind="+(cargo?"5&scene=troop":fleet?7:2))
     await ready()
     if(fleet)await page.evaluate(()=>cmd("inspect 140,23,3.87"))
-    else if(!action) await click("Chân dung")
+    else if(!action && !cargo) await click("Chân dung")
     await wait(450)
     if(!stills)await page.evaluate(async withAudio=>{
       // Prime canvas readback and the VP8 encoder before the first portrait.
@@ -55,9 +56,38 @@ const assert = require("node:assert/strict")
         recorder.stop()
       })
       recorder.start()
-    },action)
+    },action||cargo)
     const start=Date.now()
-    if(action){
+    if(cargo){
+      const scenes=[[5,"troop"],[9,"lift"],[10,"wingtank"],[10,"wingtroop"]]
+      if(process.argv.includes("--all")) scenes.push([9,"troop"],[9,"armor"],[10,"troop"],[10,"armor"],[10,"wing"])
+      for(const [kind,key] of scenes){
+        if(process.argv.includes("--plane-only") && kind!==9) continue
+        if(await page.evaluate(()=>gallery.kind)!==kind){
+          await page.locator(".studio select").nth(1).selectOption(String(kind))
+          await ready()
+        }
+        const name="cargo-"+kind+"-"+key
+        const index=await page.evaluate(k=>galleryScenes().indexOf(k),key)
+        assert(index>=4)
+        if(kind===5) assert.equal(await page.locator(".studio select").nth(2).inputValue(),String(index))
+        await page.locator(".studio select").nth(2).selectOption(String(index))
+        await click("Xem hoạt cảnh")
+        await page.waitForFunction("animating")
+        frames.push([name,Date.now()-start])
+        const pair=["lift","wingtank","wingtroop"].includes(key)
+        await wait(pair ? 4890 : 1840)
+        await shot(name+"-board")
+        await ready()
+        // Let the open side rotate into view beyond the near corner post.
+        await wait(kind===9 ? 2970 : 460)
+        await shot(name)
+        await wait(1020)
+        console.log(name,errors)
+        assert.equal(await page.evaluate(()=>!!mem.auto),false)
+      }
+      if(!stills)fs.writeFileSync("QA/transport.json",JSON.stringify({frames,errors},null,2))
+    }else if(action){
       const results=[]
       await page.evaluate(()=>{
         const dispatch=window.delta
@@ -153,7 +183,7 @@ const assert = require("node:assert/strict")
     if(!stills){
       const data=Buffer.from(await page.evaluate(()=>finishFilm()),"base64")
       assert(data.length>200000)
-      fs.writeFileSync(action?"QA/actions.webm":fleet?"QA/fleet.webm":"QA/motion.webm",data)
+      fs.writeFileSync(cargo?"QA/transport.webm":action?"QA/actions.webm":fleet?"QA/fleet.webm":"QA/motion.webm",data)
       console.log(data.length,errors)
     }
     await page.locator(".studio select").nth(1).selectOption('5')

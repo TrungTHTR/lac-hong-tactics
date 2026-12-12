@@ -121,11 +121,20 @@ def finish(s):
                     box((q*.384,.737+j*.076,.506),(.032,.044,.011),23,bevel=0)
 
 def insignia(s):
-    """Small, nonfunctional livery details for the six VN-05 miniatures."""
+    """Small, nonfunctional livery details for the six VN-06 miniatures."""
     if s.kind<5 or not s.mid:return
     box=s.solid
     for q in (-1,1):
         if s.kind<=8:
+            if s.near:
+                # Two strapped canvas rolls with piped edges and brass catches.
+                y=-.51
+                box((q*.866,y,.597),(.114,.476,.132),9,trim=10)
+                for dy in (-.151,.151):
+                    box((q*.875,y+dy,.599),(.118,.04,.151),3,cut=0)
+                    box((q*.934,y+dy,.6),(.016,.048,.042),21,bevel=0)
+                for z in (.568,.59,.612):
+                    box((q*.924,y,z),(.01,.207,.009),8,bevel=0)
             # Painted flank number panels, folded fabric covers and corner lights.
             x=q*.875
             box((x,.008,.543),(.035,.284,.154),8,cut=.14,trim=10)
@@ -156,6 +165,16 @@ def insignia(s):
                     box((q*.621,-.17+j*.072,1.38-j*.036),(.018,.036,.198),23,(-.471,0,0),bevel=0)
                 s.anchor='Root'
         elif s.kind==9:
+            if s.near:
+                # Framing across the tinted canopy and visible window seals.
+                for y,w,h in [(-.9,.143,.786),(-.51,.153,.801)]:
+                    for j in range(7):
+                        def arch(i):
+                            a=tau*i/28
+                            return (q*w*cos(a),y,h-.173+.173*sin(a))
+                        s.rod(arch(j),arch(j+1),.024,4,6)
+                for i in range(4):
+                    box((q*(1.25+.064*i),.89,.511),(.029,.103,.018),21,bevel=0)
             # Contrasting wingtip lights, swept livery and a canopy seam.
             box((q*1.526,.901,.49),(.073,.118,.052),7 if q>0 else 22,trim=21)
             for j in range(2):
@@ -167,6 +186,15 @@ def insignia(s):
                     a=tau*j/12
                     box((q*.288+.158*cos(a),1.403,.37+.158*sin(a)),(.024,.205,.039),2,(0,-a,0),bevel=0)
         else:
+            if s.near:
+                # Life rings and striped cabin valances.
+                for j in range(16):
+                    def buoy(i):
+                        a=tau*i/16
+                        return (q*.421,-.256+.115*cos(a),.793+.115*sin(a))
+                    s.rod(buoy(j),buoy(j+1),.045,21 if j%4==0 else 27,7)
+                for i in range(3):
+                    box((q*.447,-.47+.184*i,1.098),(.025,.099,.022),21,bevel=0)
             # Deck markers, cabin shades and running lights.
             box((q*.339,.178,1.588),(.062,.099,.093),7 if q>0 else 22,trim=21)
             for j in range(4):

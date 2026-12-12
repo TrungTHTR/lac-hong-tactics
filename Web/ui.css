@@ -574,3 +574,11 @@ body:has(.panel.left) #game {filter:saturate(.83) contrast(1.06) brightness(.93)
 #labels button.join {background:#f6d275;color:#102b38}
 #labels button.join::after {content:" +";font-weight:bold}
 #labels button.dot {background:#0c4649;color:#cbffec;border-color:#adffe9}
+#labels .riders {
+  display:block;
+  margin-top:2px;
+  color:#ffda90;
+  font-size:.86em;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}

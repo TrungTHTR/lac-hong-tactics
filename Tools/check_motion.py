@@ -13,7 +13,7 @@ for name in ('Infantry','Commander','Militia','Engineer'):
     arm=mesh.parent
     graph=b.context.evaluated_depsgraph_get()
     clips=result[name]={}
-    for clip in ('Idle','Travel','Signal','Burst','Lob','Fall'):
+    for clip in ('Idle','Travel','Signal','Burst','Lob','Climb','Ride','Fall'):
         action=b.data.actions[clip]
         arm.animation_data.action=action
         frames=[]
@@ -28,7 +28,7 @@ for name in ('Infantry','Commander','Militia','Engineer'):
         clips[clip]=dict(minZ=frames,closure=round(float(np.abs(pos-start).max()),6),
             height=round(float(np.ptp(pos[:,2])),4))
         assert max(map(abs,frames)) <= .001,(name,clip,frames)
-        if clip in ('Idle','Travel','Signal'):
+        if clip in ('Idle','Travel','Signal','Ride'):
             assert clips[clip]['closure']<=.0001,(name,clip)
         elif clip=='Fall':
             assert clips[clip]['height']<.8,name

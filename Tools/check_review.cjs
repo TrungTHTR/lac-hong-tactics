@@ -15,7 +15,18 @@ const {pathToFileURL}=require("node:url")
     const fleet=await p.locator("#vehicles button").all()
     assert.equal(views.length,4)
     assert.equal(fleet.length,6)
-    const loaded=()=>p.waitForFunction(()=>document.images.length===11&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0))
+    const loaded=()=>p.waitForFunction(()=>document.images.length===21&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0))
+    let scenes=0
+    for(const carrier of await p.locator("#carriers button").all()){
+      await carrier.click()
+      for(const key of await p.locator("#manifest option").evaluateAll(opts=>opts.map(o=>o.value))){
+        await p.selectOption("#manifest",key)
+        await loaded()
+        assert((await p.locator("#live").getAttribute("href")).endsWith("scene="+key))
+        scenes++
+      }
+    }
+    assert.equal(scenes,9)
     for(const tab of fleet){
       await tab.click()
       await loaded()
@@ -32,14 +43,16 @@ const {pathToFileURL}=require("node:url")
     assert.equal(await p.locator("#reel").evaluate(v=>v.playbackRate),.5)
     const audio=require("node:fs").readFileSync(new URL("actions.webm",p.url()))
     assert(audio.includes(Buffer.from("A_OPUS")))
-    const videos=await p.locator("video").evaluateAll(async elements=>Promise.all(elements.map(async el=>{
+    assert(require("node:fs").readFileSync(new URL("transport.webm",p.url())).includes(Buffer.from("A_OPUS")))
+    const videos=[]
+    for(const item of await p.locator("video").all()) videos.push(await item.evaluate(async el=>{
       el.muted=true
       await el.play()
       await new Promise(resolve=>el.requestVideoFrameCallback(resolve))
       el.pause()
       return [el.videoWidth,el.videoHeight]
-    })))
-    assert.deepEqual(videos,[[1440,900],[1440,900],[1440,900],[1280,720]])
+    }))
+    assert.deepEqual(videos,[[1440,900],[1440,900],[1440,900],[1440,900],[1280,720]])
     assert.deepEqual(errors,[])
     console.log("OK",tabs.length,videos)
   }finally{await browser.close()}

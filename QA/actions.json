@@ -2,59 +2,59 @@
   "frames": [
     [
       "Infantry-burst",
-      547
+      433
     ],
     [
       "Infantry-lob",
-      4366
+      4314
     ],
     [
       "Commander-burst",
-      8291
+      8231
     ],
     [
       "Commander-lob",
-      12186
+      12119
     ],
     [
       "Militia-burst",
-      16124
+      16036
     ],
     [
       "Militia-lob",
-      20001
+      19902
     ],
     [
       "Engineer-burst",
-      24036
+      23828
     ],
     [
       "Engineer-lob",
-      27901
+      27985
     ],
     [
       "Tank-strike",
-      31908
+      31845
     ],
     [
       "Artillery-strike",
-      35824
+      35705
     ],
     [
       "Guard-strike",
-      39812
+      39633
     ],
     [
       "Missile-strike",
-      43696
+      43559
     ],
     [
       "Plane-strike",
-      47615
+      47480
     ],
     [
       "Navy-strike",
-      51533
+      51408
     ]
   ],
   "results": [

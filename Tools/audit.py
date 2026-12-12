@@ -14,7 +14,7 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         key = path.parent.name + '/' + name
         assert checks[key]['passed'], key
         is_person = name in ('Commander', 'Infantry', 'Militia', 'Engineer')
-        assert checks[key]['actions'] == ((6 if path.parent.name=="vietnam" else 2) if is_person else 1), key
+        assert checks[key]['actions'] == ((8 if path.parent.name=="vietnam" else 2) if is_person else 1), key
         for level,count in enumerate(counts):
             assert checks[key]['meshes'][name+'_LOD'+str(level)][0]==count, key
         assert (roster/(key+'.fbx')).is_file() and (root/'ArtSource'/(key+'.blend')).is_file()
@@ -32,10 +32,10 @@ for name, report in vn_meshes.items():
     assert checks["vietnam/"+name]["meshes"][name+"_LOD0"][0] <= 30000
 assert set(vn_motion)=={'Commander','Infantry','Militia','Engineer'}
 for name, clips in vn_motion.items():
-    for clip, count in [('Idle',97),('Signal',97),('Travel',25),('Burst',49),('Lob',49),('Fall',31)]:
+    for clip, count in [('Idle',97),('Signal',97),('Travel',25),('Burst',49),('Lob',49),('Climb',41),('Ride',73),('Fall',31)]:
         floors = clips[clip]['minZ']
         assert len(floors)==count and max(map(abs,floors)) <= .001, (name,clip)
-        if clip in ('Idle','Travel','Signal'):
+        if clip in ('Idle','Travel','Signal','Ride'):
             assert clips[clip]['closure'] <= .0001
     contacts=clips['Fall']['contacts']
     assert set(contacts)=={'FootL','FootR','GloveL','GloveR','Body'}
@@ -59,6 +59,20 @@ assert [name for name,ms in actions['frames']] == [scene['name'] for scene in ac
 for scene in actions['results']:
     assert scene['cues'] == [[scene['actor'],2],[scene['target'],4]], scene
     assert (root/'QA/vn'/(scene['name']+'.jpg')).is_file()
+cargo = json.loads((root/'QA/transport.json').read_text())
+assert not cargo['errors']
+assert [name for name,t in cargo['frames']] == ['cargo-5-troop','cargo-9-lift','cargo-10-wingtank','cargo-10-wingtroop']
+board = json.loads((root/'QA/transport-board.json').read_text())
+assert not board['errors']
+assert {run['key']:len(run['passengers']) for run in board['runs']} == {
+    'tank':2, 'exit':1, 'air':3, 'sea':2, 'deck':4, 'airwing':4
+}
+for run in board['runs']:
+    assert all(pos==parent for _,_,pos,parent in run['passengers'])
+for host,loads in [(5,['troop']), (9,['troop','armor','lift']), (10,['troop','armor','wing','wingtank','wingtroop'])]:
+    for manifest in loads:
+        for suffix in ['','-board']:
+            assert (root/'QA/vn'/f'cargo-{host}-{manifest}{suffix}.jpg').is_file()
 effects = [f'{k}-{event}-{variation}.wav' for k in range(12) for event in range(5) for variation in range(3)]
 audio = effects + ['ambient.wav','match.wav','lobby.wav']
 for name in audio:

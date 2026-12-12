@@ -1,4 +1,4 @@
-"""VN-05. Bake a shared animated prop and solve both arm chains in chest space."""
+"""VN-06. Bake a shared animated prop and solve both arm chains in chest space."""
 from math import pi,sin,cos,radians,degrees,sqrt,exp
 from mathutils import Matrix,Vector,Euler
 
@@ -48,7 +48,15 @@ def stage(pose,rig,kind,clip,f,p,hand=0,follow=0):
     room=(1-focus)*(1-down)*(1-.82*reach)
     pitch+=5*room
     anchor.z+=.016*room
-    carrier=angles(pitch,2*sin(p-.4)+4*walk*cos(p),yaw)
+    # Lag between chest, hands and fabric. Ease the travel arc at heel strike.
+    aboard=clip in ('Ride','Climb')
+    settle=(1 if clip=='Ride' else ease(2,15)) if aboard else 0
+    sway=sin(p-.62)+.23*sin(2*p-.92)
+    if not fall:
+        anchor+=Vector((.008*sway,.005*sin(p-.42),.009*cos(p-.6)+.058*settle))
+        pitch+=1.35*sway-7*settle
+        yaw+=2.2*sin(p-.78)+8*settle
+    carrier=angles(pitch,2*sin(p-.4)+4*walk*cos(p-.31),yaw)
     write('Carry',carrier,anchor-REST)
     if fall and f>=9:return
     for tag,q in [('L',-1),('R',1)]:
@@ -66,8 +74,8 @@ def stage(pose,rig,kind,clip,f,p,hand=0,follow=0):
         wrist=palm-orientation@PALM[tag]
         if free and lift>0:
             if lob:
-                swing=ease(9,21)
-                settle=ease(21,32)
+                swing=ease(7,23)
+                settle=ease(19,35)
                 point=Vector((.33-.13*swing,.118-.59*swing+.23*settle,
                               1.54+.247*sin(swing*pi)-.095*swing-.32*settle))
                 turn=angles(-167+83*swing+40*settle,11,8)
@@ -86,7 +94,7 @@ def stage(pose,rig,kind,clip,f,p,hand=0,follow=0):
             pose('Clavicle'+tag,loc=B.transposed()@(clav+extra))
             delta=wrist-shoulder
         n=delta.normalized()
-        pole=Vector((q*(.63+.17*focus+.36*lift),.32,-.97+.34*lift))
+        pole=Vector((q*(.56+.17*focus+.36*lift+.052*sin(p-.67*q)),.32+.06*walk*cos(p-.45),-.97+.34*lift))
         bend=(pole-n*pole.dot(n)).normalized()
         along=(a0.length_squared-b0.length_squared+delta.length_squared)/(2*delta.length)
         upper=n*along+bend*sqrt(max(0,a0.length_squared-along**2))

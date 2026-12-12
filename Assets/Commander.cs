@@ -15,7 +15,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Game.Presentation
 {
-    public class Commander : MonoBehaviour
+    public partial class Commander : MonoBehaviour
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
  [DllImport("__Internal")]static extern void Dispatch(string s);
@@ -73,7 +73,7 @@ namespace Game.Presentation
             for (int i=0; i<engines.Length; i++)
             {
                 var unit=engines[i];
-                if (!unit.body || !unit.body.gameObject.activeInHierarchy || !unit.left) continue;
+                if (aboard[i] || !unit.body || !unit.body.gameObject.activeInHierarchy || !unit.left) continue;
                 if (mode!=2 && !busy && options.quality==0 && field.distance>15 && selected!=i) continue;
                 var aft=-unit.body.forward;
                 atmosphere.Vapor(unit.left,aft,unit.kind,unit.size,vaporClock+i*.31f,i==0);
@@ -284,6 +284,7 @@ namespace Game.Presentation
         {
             effects.Hide();
             atmosphere.Hide();
+            UnloadModels();
             Array.Clear(engines,0,engines.Length);
             if (model)
                 Destroy(model);
@@ -301,6 +302,7 @@ namespace Game.Presentation
         }
         void Draw()
         {
+            UnloadModels();
             foreach (var u in S.units)
             {
                 if (!u.Alive || u.carrier != 0)
@@ -323,6 +325,7 @@ namespace Game.Presentation
                 g.transform.rotation = Quaternion.Euler(0, u.side == 0 ? 180 : 0, 0);
                 if (Person(u.k)) Run(g, "Idle", u.id * .381966f % 1);
             }
+            DrawRiders();
             Marks();
         }
         void Marks()
@@ -383,7 +386,7 @@ namespace Game.Presentation
             return false;
         }
         static bool Person(Kind k) => k == Kind.Commander || k == Kind.Militia || k == Kind.Engineer || k == Kind.Infantry;
-        static void Pose(GameObject obj, string clip, float progress)
+        static void Pose(GameObject obj, string clip, float progress, string blendFrom=null, float mix=1, float sourceTime=0)
         {
             var anim = obj.GetComponentInChildren<Animation>();
             if (anim)
@@ -391,11 +394,24 @@ namespace Game.Presentation
             if (track.name.EndsWith(clip, StringComparison.OrdinalIgnoreCase) ||
                 (clip == "Travel" && anim.GetClipCount() == 1))
             {
+                AnimationState source=null;
+                if(blendFrom!=null && mix<1)
+                foreach(AnimationState previous in anim)
+                if(previous.name.EndsWith(blendFrom,StringComparison.OrdinalIgnoreCase))
+                {
+                    source=previous;
+                    source.enabled=true;
+                    source.normalizedTime=sourceTime;
+                    source.weight=1-mix;
+                    break;
+                }
                 track.enabled = true;
-                track.weight = 1;
+                track.weight = source==null ? 1 : mix;
                 track.normalizedTime = Mathf.Clamp01(progress);
                 anim.Sample();
                 track.enabled = false;
+                track.weight=1;
+                if(source!=null) { source.enabled=false; source.weight=1; }
                 return;
             }
             // A fallback for first-generation bundles with Travel only.
@@ -416,6 +432,7 @@ namespace Game.Presentation
             busy = true;
             pause = skip = false;
             Emit("animate");
+            UnloadModels();
             model.SetActive(false);
             field.studio.SetActive(false);
             field.world.SetActive(true);
@@ -476,13 +493,19 @@ namespace Game.Presentation
             Level(id, 0);
             if (hit) Level(victim, 0);
             float time = 0;
-            float duration = demo ? 3.55f : zoom ? 2.6f : hit ? 1.18f : stride ? .98f : .64f;
+            float duration = demo ? 3.55f : zoom ? 2.92f : hit ? 1.18f : stride ? .98f : .64f;
+            var initial = demo ? orientation : g.transform.rotation;
+            bool cinematic=zoom && (acting || fleet);
+            float clock=0;
             bool fired = false, struck = false, answered = false;
             while (time < 1 && !skip)
             {
                 if (epoch != token) yield break;
                 if (pause) { yield return null; continue; }
-                time = Mathf.Min(1, time + Time.deltaTime * (demo ? 1 : options.speed) / duration);
+                clock = Mathf.Min(1, clock + Time.deltaTime * (demo ? 1 : options.speed) / duration);
+                // Ease through the reaction without shifting the initial sound or impact cues.
+                float x=Mathf.Clamp01((clock-.43f)/.57f);
+                time=cinematic ? clock-.044f*Mathf.Pow(Mathf.Sin(x*Mathf.PI),2)*Mathf.Sin(x*Mathf.PI*2) : clock;
                 float progress = Mathf.SmoothStep(0,1,time);
                 float travel = Mathf.SmoothStep(0,1,(time-.77f)/.23f);
                 float lift = Mathf.SmoothStep(0,1,time/.21f);
@@ -492,7 +515,7 @@ namespace Game.Presentation
                     g.transform.position = Vector3.Lerp(held, advance ? to : from,travel);
                 else
                     g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
-                g.transform.rotation = orientation * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
+                g.transform.rotation = Quaternion.Slerp(initial,orientation,Ease(time,0,.175f)) * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
                 if (fleet)
                 {
                     float pulse=Mathf.Clamp01((time-.21f)*7);
@@ -512,7 +535,8 @@ namespace Game.Presentation
                 else if (stride && hit && (!advance || time < .77f))
                     Pose(g, "Idle", time*.25f);
                 else if (stride)
-                    Pose(g, "Travel", (Vector3.Distance(from,to)*(hit ? travel : progress)*1.94f) % 1);
+                    Pose(g, "Travel", (Vector3.Distance(from,to)*(hit ? travel : progress)*1.94f) % 1,
+                        "Idle",Mathf.Min(Ease(time,hit?.77f:0,hit?.835f:.15f),1-Ease(time,.91f,1)));
                 else if (!engines[id].body)
                     Pose(g, "Travel", (time * duration * 1.7f) % 1);
                 if (zoom)
@@ -533,7 +557,15 @@ namespace Game.Presentation
                     if (options.shake && age>0 && age<.19f && !human && removed)
                         focus += UnityEngine.Random.insideUnitSphere*.031f*(1-age/.19f);
                     float yaw = Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg-68+time*21;
-                    field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,26+4*approach,w), Mathf.Lerp(field.distance,dist,w));
+                    if(cinematic)
+                    {
+                        float look=Ease(time,.24f,.63f);
+                        yaw+=-9+13*look;
+                        float dolly=Ease(time,.02f,.29f)*(1-Ease(time,.38f,.62f));
+                        dist*=1-.105f*dolly;
+                        frameTarget+=dir*(.082f*dolly);
+                    }
+                    field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,(cinematic ? 16+14*approach : 26+4*approach),w), Mathf.Lerp(field.distance,dist,w));
                 }
                 effects.StartFrame(options.quality);
                 if (!fired && (!hit || time >= (acting ? (toss ? .278f : .255f) : .18f)))
@@ -604,7 +636,7 @@ namespace Game.Presentation
                 yield return null;
             }
             effects.Hide();
-            if (g.activeSelf && !engines[id].body) Pose(g,"Travel",0);
+            if (g.activeSelf && !engines[id].body) Pose(g,stride?"Idle":"Travel",0);
         }
 
         IEnumerator Act(Move m)
@@ -639,10 +671,28 @@ namespace Game.Presentation
                 {
                     g = views[m.id] = Piece(a.side == 0 ? game.data.red : game.data.blue, a.k, null, .82f, m.id);
                 }
-                int counter = hit && !S.units[a.id].Alive ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
-                yield return Sequence(a.id, a.k, Pos(a.pos), Pos(m.to), S.units[a.id].pos == m.to,
-                    hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false);
-                if (epoch != token) yield break;
+                bool join=m.op==Order.Join && engines[victim].body && Transport(before.units[victim].k);
+                bool leave=aboard[a.id];
+                var start=Pos(a.pos);
+                if(join)
+                {
+                    yield return Transfer(victim,a.id,a.k,start,false,false);
+                    if(epoch!=token) yield break;
+                }
+                else
+                {
+                    if(leave)
+                    {
+                        yield return Transfer(a.carrier,a.id,a.k,Pos(m.to),true,false);
+                        if(epoch!=token) yield break;
+                        start=g.transform.position;
+                    }
+                    int counter = hit && !S.units[a.id].Alive ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
+                    yield return Sequence(a.id, a.k, start, Pos(m.to), S.units[a.id].pos == m.to,
+                        hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false);
+                    if (epoch != token) yield break;
+                    if(leave) { Destroy(g); views[m.id]=null; }
+                }
             }
             Draw();
             busy = false;
@@ -710,7 +760,12 @@ namespace Game.Presentation
                 }
                 if (cmd == "demo" && mode == 2 && !busy)
                 {
-                    StartCoroutine(Demonstrate(arg));
+                    if(galleryNation==0 && Transport(galleryKind) &&
+                       (arg=="troop" || galleryKind!=Kind.Tank && arg=="armor" ||
+                        galleryKind==Kind.Plane && arg=="lift" ||
+                        galleryKind==Kind.Navy && (arg=="wing" || arg=="wingtank" || arg=="wingtroop")))
+                        StartCoroutine(ExhibitCargo(arg));
+                    else StartCoroutine(Demonstrate(arg));
                     return;
                 }
                 if (cmd == "pause")
@@ -899,6 +954,7 @@ namespace Game.Presentation
                     : 1.46f;
                 float center = Person(galleryKind) ? Mathf.Lerp(portrait, .93f, Mathf.InverseLerp(1.7f, 3.8f, studioDistance)) :
                     galleryKind == Kind.Plane ? .29f : galleryKind == Kind.Base ? .88f : .46f;
+                if(decks[0]) center=galleryKind==Kind.Plane ?  .66f : .54f;
                 field.Aim(new Vector3(-studioDistance*.15f, center, 0), 0, studioPitch, studioDistance);
                 return;
             }
