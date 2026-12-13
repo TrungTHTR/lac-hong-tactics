@@ -8,7 +8,7 @@ Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Ng
 
 - Người mới có thể chọn quân, hiểu vì sao một đích được phép và xem kết quả trước khi ra lệnh.
 - Người chơi thường xuyên nhìn được tình thế từ xa. Khi phóng gần, mỗi vai trò có dáng, màu, bề mặt và chuyển động riêng.
-- Ván tại máy có thể lưu và chuyển bằng JSON. Ván mạng đang chơi do máy chủ phòng giữ trong bộ nhớ. Người chơi có thể xem lại trận đã kết thúc từ lịch sử trình duyệt.
+- Ván tại máy có thể lưu và chuyển bằng JSON. Máy chủ lưu ván mạng trong SQLite và dựng lại từ chuỗi lệnh khi khởi động. Người chơi có thể xem lại trận đã kết thúc từ lịch sử trình duyệt.
 - Lấy cảm hứng từ cách quay điện ảnh của dòng chiến thuật theo lượt. Toàn bộ quân và bối cảnh có thiết kế riêng. VN-06 ưu tiên sự liên tục giữa tay, đạo cụ và thân người, cùng phản hồi riêng theo loại quân và đối thủ.
 
 ## 2. Luồng chơi
@@ -79,9 +79,15 @@ Tên đầy đủ xuất hiện khi chọn quân, kể cả khi xem quân đối
 
 StartVPN sử dụng tsnet cho kết nối Internet trong mạng riêng. Khi khởi động theo cách này, máy chủ chỉ lắng nghe trên loopback, tsnet nhận kết nối từ IP VPN. Trước khi có IP VPN, thao tác tạo hoặc vào phòng bị khóa. StartLAN là tùy chọn riêng cho mạng nội bộ tin cậy.
 
-Phòng có hai ghế Đỏ và Xanh. Người tạo chọn luật và hai quốc gia. Máy chủ C# giữ bản ghi trong bộ nhớ và xử lý từng lệnh bằng cùng lớp Match và BoardRules với Unity. Mỗi tab nhận khóa ghế riêng. Máy chủ kiểm tra khóa, lượt, số lệnh đã ghi và tính hợp lệ trước khi thay đổi trạng thái. Trình duyệt nhận lệnh theo thứ tự, tự phát hoạt cảnh và điều khiển camera riêng. Tải lại tab sẽ khôi phục từ bản ghi trên máy chủ qua nút Trở lại phòng.
+Phòng có hai ghế Đỏ và Xanh. Người tạo chọn luật và hai quốc gia. Máy chủ C# giữ trạng thái đang chơi trong bộ nhớ và xử lý từng lệnh bằng cùng lớp Match và BoardRules với Unity. Mỗi tab nhận khóa ghế riêng. Máy chủ kiểm tra khóa, lượt, số lệnh đã ghi và tính hợp lệ trước khi thay đổi trạng thái. Trình duyệt nhận lệnh theo thứ tự, tự phát hoạt cảnh và điều khiển camera riêng. Tải lại tab sẽ khôi phục từ bản ghi trên máy chủ qua nút Trở lại phòng.
 
-Menu trong trận mạng không dừng trận. Được đầu hàng trong lượt của mình. Bản ghi hoàn tất vào lịch sử cục bộ, giữ nguyên ô tự lưu của trận tại máy. Phòng hết hạn sau 30 phút không có bên nào liên lạc hoặc khi máy chủ dừng.
+Menu trong trận mạng không dừng trận. Được đầu hàng trong lượt của mình. Bản ghi hoàn tất vào lịch sử cục bộ, giữ nguyên ô tự lưu của trận tại máy. Phòng hết hạn sau 30 phút không có bên nào liên lạc kể cả thời gian máy chủ ngừng chạy.
+
+### Triển khai trên VPS
+
+Trên VPS Ubuntu ARM64 tại Oracle Cloud, Tailscale Serve tiếp nhận HTTPS tại tên MagicDNS đầy đủ. Docker dùng mạng của máy chủ Linux. Kestrel chỉ lắng nghe trên 127.0.0.1 cổng 8766. Máy chủ kiểm tra Host và Origin, tạo link mời từ tên đã cấu hình. VPN nằm trên VPS, tách khỏi chương trình tsnet dùng cho Windows.
+
+Mỗi cơ sở dữ liệu phục vụ một tiến trình Rooms. Máy chủ ghi thay đổi ghế, nước đi và đầu hàng vào SQLite trước khi trả kết quả. Cơ sở dữ liệu chứa mã băm của khóa ghế. Máy chủ ghi thời điểm liên lạc tối đa mỗi 15 giây khi chỉ đồng bộ. Nếu tiến trình bị ngắt, thời điểm cuối có thể lệch đến 15 giây. Khi khởi động, máy chủ bỏ phòng hết hạn và phát lại các lệnh theo luật hiện hành. Khi lỗi ghi lệnh, máy chủ ngừng phục vụ để tránh xác nhận nước chưa lưu.
 
 ### Vòng đời phòng
 
@@ -105,6 +111,8 @@ Máy chủ giữ tối đa 32 phòng và nhận tối đa 4.000 lệnh mỗi vá
 | [PrivateVPN](PrivateVPN/main.go) | Nhận kết nối từ mạng Tailscale và chuyển đến máy chủ cục bộ. Trang đăng nhập chỉ dành cho máy chủ. |
 
 ### Phạm vi kiểm thử
+
+- [GitHub Actions trên ARM64](https://github.com/TrungTHTR/lac-hong-tactics/actions/runs/49125888312) đã chạy Docker Compose và kiểm tra phục hồi sau hai lần thay container với cùng volume SQLite. Kiểm thử dùng tên MagicDNS mô phỏng. Cần xác minh đường truyền qua Tailscale và HTTPS trên VPS thật.
 
 - Đã chạy 100 trận AI tự đấu cho mỗi bộ luật. Cả 200 trận đều kết thúc.
 - Đã kiểm tra Chrome và Edge trên cùng một máy qua IP LAN với cả hai bộ luật, gồm vào phòng, đồng bộ nước đi, tải lại tab, từ chối lệnh không hợp lệ và đầu hàng.

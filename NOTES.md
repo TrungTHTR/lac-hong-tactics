@@ -4,7 +4,7 @@
 
 - Dùng StartVPN.bat để chơi qua Internet trong mạng Tailscale riêng. Chủ máy đăng nhập trên localhost. Bản ZIP đã có chương trình VPN, máy khách cần Tailscale. Không chia sẻ link đăng nhập hoặc thư mục cấu hình thiết bị.
 - Chạy StartLAN.bat cho hai người trên mạng riêng, xem [hướng dẫn](README.md#chơi-qua-ip). Người nhận link có thể chiếm ghế Xanh còn trống. Chỉ gửi link cho bạn chơi.
-- Khóa ghế nằm trong sessionStorage. Dùng lại cùng tab sau khi tải lại. Đóng tab hoặc tạo phòng khác có thể làm mất quyền trở lại ghế cũ. Ván đang chơi nằm trong RAM máy chủ.
+- Khóa ghế nằm trong sessionStorage. Dùng lại cùng tab sau khi tải lại. Đóng tab hoặc tạo phòng khác có thể làm mất quyền trở lại ghế cũ. Máy chủ lưu phòng trong SQLite. Giữ nguyên thư mục RoomsData hoặc volume Docker khi nâng cấp. Thời hạn phòng là 30 phút kể từ lần liên lạc cuối của cả hai bên.
 - Bản WebGL LAN cho phép Unity tải AssetBundle qua HTTP từ địa chỉ đang mở game. Build xong sẽ khôi phục thiết lập HTTP của Editor. Không có máy chủ công cộng hoặc dịch vụ chuyển tiếp.
 - Bản chụp cũ trong tài liệu mỹ thuật có thể còn ký hiệu viết tắt. Trong bản chơi mới, bấm quân để đọc tên đầy đủ.
 

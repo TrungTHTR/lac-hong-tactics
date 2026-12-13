@@ -4,7 +4,8 @@ if (!(Test-Path Build/index.html)) {throw 'Run Tools/build.ps1 first.'}
 $target = 'BuildLocal'
 New-Item -Type Directory -Force $target, "$target/Tools", "$target/Build", "$target/Build/Packs" | Out-Null
 Copy-Item Tools/serve.py "$target/Tools/" -Force
-dotnet publish Rooms -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o "$target/Server"
+# Single-file publishing adds SDK-specific ILLink tasks. Keep the Linux restore lock intact.
+dotnet publish Rooms -c Release -r win-x64 --self-contained true -p:NuGetLockFilePath=obj/windows.lock.json -p:PublishSingleFile=true -p:DebugType=None -o "$target/Server"
 if ($LASTEXITCODE) { throw 'Room server build failed' }
 & ./Tools/build-vpn.ps1
 Copy-Item StartVPN.bat, StartLAN.bat, StartGame.bat, README.md, GDD.md, NOTES.md $target -Force
@@ -16,5 +17,7 @@ Copy-Item QA/vn,QA/vn05,QA/vn04,QA/vn03,QA/vn02,QA/comparison "$target/QA/" -Rec
 Copy-Item QA/samples $target -Recurse -Force
 Copy-Item Build/Build, Web/* "$target/Build/" -Recurse -Force
 Copy-Item Build/Packs/*.bundle "$target/Build/Packs/" -Force
-Compress-Archive "$target/*" BuildLocal.zip -Force -CompressionLevel Fastest
+# The host may have run from BuildLocal. Never include RoomsData in a client ZIP.
+$entries = 'Build','Server','Tools','QA','samples','StartVPN.bat','StartLAN.bat','StartGame.bat','README.md','GDD.md','NOTES.md'
+Compress-Archive -LiteralPath ($entries | ForEach-Object { Join-Path $target $_ }) -DestinationPath BuildLocal.zip -Force -CompressionLevel Fastest
 

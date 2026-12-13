@@ -6,7 +6,7 @@ Chỉ huy 19 quân trên bàn cờ 11 × 12. Chọn **Cổ điển** để chơi
 
 ## Bắt đầu nhanh
 
-Dùng Chrome hoặc Edge trên máy tính. Nếu nhận bản ZIP Windows x64, giải nén toàn bộ rồi chọn một cách chạy bên dưới. Nếu vừa clone repo, hãy [build WebGL từ mã nguồn](#phát-triển-từ-mã-nguồn) trước. GitHub lưu dự án riêng tư. Máy của người tạo phòng phục vụ game trong suốt trận.
+Dùng Chrome hoặc Edge trên máy tính. Nếu nhận bản ZIP Windows x64, giải nén toàn bộ rồi chọn một cách chạy bên dưới. Nếu vừa clone repo, hãy [build WebGL từ mã nguồn](#phát-triển-từ-mã-nguồn) trước. GitHub lưu dự án riêng tư. Với bản chạy tại máy, giữ máy chủ hoạt động trong suốt trận. Để phục vụ game từ VPS, xem [triển khai Oracle Singapore](#máy-chủ-oracle-singapore).
 
 | Muốn chơi | Chạy trên máy chủ | Mở trên máy chủ |
 |---|---|---|
@@ -39,7 +39,7 @@ Máy chủ dùng [tsnet](https://tailscale.com/docs/features/tsnet). Thông tin 
 1. Máy chủ chạy **StartLAN.bat** rồi mở [Lạc Hồng trên máy chủ](http://127.0.0.1:8766/). Giữ cửa sổ máy chủ trong suốt trận. Nếu dùng mã nguồn, hãy build WebGL trước khi chạy.
 2. Chọn **Chơi qua IP**, chọn luật và quốc gia rồi bấm **Tạo phòng**. Chủ phòng chơi Đỏ, đi trước.
 3. Bấm **Sao chép** cạnh IP mạng chung và gửi link cho người chơi Xanh. Khách mở link rồi bấm **Vào phòng**. Nếu mở trang chủ ở cùng IP và cổng 8766, khách có thể nhập mã 8 ký tự. Máy khách chỉ cần trình duyệt.
-4. Nếu tải lại trang, chọn **Chơi qua IP → Trở lại phòng** trong cùng tab, cùng địa chỉ. Khi hết trận, mỗi người có thể xem lại từ lịch sử của mình. Ctrl+C dừng máy chủ và xóa các phòng đang mở.
+4. Nếu tải lại trang, chọn **Chơi qua IP → Trở lại phòng** trong cùng tab, cùng địa chỉ. Khi hết trận, mỗi người có thể xem lại từ lịch sử của mình. Ctrl+C dừng máy chủ. Khi khởi động lại cùng thư mục dữ liệu, các phòng còn hạn sẽ được phục hồi từ SQLite.
 
 StartLAN phục vụ game qua HTTP trên các địa chỉ IPv4 riêng mà máy chủ nhận diện. Các máy có thể truy cập cổng này cũng có thể tải bản WebGL. Chỉ dùng trên mạng tin cậy và không chuyển tiếp cổng 8766 ra Internet.
 
@@ -51,7 +51,15 @@ StartLAN phục vụ game qua HTTP trên các địa chỉ IPv4 riêng mà máy 
 | VPN đang chờ đăng nhập | Trên máy chủ, mở [trang xác thực](http://127.0.0.1:8766/vpn). Sau khi có IP VPN, quay lại game và chọn **Thử lại**. |
 | Khách không mở được game | Kiểm tra máy chủ còn chạy và link dùng IP chung. Địa chỉ 127.0.0.1 chỉ dùng trên chính máy chủ. Với VPN, kiểm tra quyền vào thiết bị lac-hong. Với LAN, kiểm tra kết nối TCP 8766 trong mạng riêng. |
 | Phòng đầy sau khi tải lại trang | Dùng **Trở lại phòng** trong tab và địa chỉ cũ. Mã phòng không thay thế khóa ghế. |
-| Mất kết nối | Giữ tab mở để game thử lại. Phòng hết hạn sau 30 phút cả hai bên không liên lạc với máy chủ. Dừng máy chủ sẽ xóa phòng. |
+| Mất kết nối | Giữ tab mở để game thử lại. Phòng hết hạn sau 30 phút cả hai bên không liên lạc với máy chủ. Thời gian máy chủ ngừng chạy vẫn tính vào hạn này. |
+
+## Máy chủ Oracle Singapore
+
+Bản Linux ARM64 chạy Docker trên VPS, dùng Tailscale Serve để cung cấp HTTPS qua tên MagicDNS. Trình duyệt đã kết nối mạng riêng mở địa chỉ HTTPS của máy chủ rồi chọn **Chơi qua IP**. Link mời dùng chính tên miền đó. Không cần chạy StartVPN.bat trên máy người chơi.
+
+- [Hướng dẫn triển khai, cấu hình GitHub, kiểm tra và phục hồi](https://github.com/TrungTHTR/lac-hong-tactics/blob/codex/unity-tactical-game/Deploy/README.md)
+- [GitHub Actions · Oracle ARM64](https://github.com/TrungTHTR/lac-hong-tactics/actions/workflows/oci-arm64.yml) kiểm thử Docker trước khi triển khai. Mặc định chỉ kiểm thử.
+- SQLite lưu phòng trong volume `lac-hong-rooms` trên VPS hoặc `RoomsData/rooms.sqlite3` cạnh thư mục Build khi chạy trực tiếp. Giữ dữ liệu này riêng tư. Các máy chủ khác nhau có kho phòng độc lập.
 
 ## Luật và mặc định
 
