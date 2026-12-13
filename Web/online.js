@@ -63,6 +63,10 @@ async function enterRoom(action) {
     schedule(room, 450);
   } catch (e) {
     if (action === "sync" && [401,404].includes(e)) exitRoom(true);
+    if (e === 503) return modal("VPN",
+      `<p>${t("Máy chủ đang chờ kết nối Tailscale. Đăng nhập trên máy chủ, sau đó thử lại.", "Waiting for Tailscale. Sign in on the host, then retry.")}</p>
+      <a href="http://127.0.0.1:8766/vpn" target="_blank" rel="noopener noreferrer">${t("Đăng nhập Tailscale","Sign in to Tailscale")}</a>
+      ${btn(t("Thử lại","Retry"), "roomLobby()")}`, "narrow");
     roomLobby();
     toast(e === 409 ? t("Phòng đã đủ hai người.", "Room full.") :
       e === 404 ? t("Không tìm thấy phòng trên máy chủ này.", "Room not found on this server.") :

@@ -11,7 +11,9 @@ if (!File.Exists(Path.Combine(root, "index.html")))
     root = Path.GetFullPath("../Build", AppContext.BaseDirectory);
 if (!File.Exists(Path.Combine(root, "index.html")))
     throw new FileNotFoundException("Start Rooms from the game directory with a WebGL build.");
-var lan = args.Contains("--lan");
+var vpn = args.Contains("--vpn");
+var lan = !vpn && args.Contains("--lan");
+string login = null;
 static bool Private(IPAddress ip) => ip != null && ip.GetAddressBytes() is
     [10,..] or [192,168,..] or [172,>=16 and <=31,..] or [100,>=64 and <=127,..];
 var addresses = NetworkInterface.GetAllNetworkInterfaces()
@@ -61,9 +63,50 @@ app.UseStaticFiles(new StaticFileOptions {
         };
     }
 });
+if (vpn) {
+    // The sign-in URL stays on loopback. The VPN helper always forwards the VPN Host.
+    app.MapGet("/vpn", IResult (HttpContext ctx) => {
+        if (ctx.Request.Host.Value != "127.0.0.1:8766" || !IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress))
+            return Results.NotFound();
+        if (Volatile.Read(ref links).Length != 0) return Results.Redirect("/");
+        var target = Volatile.Read(ref login);
+        if (target != null) return Results.Redirect(target);
+        return Results.Content("<meta charset=utf-8><meta http-equiv=refresh content=3>Đang kết nối VPN…", "text/html; charset=utf-8");
+    });
+    var helper = Path.Combine(AppContext.BaseDirectory, "PrivateVPN.exe");
+    if (!File.Exists(helper)) throw new FileNotFoundException("Build PrivateVPN first.");
+    var proc = new System.Diagnostics.Process {
+        StartInfo = new(helper) { UseShellExecute=false, RedirectStandardOutput=true, RedirectStandardInput=true }
+    };
+    proc.StartInfo.Environment.Remove("TS_AUTHKEY");
+    proc.StartInfo.Environment.Remove("TS_AUTH_KEY");
+    proc.OutputDataReceived += (_, line) => {
+        var msg = line.Data;
+        if (msg == null) return;
+        if (msg.StartsWith("LOGIN ") && Uri.TryCreate(msg[6..], UriKind.Absolute, out var uri)
+            && uri.Scheme == "https" && uri.Host == "login.tailscale.com") {
+            Volatile.Write(ref login, uri.AbsoluteUri);
+            Console.WriteLine("VPN sign-in on this computer: http://127.0.0.1:8766/vpn");
+        }
+        if (msg.StartsWith("IP ") && IPAddress.TryParse(msg[3..], out var ip) && Private(ip)) {
+            Volatile.Write(ref login, null);
+            Volatile.Write(ref links, new[] { $"http://{ip}:8766/" });
+            Console.WriteLine($"VPN   http://{ip}:8766/");
+        }
+    };
+    proc.EnableRaisingEvents = true;
+    proc.Exited += (_, _) => {
+        Console.WriteLine("VPN disconnected. Stopping Rooms.");
+        app.Lifetime.StopApplication();
+    };
+    app.Lifetime.ApplicationStarted.Register(() => { proc.Start(); proc.BeginOutputReadLine(); });
+    app.Lifetime.ApplicationStopping.Register(() => { if (!proc.HasExited) proc.StandardInput.Close(); });
+}
 var rooms = new Dictionary<string, Room>();
 app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
     lock (rooms) {
+        var inviteUrls = Volatile.Read(ref links);
+        if (vpn && inviteUrls.Length == 0) return Results.StatusCode(503);
         var now = DateTime.UtcNow;
         foreach (var old in rooms.Where(p => now - p.Value.Seen.Max() > TimeSpan.FromMinutes(30)).ToArray())
             rooms.Remove(old.Key);
@@ -112,7 +155,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
         return Results.Json(new {
             code, side, key = room.Keys[side], paired = room.Keys[1] != null,
             online = now - room.Seen[1-side] < TimeSpan.FromSeconds(20),
-            links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? links : null,
+            links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? inviteUrls : null,
             record = snapshot ? new Record { local=true, tactics=data.tactics, red=data.red, blue=data.blue,
                 moves=new(data.moves), resign=data.resign } : null,
             count=data.moves.Count, move, data.resign

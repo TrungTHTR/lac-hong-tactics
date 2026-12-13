@@ -52,6 +52,17 @@ Hai bản ghi mẫu nằm trong thư mục samples của ZIP, hoặc QA/samples 
 
 ## Chơi qua IP
 
+### Qua Internet bằng VPN riêng
+
+1. Giải nén ZIP trên Windows x64. Chạy **StartVPN.bat** rồi mở [đăng nhập trên máy chủ](http://127.0.0.1:8766/vpn). Xác nhận thiết bị **lac-hong** trong mạng Tailscale của bạn. Không gửi đường dẫn đăng nhập cho người khác.
+2. Mở [game trên máy chủ](http://127.0.0.1:8766/). Chọn **Chơi qua IP → Tạo phòng**. Gửi link IP VPN kèm mã phòng cho người chơi Xanh.
+3. Người chơi Xanh dùng [Tailscale](https://tailscale.com/download/windows) và kết nối vào mạng riêng có quyền truy cập thiết bị lac-hong. Có thể dùng [chia sẻ một thiết bị](https://tailscale.com/docs/features/sharing) nếu người chơi ở mạng Tailscale khác. Mở link mời và bấm **Vào phòng**.
+4. Giữ máy chủ hoạt động. Ctrl+C kết thúc phiên. Chế độ này chỉ phục vụ trên máy chủ và VPN. Không cần mở cổng router hoặc chạy StartLAN.bat cùng lúc.
+
+Máy chủ dùng [tsnet](https://tailscale.com/docs/features/tsnet). Thông tin đăng nhập thiết bị nằm ngoài repo tại `%APPDATA%/LacHong/PrivateVPN`. Không chia sẻ thư mục này. Mã phòng dùng để nhận ghế Xanh. Những thiết bị có quyền truy cập máy chủ VPN có thể tải game.
+
+### Chỉ dùng trong LAN tin cậy
+
 1. Máy chủ chạy **StartLAN.bat** rồi mở [Lạc Hồng trên máy chủ](http://127.0.0.1:8766/). Giữ cửa sổ máy chủ trong suốt trận. Nếu dùng mã nguồn, hãy build WebGL trước khi chạy.
 2. Chọn **Chơi qua IP**, chọn luật và quốc gia rồi bấm **Tạo phòng**. Chủ phòng chơi Đỏ, đi trước.
 3. Bấm **Sao chép** cạnh IP mạng chung và gửi link cho người chơi Xanh. Khách mở link rồi bấm **Vào phòng**. Nếu mở trang chủ ở cùng IP và cổng 8766, khách có thể nhập mã 8 ký tự. Máy khách chỉ cần trình duyệt.
@@ -69,7 +80,7 @@ Chỉ dùng trong LAN tin cậy hoặc VPN riêng có địa chỉ IPv4 riêng. 
 
 ## Phát triển từ mã nguồn
 
-Dùng Unity Editor 6000.3.30f1 cùng Web Build Support, URP 17.3, Blender 5.3, .NET SDK 11 và Python 3.12. Repository đã kèm FBX và âm thanh. Không cần chạy lại bước tạo tài nguyên khi chỉ đổi gameplay.
+Để đóng gói VPN, cài thêm Go 1.27.4 trở lên. Dùng Unity Editor 6000.3.30f1 cùng Web Build Support, URP 17.3, Blender 5.3, .NET SDK 11 và Python 3.12. Repository đã kèm FBX và âm thanh. Không cần chạy lại bước tạo tài nguyên khi chỉ đổi gameplay.
 
 ```powershell
 dotnet run --project Checks -c Release
