@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-06 mở rộng · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
+**VN-07 · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
 
@@ -80,9 +80,17 @@ VN-06 nâng cấp bốn nhân vật và sáu phương tiện Việt Nam. Sở ch
 
 Các phương tiện chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
 
-Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười bộ quân mở rộng đang chờ duyệt mỹ thuật. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
+Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-07 đang chờ duyệt mỹ thuật cho 11 bộ quân. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
 
-## Mười bộ quân mở rộng
+## VN-07 · Phân biệt bằng đường nét
+
+Lấy mốc VN-06 làm đối chứng trong phòng duyệt. Có thể so sánh cùng loại quân giữa hai quốc gia, hai phiên bản hoặc xem toàn bộ 11 mẫu cùng góc. Người chơi vẫn điều khiển quân bằng các quy tắc cũ.
+
+44 nhân vật là những chân dung hư cấu. Mỗi vai có thay đổi về đường cằm, hốc mắt, sống mũi, độ rộng miệng, tuổi, râu và chi tiết da. Mũ có vành, kính, chụp tai hoặc vải gấp tùy bộ. Những lựa chọn này phục vụ nhận diện nhân vật trong trò chơi, không đại diện diện mạo dân cư.
+
+Mỗi họ xe có tỉ lệ thân trên, vòm bánh, tấm ốp, đèn và hành lý khác nhau. Máy bay đổi đường bao cánh, mảng màu và dáng đuôi. Tàu thay đổi phần nổi hai bên, buồng lái, cầu dẫn và cột. Mẫu Sở chỉ huy, luật, thời lượng diễn hoạt và âm thanh giữ theo VN-06.
+
+## Nền tảng VN-06
 
 Mỗi bộ có 4 nhân vật, 6 phương tiện và 1 Sở chỉ huy. Mỗi mẫu có nguồn Blender và FBX riêng. Mọi bộ dùng chung khung xương và nhịp diễn theo loại quân VN-06 để giữ điểm tiếp xúc, thời gian báo hiệu và hiệu ứng tương ứng. Diện mạo nhân vật hư cấu được phối theo từng bộ bằng cách thay đổi đường hàm, gò má, sống mũi, chân mày, tóc, dáng mũ, viền áo, phụ kiện và đạo cụ. Xe thay đổi tỷ lệ thân, tấm ốp và hành lý. Máy bay thay đổi hình cánh. Tàu thay đổi độ mở boong và cụm trang trí hai bên.
 

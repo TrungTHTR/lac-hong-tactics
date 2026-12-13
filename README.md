@@ -1,12 +1,14 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-06 · Bản duyệt mở rộng 10 quốc gia**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+**VN-07 · Bản duyệt chân dung và phương tiện của 11 quốc gia**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
 
-Mở [QA/World.html](QA/World.html) trên máy để đối chiếu hai bộ quân, xem 40 chân dung, 110 ảnh toàn mẫu, bảng lưới và [phim WebGL](QA/world/film.webm). Sau khi chạy **StartGame.bat**, nút **Mở trong game** đưa bạn đến đúng mẫu và tình huống đã chọn. Ví dụ [Bộ binh Hoa Kỳ](http://127.0.0.1:8765/?review=world&nation=1&kind=2) và [Hải quân Trung Quốc](http://127.0.0.1:8765/?review=world&nation=6&kind=10&scene=wingtank).
+Mở [QA/World.html](QA/World.html) trên máy để đối chiếu VN-07 với VN-06 hoặc so sánh hai quốc gia, xem 44 chân dung, 121 ảnh toàn mẫu, bảng lưới và [phim WebGL](QA/world/film.webm). Sau khi chạy **StartGame.bat**, nút **Mở trong game** đưa bạn đến đúng mẫu và tình huống đã chọn. Ví dụ [Bộ binh Hoa Kỳ](http://127.0.0.1:8765/?review=world&nation=1&kind=2) và [Hải quân Trung Quốc](http://127.0.0.1:8765/?review=world&nation=6&kind=10&scene=wingtank).
 
-![Mười chân dung Bộ binh trong Unity WebGL](QA/world/portraits.jpg)
+![Mười một chân dung Bộ binh trong Unity WebGL](QA/world/portraits.jpg)
 
-## Bộ gốc Việt Nam
+[Xe tăng](QA/world/fleet-5.jpg) · [Không quân](QA/world/fleet-9.jpg) · [Hải quân](QA/world/fleet-10.jpg)
+
+## Tư liệu Việt Nam ở VN-06
 
 ![Tư lệnh, Bộ binh, Dân quân và Công binh trong sáu tư thế](QA/poses.png)
 
@@ -74,10 +76,10 @@ Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Pla
 
 ## Dựng lại bộ mở rộng
 
-Chạy tại thư mục gốc với Blender 5.3 trên PATH. Lệnh đầu ghi lại mười bộ ngoài Việt Nam, cần sao lưu các chỉnh sửa tay trước khi tái tạo. Dùng khoảng nửa mở, ví dụ `-- 1 2` cho Hoa Kỳ. Nếu thêm chỉ số quân, lệnh chỉ dựng các loại đã chỉ định và giữ bảng màu sẵn có.
+Chạy tại thư mục gốc với Blender 5.3 trên PATH. Lệnh đầu ghi lại cả 11 bộ từ khung xương Việt Nam hiện có, cần sao lưu các chỉnh sửa tay trước khi tái tạo. Dùng khoảng nửa mở, ví dụ `-- 1 2` cho Hoa Kỳ. Nếu thêm chỉ số quân, lệnh chỉ dựng các loại đã chỉ định và giữ bảng màu sẵn có. Thêm `--paint` khi muốn cập nhật cả màu da, râu và chất liệu. Để giữ đúng tư thế xuất, dùng các nguồn .blend đã lưu trong ArtSource/vietnam.
 
 ```powershell
-blender -b --factory-startup --python-exit-code 1 -P Tools/world_roster.py -- 1 11
+blender -b --factory-startup --python-exit-code 1 -P Tools/world_roster.py -- 0 11
 blender -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
 blender -b --factory-startup --python-exit-code 1 -P Tools/check_acting.py -- world
 blender -b --factory-startup --python-exit-code 1 -P Tools/check_fleet.py -- world
@@ -112,5 +114,5 @@ python Tools/sound.py
 & 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_cloth.py
 ```
 
-Hai số đầu 0 và 1 giới hạn ở Việt Nam. Mười chỉ số tiếp theo lọc bốn nhân vật và sáu phương tiện, giữ nguyên Sở chỉ huy. Chỉ số kết thúc không được tính. Lệnh ghi đè các tệp nguồn và FBX tương ứng. Mẫu Việt Nam dùng [vietnam.py](Tools/vietnam.py), các mô-đun vn_detail, vn_fleet, vn_tailor, vn_motion, vn_performance, vn_finish, vn_surface, atlas DongSon, mặt nạ Weathering và ba mức chi tiết. Mười bộ còn lại dùng Patina. Bảng [24 tư thế](QA/poses.png) và báo cáo [tiếp đất](QA/motion.json) được tạo bởi hai lệnh cuối. Giữ cấu trúc thư mục để Blender đọc `Assets/Resources/DongSon.png` theo đường dẫn tương đối. Khi đổi atlas trong Resources cần chạy build đầy đủ. Nếu đã cài skill blender-asset-qa, có thể chạy Blender với `-P Tools/vn_qa.py` để kiểm tra các lưới LOD0 ở tư thế nghỉ. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
+Hai số đầu 0 và 1 giới hạn ở Việt Nam. Mười chỉ số tiếp theo lọc bốn nhân vật và sáu phương tiện, giữ nguyên Sở chỉ huy. Chỉ số kết thúc không được tính. Lệnh ghi đè các tệp nguồn và FBX tương ứng. Mẫu Việt Nam dùng [vietnam.py](Tools/vietnam.py), các mô-đun vn_detail, vn_fleet, vn_tailor, vn_motion, vn_performance, vn_finish, vn_surface, atlas DongSon, mặt nạ Weathering và ba mức chi tiết. Mười bộ còn lại dùng Livery.png trong từng thư mục quốc gia. Tools/vn07.py và Tools/vn07_fleet.py xử lý chân dung và hình dáng phương tiện. Chỉ thêm --reference vào Tools/roster.py khi cần dựng lại khung VN-06 rồi tạo lại VN-07. Bảng [24 tư thế](QA/poses.png) và báo cáo [tiếp đất](QA/motion.json) được tạo bởi hai lệnh cuối. Giữ cấu trúc thư mục để Blender đọc `Assets/Resources/DongSon.png` theo đường dẫn tương đối. Khi đổi atlas trong Resources cần chạy build đầy đủ. Nếu đã cài skill blender-asset-qa, có thể chạy Blender với `-P Tools/vn_qa.py` để kiểm tra các lưới LOD0 ở tư thế nghỉ. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
 

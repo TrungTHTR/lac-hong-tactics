@@ -1,92 +1,101 @@
 {
+  "vietnam": {
+    "models": 11,
+    "totalTriangles": [
+      240970,
+      80674,
+      17860
+    ],
+    "warnings": 45
+  },
   "china": {
     "models": 11,
     "totalTriangles": [
-      232518,
-      75774,
-      16568
+      244494,
+      82862,
+      18604
     ],
-    "warnings": 49
+    "warnings": 45
   },
   "france": {
     "models": 11,
     "totalTriangles": [
-      231462,
-      75038,
-      16440
+      242586,
+      82002,
+      18124
     ],
     "warnings": 45
   },
   "germany": {
     "models": 11,
     "totalTriangles": [
-      233702,
-      76574,
-      16728
+      243036,
+      82812,
+      18434
     ],
-    "warnings": 49
+    "warnings": 45
   },
   "india": {
     "models": 11,
     "totalTriangles": [
-      230534,
-      74366,
-      16344
+      244020,
+      84092,
+      18198
     ],
     "warnings": 44
   },
   "israel": {
     "models": 11,
     "totalTriangles": [
-      232518,
-      75774,
-      16568
+      239666,
+      80786,
+      17968
     ],
-    "warnings": 48
+    "warnings": 45
   },
   "japan": {
     "models": 11,
     "totalTriangles": [
-      231718,
-      75166,
-      16504
+      242740,
+      82132,
+      18094
     ],
-    "warnings": 45
+    "warnings": 44
   },
   "south_korea": {
     "models": 11,
     "totalTriangles": [
-      233702,
-      76574,
-      16728
+      241798,
+      81790,
+      18228
     ],
-    "warnings": 49
+    "warnings": 45
   },
   "soviet_union": {
     "models": 11,
     "totalTriangles": [
-      230662,
-      74430,
-      16376
+      240058,
+      81346,
+      17688
     ],
     "warnings": 45
   },
   "united_kingdom": {
     "models": 11,
     "totalTriangles": [
-      232646,
-      75838,
-      16600
+      248710,
+      85606,
+      18872
     ],
-    "warnings": 49
+    "warnings": 45
   },
   "usa": {
     "models": 11,
     "totalTriangles": [
-      231462,
-      75038,
-      16440
+      241532,
+      81276,
+      18162
     ],
-    "warnings": 49
+    "warnings": 45
   }
 }

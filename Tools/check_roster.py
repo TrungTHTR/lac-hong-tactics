@@ -1,7 +1,11 @@
 import bpy as b, json, pathlib, sys, math
 root=pathlib.Path.cwd()
 res={}
+vehicles='--vehicles' in sys.argv or '--tank' in sys.argv
+if vehicles:res=json.loads((root/'QA/reimport.json').read_text())
 for f in sorted((root/'Assets/Roster').glob('*/*.fbx')):
+ if '--tank' in sys.argv and f.stem!='Tank':continue
+ if vehicles and f.stem not in ('Tank','Artillery','Guard','Missile','Plane','Navy'):continue
  b.ops.wm.read_factory_settings(use_empty=True)
  b.ops.import_scene.fbx(filepath=str(f))
  models=[o for o in b.data.objects if o.type=='MESH']

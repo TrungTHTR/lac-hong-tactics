@@ -7,7 +7,7 @@ import numpy as np
 import sys
 root=Path.cwd()
 world='--' in sys.argv and 'world' in sys.argv[sys.argv.index('--')+1:]
-countries=sorted(p.name for p in (root/'Assets/Roster').iterdir() if p.is_dir() and p.name!='vietnam') if world else ['vietnam']
+countries=sorted(p.name for p in (root/'Assets/Roster').iterdir() if p.is_dir()) if world else ['vietnam']
 for country in countries:
     report={}
     for name in ('Commander','Infantry','Militia','Engineer'):

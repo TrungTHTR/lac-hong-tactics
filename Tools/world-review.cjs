@@ -67,12 +67,12 @@ const assert = require("node:assert/strict")
 
     if(film){
       const start=Date.now()
-      const scenes=[[2,"person"],[5,"troop"],[7,"air"],[9,"fly"],[0,"signal"],[10,"wingtank"],[4,"vehicle"],[9,"lift"],[8,"vehicle"],[10,"wingtroop"]]
+      const scenes=[[2,"person"],[5,"troop"],[7,"air"],[9,"fly"],[0,"signal"],[10,"wingtank"],[4,"vehicle"],[9,"lift"],[8,"vehicle"],[10,"wingtroop"],[2,"signal"]]
       for(const [i,[k,key]] of scenes.entries()){
-        await show(i+1,k)
+        await show((i+1)%11,k)
         if([0,2,4].includes(k))await page.evaluate(()=>inspectModel())
         await wait(540)
-        frames.push({nation:i+1,kind:k,key,ms:Date.now()-start})
+        frames.push({nation:(i+1)%11,kind:k,key,ms:Date.now()-start})
         await page.evaluate(key=>cmd(["signal","fly"].includes(key)?key:"demo "+key),key)
         if(key==="signal"||key==="fly")await wait(key==="fly"?6660:3810)
         else {
@@ -89,7 +89,7 @@ const assert = require("node:assert/strict")
       fs.writeFileSync(out+"film.json",JSON.stringify({frames,errors},null,2))
       fs.writeFileSync(out+"chapters.js","window.chapters="+JSON.stringify(frames.map(f=>f.ms/1000))+";\n")
     } else {
-      for(let n=1;n<=(test?1:10);n++){
+      for(let n=0;n<=(test?1:10);n++){
         for(const k of (test?[2,5,9,10]:[0,2,3,4,5,6,7,8,9,10,1])){
           await show(n,k)
           const human=[0,2,3,4].includes(k)

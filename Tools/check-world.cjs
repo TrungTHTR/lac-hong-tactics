@@ -24,12 +24,15 @@ const assert=require("node:assert/strict")
     for(const country of document.querySelectorAll("#nations button")){
       country.click()
       await check("#list img")
+      document.getElementById("compare").value="-1"
       for(const item of document.querySelectorAll("#list button")){
         item.click()
+        await check("#display img")
         if(!document.getElementById("face").hidden){
           document.getElementById("face").click()
           await check("#display img")
           document.getElementById("full").click()
+          await check("#display img")
         }
       }
       for(const choice of document.querySelectorAll("#sheets button")){choice.click();await check("#sheet")}
@@ -38,16 +41,21 @@ const assert=require("node:assert/strict")
     if(!movie.videoWidth)throw Error("Video unavailable")
     return {images:images.size,video:[movie.videoWidth,movie.videoHeight]}
   })
-  assert.equal(report.images,183)
-  assert.equal(await p.locator("#chapters button").count(),10)
+  assert.equal(report.images,366)
+  assert.equal(await p.locator("#chapters button").count(),11)
   assert.deepEqual(errors,[])
   await p.reload()
   await p.locator("#face").click()
   await p.screenshot({path:"QA/tmp/compare.jpg",quality:90})
   await p.locator("#all").click()
-  assert.equal(await p.locator("#display figure").count(),10)
+  assert.equal(await p.locator("#display figure").count(),11)
   await p.evaluate(()=>Promise.all([...document.querySelectorAll("#display img")].map(i=>i.decode())))
-  await p.locator("#display").screenshot({path:"QA/world/portraits.jpg",quality:94})
+  if(!process.argv[2])await p.locator("#display").screenshot({path:"QA/world/portraits.jpg",quality:94})
+  for (const kind of [5,9,10]){
+    await p.locator("#list button").nth(kind).click()
+    await p.evaluate(()=>Promise.all([...document.querySelectorAll("#display img")].map(i=>i.decode())))
+    if(!process.argv[2])await p.locator("#display").screenshot({path:"QA/world/fleet-"+kind+".jpg",quality:94})
+  }
   await p.setViewportSize({width:412,height:812})
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
   console.log(report)

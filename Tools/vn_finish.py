@@ -27,7 +27,8 @@ def finish(s):
                         box((q*.217,.532+.026*j,1.228),(.195,.014,.016),3,cut=0)
                     for j in range(2):
                         box((q*.666,.32*j-.021,.96),(.151,.047,.219),8)
-                        box((q*.739,.32*j-.022,.974),(.026,.067,.055),4,trim=3)
+                        buckle=.714 if getattr(s,'country',-1) in (0,3,7,9) else .739
+                        box((q*buckle,.32*j-.022,.974),(.026,.067,.055),4,trim=3)
                     for j in range(4):
                         box((q*.492,-.458+.14*j,1.092),(.129,.018,.032),8,(0,q*.18,q*.186))
                 if s.kind==6:
@@ -56,7 +57,8 @@ def finish(s):
                 box((q*.863,y,.507),(.019,.191,.074),8,trim=10)
                 for i in (-1,1):
                     box((q*.875,y+.066*i,.512),(.024,.024,.016),4,(0,pi/2,0),rounds=6)
-                line((q*.876,y-.078,.578),(q*.876,y+.075,.578),.021,3)
+                # The centre bay is covered by the number plate.
+                if j!=2:line((q*.876,y-.078,.578),(q*.876,y+.075,.578),.021,3)
             for j in range(6):
                 for i in range(6):
                     a=i*tau/6

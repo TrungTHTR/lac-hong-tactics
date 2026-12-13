@@ -253,6 +253,12 @@ def fall(o):
  o.animation_data.action=travel
  B.context.scene.frame_set(1)
 
+# Use the shipped animation masters unless explicitly rebuilding the VN-06 rig.
+if '--reference' not in sys.argv:
+ import runpy
+ runpy.run_path(str(root/'Tools/world_roster.py'),run_name='__main__')
+ sys.exit(0)
+sys.argv.remove('--reference')
 args=sys.argv[sys.argv.index('--')+1:]
 sys.path.insert(0,str(root/'Tools'))
 import vietnam

@@ -1,4 +1,4 @@
-"""Check every exported model against the VN-06 contract and Unity importer."""
+"""Check VN-07 against the shared animation contract and Unity importer."""
 from pathlib import Path
 import json, hashlib
 root=Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ assert len(tags)==10
 assert len({signature(root/'Assets/Roster'/tag/'Livery.png') for tag in tags})==10
 fbx=set()
 summary={}
-for tag in tags:
+for tag in ['vietnam',*tags]:
     report=json.loads((qa/(tag+'.json')).read_text())
     assert len(report)==11
     acting=json.loads((qa/(tag+'-acting.json')).read_text())
@@ -43,6 +43,6 @@ for tag in tags:
             totals[j]+=count
         fbx.add(signature(root/'Assets/Roster'/(key+'.fbx')))
     summary[tag]=dict(models=len(report),totalTriangles=totals,warnings=sum(len(m['warnings']) for m in report.values()))
-assert len(fbx)==110
-print('Verified',len(fbx),'unique FBX files with matching VN-06 clip samples and Unity bindings')
+assert len(fbx)==121
+print('Verified',len(fbx),'unique FBX files with matching clip samples and Unity bindings')
 (qa/'summary.json').write_text(json.dumps(summary,indent=2))

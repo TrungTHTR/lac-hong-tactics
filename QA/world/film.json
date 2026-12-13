@@ -4,61 +4,67 @@
       "nation": 1,
       "kind": 2,
       "key": "person",
-      "ms": 640
+      "ms": 861
     },
     {
       "nation": 2,
       "kind": 5,
       "key": "troop",
-      "ms": 5774
+      "ms": 6428
     },
     {
       "nation": 3,
       "kind": 7,
       "key": "air",
-      "ms": 10451
+      "ms": 11506
     },
     {
       "nation": 4,
       "kind": 9,
       "key": "fly",
-      "ms": 15556
+      "ms": 16976
     },
     {
       "nation": 5,
       "kind": 0,
       "key": "signal",
-      "ms": 23773
+      "ms": 25661
     },
     {
       "nation": 6,
       "kind": 10,
       "key": "wingtank",
-      "ms": 29149
+      "ms": 31543
     },
     {
       "nation": 7,
       "kind": 4,
       "key": "vehicle",
-      "ms": 36814
+      "ms": 39611
     },
     {
       "nation": 8,
       "kind": 9,
       "key": "lift",
-      "ms": 41925
+      "ms": 45816
     },
     {
       "nation": 9,
       "kind": 8,
       "key": "vehicle",
-      "ms": 51590
+      "ms": 57428
     },
     {
       "nation": 10,
       "kind": 10,
       "key": "wingtroop",
-      "ms": 56677
+      "ms": 63448
+    },
+    {
+      "nation": 0,
+      "kind": 2,
+      "key": "signal",
+      "ms": 72263
     }
   ],
   "errors": []

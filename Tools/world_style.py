@@ -97,6 +97,8 @@ def palette(tag,path):
             if n in (0,5,7):m=np.repeat(np.repeat(m[::6,::8],6,axis=0),8,axis=1)[:256]
             if n in (2,6,8):m+=.6*np.sin(y*.134+x*.04+2*m)
             tex+=np.where(m>.75,.088,np.where(m<-.82,-.118,0))[:,:,None]
+        from vn07 import complexion
+        complexion(image,n+1)
     vn_surface.generate(path,cols,customize)
 
 class Cast(Sculpt):

@@ -4,9 +4,9 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Artillery_LOD0: ~94.11% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-   "Artillery_LOD0: 754 n-gons",
-   "hidden back-to-back faces: Artillery_LOD0 (236 pairs) - delete to save tris",
+   "Artillery_LOD0: ~91.1% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Artillery_LOD0: 864 n-gons",
+   "hidden back-to-back faces: Artillery_LOD0 (244 pairs) - delete to save tris",
    "asset lowest point z=0.0035 (not resting on ground plane z=0)"
   ],
   "ground_z": 0.0035,
@@ -15,16 +15,16 @@
   "back_to_back": [
    {
     "where": "Artillery_LOD0",
-    "tri_pairs": 236
+    "tri_pairs": 244
    }
   ],
   "enclosed": [],
   "objects": {
    "Artillery_LOD0": {
-    "verts": 12336,
-    "faces": 9470,
-    "tris": 22572,
-    "ngons": 754,
+    "verts": 13824,
+    "faces": 10624,
+    "tris": 25264,
+    "ngons": 864,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -33,7 +33,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 0,
-    "islands": 525,
+    "islands": 596,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -46,8 +46,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 94.11,
-    "uv_coverage_pct": 6.2
+    "uv_overlap_pct": 91.1,
+    "uv_coverage_pct": 6.5
    }
   },
   "plane_epsilon_m": 0.001
@@ -112,7 +112,7 @@
    "Commander_LOD0: ~41.72% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Commander_LOD0: duplicate verts=8 loose verts=0",
    "Commander_LOD0: 382 n-gons",
-   "hidden back-to-back faces: Commander_LOD0 (53 pairs) - delete to save tris"
+   "hidden back-to-back faces: Commander_LOD0 (57 pairs) - delete to save tris"
   ],
   "ground_z": 0.0,
   "zfighting": [],
@@ -120,7 +120,7 @@
   "back_to_back": [
    {
     "where": "Commander_LOD0",
-    "tri_pairs": 53
+    "tri_pairs": 57
    }
   ],
   "enclosed": [],
@@ -164,8 +164,8 @@
   "warnings": [
    "Engineer_LOD0: ~46.28% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Engineer_LOD0: duplicate verts=6 loose verts=0",
-   "Engineer_LOD0: 450 n-gons",
-   "hidden back-to-back faces: Engineer_LOD0 (32 pairs) - delete to save tris"
+   "Engineer_LOD0: 452 n-gons",
+   "hidden back-to-back faces: Engineer_LOD0 (34 pairs) - delete to save tris"
   ],
   "ground_z": 0.0,
   "zfighting": [],
@@ -173,16 +173,16 @@
   "back_to_back": [
    {
     "where": "Engineer_LOD0",
-    "tri_pairs": 32
+    "tri_pairs": 34
    }
   ],
   "enclosed": [],
   "objects": {
    "Engineer_LOD0": {
-    "verts": 15526,
-    "faces": 13850,
-    "tris": 29744,
-    "ngons": 450,
+    "verts": 15542,
+    "faces": 13860,
+    "tris": 29772,
+    "ngons": 452,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -191,7 +191,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 6,
-    "islands": 327,
+    "islands": 328,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -215,9 +215,9 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Guard_LOD0: ~90.94% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-   "Guard_LOD0: 768 n-gons",
-   "hidden back-to-back faces: Guard_LOD0 (236 pairs) - delete to save tris",
+   "Guard_LOD0: ~88.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Guard_LOD0: 858 n-gons",
+   "hidden back-to-back faces: Guard_LOD0 (242 pairs) - delete to save tris",
    "asset lowest point z=0.0035 (not resting on ground plane z=0)"
   ],
   "ground_z": 0.0035,
@@ -226,16 +226,16 @@
   "back_to_back": [
    {
     "where": "Guard_LOD0",
-    "tri_pairs": 236
+    "tri_pairs": 242
    }
   ],
   "enclosed": [],
   "objects": {
    "Guard_LOD0": {
-    "verts": 12568,
-    "faces": 9656,
-    "tris": 23000,
-    "ngons": 768,
+    "verts": 13768,
+    "faces": 10582,
+    "tris": 25172,
+    "ngons": 858,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -244,7 +244,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 0,
-    "islands": 534,
+    "islands": 591,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -257,8 +257,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 90.94,
-    "uv_coverage_pct": 5.8
+    "uv_overlap_pct": 88.98,
+    "uv_coverage_pct": 6.0
    }
   },
   "plane_epsilon_m": 0.001
@@ -268,10 +268,10 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Infantry_LOD0: ~44.52% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Infantry_LOD0: ~44.59% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Infantry_LOD0: duplicate verts=6 loose verts=0",
-   "Infantry_LOD0: 432 n-gons",
-   "hidden back-to-back faces: Infantry_LOD0 (36 pairs) - delete to save tris"
+   "Infantry_LOD0: 440 n-gons",
+   "hidden back-to-back faces: Infantry_LOD0 (40 pairs) - delete to save tris"
   ],
   "ground_z": 0.0,
   "zfighting": [],
@@ -279,16 +279,16 @@
   "back_to_back": [
    {
     "where": "Infantry_LOD0",
-    "tri_pairs": 36
+    "tri_pairs": 40
    }
   ],
   "enclosed": [],
   "objects": {
    "Infantry_LOD0": {
-    "verts": 15270,
-    "faces": 13648,
-    "tris": 29268,
-    "ngons": 432,
+    "verts": 15334,
+    "faces": 13688,
+    "tris": 29380,
+    "ngons": 440,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -297,7 +297,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 6,
-    "islands": 318,
+    "islands": 322,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -310,8 +310,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 44.52,
-    "uv_coverage_pct": 18.4
+    "uv_overlap_pct": 44.59,
+    "uv_coverage_pct": 18.5
    }
   },
   "plane_epsilon_m": 5e-05
@@ -323,8 +323,8 @@
   "warnings": [
    "Militia_LOD0: ~42.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Militia_LOD0: duplicate verts=14 loose verts=0",
-   "Militia_LOD0: 438 n-gons",
-   "hidden back-to-back faces: Militia_LOD0 (28 pairs) - delete to save tris"
+   "Militia_LOD0: 440 n-gons",
+   "hidden back-to-back faces: Militia_LOD0 (34 pairs) - delete to save tris"
   ],
   "ground_z": 0.0,
   "zfighting": [],
@@ -332,16 +332,16 @@
   "back_to_back": [
    {
     "where": "Militia_LOD0",
-    "tri_pairs": 28
+    "tri_pairs": 34
    }
   ],
   "enclosed": [],
   "objects": {
    "Militia_LOD0": {
-    "verts": 15180,
-    "faces": 13564,
-    "tris": 29076,
-    "ngons": 438,
+    "verts": 15207,
+    "faces": 13584,
+    "tris": 29126,
+    "ngons": 440,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -350,7 +350,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 14,
-    "islands": 321,
+    "islands": 322,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -374,9 +374,9 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Missile_LOD0: ~88.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-   "Missile_LOD0: 760 n-gons",
-   "hidden back-to-back faces: Missile_LOD0 (236 pairs) - delete to save tris",
+   "Missile_LOD0: ~91.4% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Missile_LOD0: 850 n-gons",
+   "hidden back-to-back faces: Missile_LOD0 (242 pairs) - delete to save tris",
    "asset lowest point z=0.0035 (not resting on ground plane z=0)"
   ],
   "ground_z": 0.0035,
@@ -385,16 +385,16 @@
   "back_to_back": [
    {
     "where": "Missile_LOD0",
-    "tri_pairs": 236
+    "tri_pairs": 242
    }
   ],
   "enclosed": [],
   "objects": {
    "Missile_LOD0": {
-    "verts": 12368,
-    "faces": 9476,
-    "tris": 22608,
-    "ngons": 760,
+    "verts": 13568,
+    "faces": 10402,
+    "tris": 24780,
+    "ngons": 850,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -403,7 +403,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 0,
-    "islands": 532,
+    "islands": 589,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -416,7 +416,7 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 88.95,
+    "uv_overlap_pct": 91.4,
     "uv_coverage_pct": 6.4
    }
   },
@@ -427,10 +427,10 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Navy_LOD0: ~92.8% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Navy_LOD0: ~93.42% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Navy_LOD0: duplicate verts=78 loose verts=0",
-   "Navy_LOD0: 476 n-gons",
-   "hidden back-to-back faces: Navy_LOD0 (6 pairs) - delete to save tris"
+   "Navy_LOD0: 518 n-gons",
+   "hidden back-to-back faces: Navy_LOD0 (10 pairs) - delete to save tris"
   ],
   "ground_z": 0.0,
   "zfighting": [],
@@ -438,16 +438,16 @@
   "back_to_back": [
    {
     "where": "Navy_LOD0",
-    "tri_pairs": 6
+    "tri_pairs": 10
    }
   ],
   "enclosed": [],
   "objects": {
    "Navy_LOD0": {
-    "verts": 5001,
-    "faces": 3668,
-    "tris": 8990,
-    "ngons": 476,
+    "verts": 5613,
+    "faces": 4144,
+    "tris": 10130,
+    "ngons": 518,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -456,7 +456,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 78,
-    "islands": 253,
+    "islands": 274,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -469,8 +469,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 92.8,
-    "uv_coverage_pct": 4.2
+    "uv_overlap_pct": 93.42,
+    "uv_coverage_pct": 4.6
    }
   },
   "plane_epsilon_m": 0.001
@@ -480,11 +480,10 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Plane_LOD0: ~93.68% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Plane_LOD0: ~93.24% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
    "Plane_LOD0: duplicate verts=112 loose verts=0",
-   "Plane_LOD0: 498 n-gons",
-   "hidden back-to-back faces: Plane_LOD0 (8 pairs) - delete to save tris",
-   "8 parts fully enclosed, not touching (eyes/internals?): ['Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0']",
+   "Plane_LOD0: 522 n-gons",
+   "hidden back-to-back faces: Plane_LOD0 (24 pairs) - delete to save tris",
    "asset lowest point z=0.1724 (not resting on ground plane z=0)"
   ],
   "ground_z": 0.1724,
@@ -493,89 +492,16 @@
   "back_to_back": [
    {
     "where": "Plane_LOD0",
-    "tri_pairs": 8
+    "tri_pairs": 24
    }
   ],
-  "enclosed": [
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     -0.503,
-     1.387,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     -0.503,
-     1.428,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     -0.503,
-     1.469,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     -0.503,
-     1.51,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     0.503,
-     1.387,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     0.503,
-     1.428,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     0.503,
-     1.469,
-     1.052
-    ]
-   },
-   {
-    "object": "Plane_LOD0",
-    "island_verts": 12,
-    "center": [
-     0.503,
-     1.51,
-     1.052
-    ]
-   }
-  ],
+  "enclosed": [],
   "objects": {
    "Plane_LOD0": {
-    "verts": 5410,
-    "faces": 3888,
-    "tris": 9780,
-    "ngons": 498,
+    "verts": 5680,
+    "faces": 4080,
+    "tris": 10264,
+    "ngons": 522,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -584,7 +510,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 112,
-    "islands": 260,
+    "islands": 274,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -597,8 +523,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 93.68,
-    "uv_coverage_pct": 3.3
+    "uv_overlap_pct": 93.24,
+    "uv_coverage_pct": 3.4
    }
   },
   "plane_epsilon_m": 0.001
@@ -608,8 +534,8 @@
   "pass": true,
   "errors": [],
   "warnings": [
-   "Tank_LOD0: ~91.58% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-   "Tank_LOD0: 764 n-gons",
+   "Tank_LOD0: ~88.03% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+   "Tank_LOD0: 854 n-gons",
    "hidden back-to-back faces: Tank_LOD0 (257 pairs) - delete to save tris",
    "asset lowest point z=0.0035 (not resting on ground plane z=0)"
   ],
@@ -625,10 +551,10 @@
   "enclosed": [],
   "objects": {
    "Tank_LOD0": {
-    "verts": 12720,
-    "faces": 9788,
-    "tris": 23284,
-    "ngons": 764,
+    "verts": 13920,
+    "faces": 10714,
+    "tris": 25456,
+    "ngons": 854,
     "boundary_edges": 0,
     "nonmanifold_edges": 0,
     "wire_edges": 0,
@@ -637,7 +563,7 @@
     "zero_length_edges": 0,
     "inconsistent_normals_edges": 0,
     "duplicate_verts": 0,
-    "islands": 539,
+    "islands": 596,
     "inside_out_islands": 0,
     "scale": [
      1.0,
@@ -650,8 +576,8 @@
     "uv_maps": 2,
     "uv_oob_pct": 0.0,
     "uv_zero_area_faces": 0,
-    "uv_overlap_pct": 91.58,
-    "uv_coverage_pct": 5.9
+    "uv_overlap_pct": 88.03,
+    "uv_coverage_pct": 6.3
    }
   },
   "plane_epsilon_m": 0.001

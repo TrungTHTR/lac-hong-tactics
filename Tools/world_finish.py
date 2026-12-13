@@ -15,7 +15,7 @@ def refine(mesh,k,n,lod):
         if any(max(a)-min(a)<.00001 for a in bounds):
             for j,(u,v) in zip(f.loop_indices,[(0,0),(1,0),(1,1),(0,1)]):
                 uv[j].uv=(.16+.043*u,.04+.012*v)
-    if k==9:
+    if k==9 and n>=0:
         # Keep thin wing inlays on the same plane as the primary swept surface.
         width,height,sweep,_=list(profiles.values())[n][-2]
         for v in mesh.vertices:
@@ -23,7 +23,7 @@ def refine(mesh,k,n,lod):
             span=min(1,max(0,(abs(p.x)-.29)/(1.23*width)))
             p.z-=span**2*(height-1)*1.39
             p.z+=abs(p.x)*.36*(height-1)
-    if k in (5,6,7,8):
+    if k in (5,6,7,8) and n>=0:
         width=list(profiles.values())[n][-2][0]
         for v in mesh.vertices:
             x,y,z=v.co

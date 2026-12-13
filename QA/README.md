@@ -1,12 +1,18 @@
-# Lạc Hồng · VN-06 · Kiểm thử nội bộ ngày 13/12/2026
+# Lạc Hồng · VN-07 · 13/12/2026
 
-## VN-06 mở rộng · 10 quốc gia
+## Chân dung và phương tiện
 
-- Mở [trang đối chiếu](World.html) để xem 110 ảnh mẫu và 40 chân dung Unity. Chọn **Cả 10 bộ** để xem theo loại quân. Mỗi quốc gia có hai bảng Blender cho LOD0 và LOD2, thêm một bảng góc nhìn Bộ binh và một phương tiện đại diện. Ảnh lưới nằm ở cột cuối. [Phim WebGL](world/film.webm) ghi mười phân đoạn. Các [mốc](world/film.json) tính theo mili giây.
-- [Báo cáo LOD0](world/summary.json) ghi nhận 110 mẫu qua kiểm tra lưới ở tư thế nghỉ. Giới hạn kiểm tra nêu ở phần bộ gốc. UV chồng để chia sẻ vật liệu, đa giác nhiều cạnh, mặt khuất, chi tiết nằm bên trong và chênh cao gốc vẫn được công cụ cảnh báo. Không suy rộng kết quả này cho mọi tư thế hoặc cấp LOD.
-- [Nhập ngược FBX](reimport.json) kiểm tra 121 mẫu, mỗi mẫu 3 LOD và 2 lớp UV. Đối chiếu số khung và biên độ lớn nhất của ma trận xương tại 3 thời điểm với VN-06. [Unity](world/unity.csv) ghi tên clip, điểm phát hiệu ứng và số thành phần dựng hình. Mười báo cáo *-acting.json kiểm tra 17 kênh riêng trong 97 khung nhận lệnh trên 40 nhân vật. Mười báo cáo *-fleet.json kiểm tra chu kỳ 145 khung trên 60 phương tiện, điểm hiệu ứng và liên kết xương cả 3 LOD.
-- [Vận chuyển](world/transport-board.json) dùng 6 trận với 5 cặp quốc gia, kiểm tra leo xe, rời xe, lên máy bay và hai cấu hình đầy tải của tàu. Sau khi tải lại trang và tua replay, vị trí hành khách khớp với vị trí phương tiện. [Kiểm thử giao diện](interaction.json) đã mở 121 mẫu và thử phát rồi bỏ qua 121 hoạt cảnh, không ghi nhận lỗi.
-- [Chrome](world/chrome.json) và [Edge](world/msedge.json) qua thử nghiệm AI Trung Quốc và Ấn Độ, tải lại ván, replay và chiến thuật Nhật Bản và Hoa Kỳ. Lấy mẫu khi toàn bàn đứng yên sau lượt máy ở 1920 × 1080 trên GTX 1060. Unity báo lần lượt 97,4 và 95,8 FPS tại thời điểm lấy số liệu. Nhịp requestAnimationFrame trình duyệt khác tốc độ dựng hình Unity. Chưa đo độ ổn định dài hạn hoặc trong mọi cảnh. Dung lượng từng gói ngoài Việt Nam là 17,87–18,28 MB, tải theo quốc gia được chọn.
+Mở [trang đối chiếu](World.html). Hai bên là cùng góc chụp từ WebGL. Cột trái dùng VN-07, cột phải mặc định là VN-06. So sánh 11 bộ bằng nút **Cả 11 bộ**. Ảnh của Sở chỉ huy giữ tạo hình cũ. Khói, chớp mắt và nhịp quay có thể lệch vài khung giữa hai lần chụp. [Phim](world/film.webm) và [mốc thời gian](world/film.json) có từng phân đoạn theo quốc gia.
+
+- [Báo cáo tổng hợp](world/summary.json) và các tệp theo tên quốc gia trong world/ ghi kiểm tra lưới ở LOD0, tư thế nghỉ. Khoảng cách kiểm tra mặt gần trùng là 0,05 mm trên người và 1 mm trên phương tiện. Đã bỏ viền giữa trùng bảng số, căn lại họa tiết đuôi, sửa hướng mặt của một vòm xe và đưa khóa đai trở lại sát thân rộng.
+- [Nhập ngược FBX](reimport.json) ghi số tam giác, số lớp UV, nhóm xương, mặt quá nhỏ và kích thước từng LOD. Mỗi mẫu có ba lưới, một vật liệu mỗi lưới, hai lớp UV và bảng màu 2.048 × 2.048 dùng chung trong bộ. LOD0 Bộ binh Việt Nam có 29.336 tam giác, kích thước 0,856 × 1,008 × 1,867 m theo trục Blender ở tư thế kiểm tra.
+- Các cảnh báo được giữ trong báo cáo. UV chồng có chủ đích để đọc cùng ô vật liệu. Nhiều mặt đa giác là nắp của hình khối. Các đỉnh trùng, mặt khuất và chi tiết nằm bên trong vẫn xuất hiện vì lớp áo, tóc, chi tiết ốp và các cụm chuyển động được dựng tách nhau. Một số gốc lệch sàn để dùng chung khung chuyển động và điểm đặt trên bàn. Những phần này vẫn tốn tam giác và cần duyệt khi xem sát. Bộ kiểm tra không chứng minh rằng mọi tư thế đều hết xuyên lưới.
+- [Kết quả nhập Unity](world/unity.csv) gồm clip, điểm phát hiệu ứng và số thành phần hiển thị. Kiểm tra 17 kênh của động tác nhận lệnh qua 97 khung trên 44 nhân vật và chu kỳ 145 khung trên 66 phương tiện trong các tệp *-acting.json và *-fleet.json. Kiểm tra tín hiệu trên xương bổ sung cho review bằng mắt.
+- [Kiểm tra giao diện](interaction.json), [vận chuyển hai phe](world/transport-board.json), [danh mục](content.json) và [ảnh trưng bày](world/stills.json) dùng bản WebGL. Các báo cáo hiệu năng Chrome và Edge ở mốc VN-06 được lưu để đối chiếu, không dùng làm kết quả FPS của VN-07.
+
+## Hồ sơ cũ
+
+Các phần sau ghi lại mốc VN-06 và các bản trước. Để xem số đo mới nhất hãy dùng các liên kết VN-07 ở trên.
 
 ## Tư liệu bộ gốc Việt Nam
 

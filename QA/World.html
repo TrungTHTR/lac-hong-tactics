@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lạc Hồng · Mười bộ quân</title>
+<title>Lạc Hồng · VN-07 · 11 bộ quân</title>
 <style>
 :root{color-scheme:dark;--gold:#f5ca7b;--line:#35484c;--muted:#acbdbd;--panel:#11212a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#223944,transparent 60vw),#09151d;color:#f2f2e8;font:16px/1.55 "Segoe UI",sans-serif}
@@ -13,7 +13,8 @@ button,select,.open{font:inherit;font-size:.92rem;color:#e0e8e2;padding:9px 14px
 button:hover,a.open:hover,select:hover{border-color:var(--gold)}button[aria-pressed=true],a.open{color:#112028;background:var(--gold);text-decoration:none;border-color:var(--gold);font-weight:650}
 nav{margin:26px 0;justify-content:start;gap:6px}.line{margin-bottom:18px}.toolbar{justify-content:start;gap:6px}
 figcaption{position:absolute;bottom:0;left:0;right:0;padding:44px 22px 16px;background:linear-gradient(transparent,#07121be8);text-shadow:0 1px 2px black;pointer-events:none}
-#display.all{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#display.all{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#display.all:after{content:attr(data-subject);display:grid;place-items:center;background:#172b34;border-top:2px solid #dbb468;color:var(--gold);font:600 1rem Georgia;text-align:center;padding:8px}
 #display.all figcaption{padding:23px 10px 6px;font-size:.9rem;background:linear-gradient(transparent,#07121bda)}
 @media(max-width:900px){#display.all{grid-template-columns:repeat(2,minmax(0,1fr))}}
 figure{position:relative;margin:0}img,video{display:block;width:100%;border-radius:4px}#display{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
@@ -24,43 +25,43 @@ details{border-top:1px solid var(--line);padding:15px 0}summary{cursor:pointer;f
 [hidden]{display:none!important}@media(max-width:780px){main{padding:22px 3%}#list{grid-template-columns:repeat(4,1fr)}#display{grid-template-columns:1fr}button,select{padding:8px}.line{align-items:start}figcaption{font-size:.92rem;padding:24px 12px 8px}}
 </style>
 <main>
-<header><b>LẠC HỒNG</b><small>Hồ sơ mỹ thuật　 /　 VN-06　+　10</small><a href="Review.html">Bộ gốc Việt Nam ↗</a></header>
+<header><b>LẠC HỒNG</b><small>Hồ sơ mỹ thuật　 /　 VN-07　 /　 11 bộ quân</small><a href="Review.html">Bộ gốc Việt Nam ↗</a></header>
 <nav aria-label="Quốc gia" id="nations"></nav>
 <div class="line"><div><small id="series"></small><h1 id="heading"></h1></div>
-<div class="toolbar"><button id="all">Cả 10 bộ</button><button id="full">Toàn thân</button><button id="face">Chân dung</button><select id="compare" aria-label="So sánh với quốc gia khác"></select></div></div>
+<div class="toolbar"><button id="all">Cả 11 bộ</button><button id="full">Toàn thân</button><button id="face">Chân dung</button><select id="compare" aria-label="So sánh với quốc gia khác"></select></div></div>
 <div id="list" aria-label="Chọn loại quân"></div>
 <section id="display"></section>
 <div class="line"><div class="toolbar"><button id="prev" aria-label="Quân trước">←</button><strong id="kind"></strong><button id="next" aria-label="Quân sau">→</button></div>
 <div class="toolbar"><select id="action" aria-label="Hoạt cảnh"></select><a class="open" target="_blank" rel="noopener" id="launch">Mở trong game ↗</a></div></div>
-<p>Ảnh chụp từ Unity WebGL. Dùng ← → để đổi quân. Để xoay mẫu và xem chuyển động, chạy StartGame.bat, mở trong game rồi chọn “Xem hoạt cảnh”.</p>
-<details id="movie"><summary>Phim thử chuyển động · 10 quốc gia</summary><div id="chapters" class="toolbar"></div><video controls preload="metadata" src="world/film.webm"></video>
-<p>Hoa Kỳ · đối đầu　/　Liên Xô · leo xe　/　Anh · phòng không　/　Đức · bay vòng　/　Pháp · nhận lệnh　/　Trung Quốc · boong tàu　/　Nhật Bản · công binh　/　Hàn Quốc · vận chuyển　/　Ấn Độ · tên lửa　/　Israel · đón quân</p></details>
+<p>VN-07 đặt bên trái, VN-06 bên phải khi so với bản trước. Ảnh chụp từ Unity WebGL. Dùng ← → để đổi quân. Để xoay mẫu và xem chuyển động, chạy StartGame.bat, mở trong game rồi chọn “Xem hoạt cảnh”.</p>
+<details id="movie"><summary>Phim thử chuyển động · 11 quốc gia</summary><div id="chapters" class="toolbar"></div><video controls preload="metadata" src="world/film.webm"></video>
+<p>Hoa Kỳ · đối đầu　/　Liên Xô · leo xe　/　Anh · phòng không　/　Đức · bay vòng　/　Pháp · nhận lệnh　/　Trung Quốc · boong tàu　/　Nhật Bản · công binh　/　Hàn Quốc · vận chuyển　/　Ấn Độ · tên lửa　/　Israel · đón quân　/　Việt Nam · nhận lệnh</p></details>
 <details><summary>Bảng mẫu Blender · 11 quân <span id="sheetTitle"></span></summary><div id="sheets" class="toolbar"></div><a id="sheetLink" target="_blank"><img id="sheet" alt="Bảng mẫu và các góc nhìn của quốc gia đã chọn"></a></details>
 <details><summary>Vận chuyển trên bàn cờ · 2 phe khác nhau</summary><p>Ba tình huống sau khi thực hiện nước đi hợp lệ trong trận hai người.</p><div id="boards"></div></details>
-<footer><span>10 bộ quân　 ·　 110 mẫu　 ·　 40 chân dung</span><a href="../NOTES.md">Ghi chú review</a></footer>
+<footer><span>11 bộ quân　 ·　 121 mẫu　 ·　 44 chân dung</span><a href="../NOTES.md">Ghi chú review</a></footer>
 </main>
 <script src="world/chapters.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-const titles="Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel".split("|")
-const tags="usa soviet_union united_kingdom germany france china japan south_korea india israel".split(" ")
-const series="Mesa Taiga Heather Basalt Mistral Jade Kiri Han Monsoon Negev".split(" ")
+const titles="Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel|Việt Nam".split("|")
+const tags="usa soviet_union united_kingdom germany france china japan south_korea india israel vietnam".split(" ")
+const series="Mesa Taiga Heather Basalt Mistral Jade Kiri Han Monsoon Negev Đông-Sơn".split(" ")
 const kinds="Tư lệnh|Sở chỉ huy|Bộ binh|Dân quân|Công binh|Xe tăng|Pháo binh|Phòng không|Tên lửa|Không quân|Hải quân".split("|")
 const params=new URLSearchParams(location.search)
 let all=params.has("all")
-let n=Number(params.get("nation"))||1,k=params.has("kind")?Number(params.get("kind")):2,portrait=params.has("face"),level=0
+let n=Number(params.get("nation"))||11,k=params.has("kind")?Number(params.get("kind")):2,portrait=params.get("face")!=="0",level=0
 if(!titles[n-1])n=1
 if(!kinds[k])k=2
-const src=(i,j,face=false)=>"world/"+i+"-"+j+(face?"-face":"")+".jpg"
+const src=(i,j,face=false,old=false)=>"world/"+(old?"before/":"")+(i%11)+"-"+j+(face?"-face":"")+".jpg"
 function button(parent,title,fn){const b=document.createElement("button");b.innerHTML=title;b.onclick=fn;$(parent).appendChild(b);return b}
 const reel=document.querySelector("video")
 const chapters=window.chapters||[]
 chapters.forEach((t,i)=>button("chapters",titles[i],()=>{reel.currentTime=t;reel.play()}))
-reel.ontimeupdate=()=>Array.from($("chapters").children).forEach((b,i)=>active(b,reel.currentTime>=chapters[i] && (i===9||reel.currentTime<chapters[i+1])))
+reel.ontimeupdate=()=>Array.from($("chapters").children).forEach((b,i)=>active(b,reel.currentTime>=chapters[i] && (i===10||reel.currentTime<chapters[i+1])))
 $("movie").ontoggle=()=>{if(!$("movie").open)reel.pause()}
 function active(b,flag){b.setAttribute("aria-pressed",String(flag))}
 function url(){
- $("launch").href="http://127.0.0.1:8765/?review=world&nation="+n+"&kind="+k+"&scene="+$("action").value
+ $("launch").href="http://127.0.0.1:8765/?review=world&nation="+(n%11)+"&kind="+k+"&scene="+$("action").value
 }
 function select(i){all=false;if(+$("compare").value===i)$("compare").value=n;n=i;draw()}
 function draw(){
@@ -68,7 +69,7 @@ function draw(){
  active($("all"),all)
  $("compare").hidden=all
  $("heading").textContent=all?kinds[k]:titles[n-1]
- $("series").textContent=all?"10 QUỐC GIA   /   01–10":String(n).padStart(2,"0")+"  /  "+series[n-1]
+ $("series").textContent=all?"11 QUỐC GIA   /   VN-07":String(n).padStart(2,"0")+"  /  "+series[n-1]
  $("kind").textContent=kinds[k]
  $("face").hidden=!human
  $("full").hidden=!human
@@ -79,9 +80,11 @@ function draw(){
  kinds.forEach((title,i)=>active(button("list",'<img alt="" src="'+src(n,i)+'"><span>'+title+'</span>',()=>{k=i;draw()}),i===k))
  $("display").classList.toggle("single",!all && !other)
  $("display").classList.toggle("all",all)
+ $("display").dataset.subject="VN-07   /   "+kinds[k]
  $("launch").textContent=(all?"Mở "+titles[n-1]:"Mở trong game")+" ↗"
  $("display").innerHTML=(all?titles.map((_,j)=>j+1):[n,other].filter(Boolean)).map(i=>{
-  const path=src(i,k,human&&portrait),name=titles[i-1]+(all?"":"　 ·　 "+kinds[k])
+  const path=src(i<0?n:i,k,human&&portrait,i<0)
+  const name=(i<0?"VN-06":titles[i-1])+(all?"":other<0?(i<0?"　 ·　 Bản trước":"　 ·　 VN-07"):"　 ·　 "+kinds[k])
   return '<figure><a target="_blank" href="'+path+'"><img alt="'+name+'" src="'+path+'"></a><figcaption>'+name+'</figcaption></figure>'
  }).join("")
  const acts={person:"Đối đầu",vehicle:"Gặp phương tiện",air:"Gặp máy bay",fall:"Bị hạ"}
@@ -98,8 +101,9 @@ function draw(){
  Array.from($("sheets").children).forEach((b,j)=>active(b,level===[0,2,"views"][j]))
 }
 $("compare").add(new Option("Xem riêng","0"))
+$("compare").add(new Option("So với VN-06","-1"))
 titles.forEach((name,j)=>{button("nations",name,()=>select(j+1));$("compare").add(new Option("So với "+name,j+1))})
-$("compare").value=n===2?1:2
+$("compare").value=-1
 $("compare").onchange=draw
 $("all").onclick=()=>{all=!all;draw()}
 $("action").onchange=url

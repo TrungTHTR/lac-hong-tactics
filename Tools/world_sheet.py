@@ -44,8 +44,8 @@ titles='Tư lệnh|Bộ binh|Dân quân|Công binh|Xe tăng|Pháo binh|Phòng kh
 sys.path.insert(0,str(root/'Tools'))
 from world_style import profiles
 tag=sys.argv[sys.argv.index('--')+1]
-idx=list(profiles).index(tag)
-country='Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel'.split('|')[idx]
+idx=list(profiles).index(tag) if tag!='vietnam' else -1
+country='Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel|Việt Nam'.split('|')[idx]
 sc.render.image_settings.file_format='JPEG'
 sc.render.image_settings.quality=95
 def copy_mesh(name,level):
@@ -56,7 +56,7 @@ def copy_mesh(name,level):
     ob,rig=out.objects
     for item in (ob,rig):sc.collection.objects.link(item)
     if name in roster[:4]:rig.animation_data.action=out.actions[0]
-    sc.frame_set(21)
+    sc.frame_set(6)
     graph=b.context.evaluated_depsgraph_get()
     data=b.data.meshes.new_from_object(ob.evaluated_get(graph),depsgraph=graph)
     ob.hide_render=rig.hide_render=True
@@ -94,7 +94,7 @@ for level in (0,2):
         model(copy_mesh(name,level),x,y,-1.42 if i<4 else -.995,-.45 if i<4 else -.704,2.49)
         label((x,y-1.578,2),titles[i],.223,(.91,.884,.79))
     label((4.8,-2.9,2),country.upper(),.42,(1,.696,.258))
-    label((4.8,-3.35,2),profiles[tag][0].upper()+'   /   LOD '+str(level),.17,(.82,.861,.84))
+    label((4.8,-3.35,2),(profiles[tag][0].upper() if idx>=0 else 'ĐÔNG SƠN')+'   /   LOD '+str(level),.17,(.82,.861,.84))
     render(str(level))
 sc.render.resolution_y=1152
 for i,name in enumerate(('Infantry',roster[4+idx%6])):

@@ -1,11 +1,17 @@
-# Lạc Hồng · Ghi chú duyệt VN-06 mở rộng
+# Lạc Hồng · Ghi chú duyệt VN-07
 
-**Ngày 13/12/2026 · Đã duyệt bản gốc Việt Nam. Mười bộ mở rộng chờ duyệt.**
+**Ngày 13/12/2026 · VN-07 chờ duyệt cả 11 quốc gia. VN-06 đã duyệt tại 3666085.**
+
+1. Mở [so sánh](QA/World.html) và xem Bộ binh Việt Nam. VN-07 ở trái và VN-06 ở phải trên màn hình rộng. Chọn Tư lệnh, Dân quân và Công binh để so sánh cằm, mắt và nếp da từng vai.
+2. Bật **Cả 11 bộ** rồi dùng các phím mũi tên. Nhìn riêng đường bao của xe, cánh và boong khi thu nhỏ. Sở chỉ huy giữ nguyên để làm mốc.
+3. Kiểm tra tư thế ngồi và hiệu ứng chuyển động trong [phim](QA/world/film.webm) và trận chơi thử. Ghi ý kiến theo quốc gia, loại quân, góc máy và thời điểm. Ảnh ở cùng góc có thể lệch nhịp chớp mắt hoặc khói.
+
 
 Trong [bảng so sánh](QA/World.html), chọn hai quốc gia, đổi giữa chân dung và toàn thân rồi dùng phím mũi tên để duyệt 11 loại quân. Đối chiếu cả dáng mũ, ve áo, phù hiệu, đạo cụ và dáng thân xe khi thu nhỏ. Cờ, trang phục và phương tiện là tạo hình hư cấu dành cho trò chơi. Các bộ vẫn có cùng cấu trúc khuôn mặt, họ thân xe và nhịp chuyển động VN-06.
 
 | Quốc gia | Bộ phối | Cận cảnh | Toàn bàn | Góc nhìn và lưới |
 |---|---|---|---|---|
+| Việt Nam | Đông Sơn | [LOD0](QA/world/vietnam-0.jpg) | [LOD2](QA/world/vietnam-2.jpg) | [Góc nhìn](QA/world/vietnam-views.jpg) |
 | Hoa Kỳ | Mesa | [LOD0](QA/world/usa-0.jpg) | [LOD2](QA/world/usa-2.jpg) | [Góc nhìn](QA/world/usa-views.jpg) |
 | Liên Xô | Taiga | [LOD0](QA/world/soviet_union-0.jpg) | [LOD2](QA/world/soviet_union-2.jpg) | [Góc nhìn](QA/world/soviet_union-views.jpg) |
 | Anh | Heather | [LOD0](QA/world/united_kingdom-0.jpg) | [LOD2](QA/world/united_kingdom-2.jpg) | [Góc nhìn](QA/world/united_kingdom-views.jpg) |
@@ -17,7 +23,7 @@ Trong [bảng so sánh](QA/World.html), chọn hai quốc gia, đổi giữa ch�
 | Ấn Độ | Monsoon | [LOD0](QA/world/india-0.jpg) | [LOD2](QA/world/india-2.jpg) | [Góc nhìn](QA/world/india-views.jpg) |
 | Israel | Negev | [LOD0](QA/world/israel-0.jpg) | [LOD2](QA/world/israel-2.jpg) | [Góc nhìn](QA/world/israel-views.jpg) |
 
-## Duyệt VN-06
+## Tư liệu duyệt VN-06
 
 Xem [chuyển động cõng quân](QA/transport.webm) ở tốc độ thường rồi thử 0,5× trong [trang đối chiếu](QA/Review.html). Quan sát khi chân chạm bậc xe, khi hông hạ xuống ghế và khi hai mô hình cùng lên sàn. Kiểm tra từ góc nghiêng và từ trên cao xem có thể phân biệt quân đã lên xe với quân ở ô kế bên không.
 
