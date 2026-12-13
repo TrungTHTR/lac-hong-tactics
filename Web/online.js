@@ -43,7 +43,7 @@ function roomLobby() {
        onkeydown="if(event.key==='Enter')enterRoom('join')">
        ${btn(t("Vào phòng", "Join room"), "enterRoom('join')", code ? "primary" : "")}</div>
     <hr><small>${t("Tạo phòng · Bạn cầm quân Đỏ", "Create room · You play Red")}</small>
-    ${select(t("Bộ luật","Rules"), [modeName(false),modeName(true)], +config.tactics,"config.tactics=!!+this.value")}
+    ${select(t("Bộ luật","Rules"), ruleNames(), config.minimal?2:+config.tactics,"setRule(+this.value)")}
     <div class="row">${select(sides()[0], countries(), config.red, "config.red=+this.value") + select(sides()[1], countries(), config.blue, "config.blue=+this.value")}</div>
     ${btn(t("Tạo phòng", "Create room"), "enterRoom('create')", code ? "" : "primary", "network")}`);
 }
@@ -54,7 +54,7 @@ async function enterRoom(action) {
   joining = true;
   wait(t("Đang kết nối", "Connecting"));
   try {
-    const data = await api({action, frame:-1, code, red:config.red, blue:config.blue, tactics:config.tactics,
+    const data = await api({action, frame:-1, code, red:config.red, blue:config.blue, tactics:config.tactics, minimal:config.minimal,
       ...(action === "sync" ? savedSeat() : {})});
     room = {code:data.code, key:data.key, side:data.side, online:data.online, started:false};
     try { sessionStorage.setItem(roomStorage, JSON.stringify({code:data.code,key:data.key})); } catch {}
@@ -76,7 +76,7 @@ async function enterRoom(action) {
 function waitingRoom(data) {
   const links = data.links ?? [location.origin+"/"];
   modal(t("Đang chờ quân Xanh", "Waiting for Blue"),
-    `<small>${modeName(data.record.tactics)} · ${countries()[data.record.red]} / ${countries()[data.record.blue]}</small>
+    `<small>${modeName(data.record.tactics,data.record.minimal)} · ${countries()[data.record.red]} / ${countries()[data.record.blue]}</small>
      <div class="room-number">${data.code}</div>
      <p>${t("Gửi link cho người cùng mạng riêng. Người nhận mở link rồi chọn Vào phòng.", "Share the link on your private network. Your guest should select Join room.")}</p>
      ${links.map((url,i)=>`<div class="row"><input readonly class="invite" id="ip${i}" value="${url}?room=${data.code}" onclick="this.select()">${btn(t("Sao chép","Copy"),"copyInvite("+i+")")}</div>`).join("") ||

@@ -7,7 +7,7 @@ namespace Game.Persistence
     [Serializable]
     public class Record
     {
-        public int version = 1, red, blue, level = 1, human, lesson = -1, resign = -1; public bool tactics, local;
+        public int version = 2, red, blue, level = 1, human, lesson = -1, resign = -1; public bool tactics, local, minimal;
         public List<Move> moves = new List<Move>();
     }
     public class Match
@@ -16,10 +16,10 @@ namespace Game.Persistence
         public State S => frames[frames.Count - 1];
         public Match(Record record, State start = null)
         {
-            if (record == null || record.version != 1 || record.moves == null || record.moves.Count > 4000 || record.red < 0 || record.red > 10 || record.blue < 0 || record.blue > 10 || record.human < 0 || record.human > 1 || record.level < 0 || record.level > 2 || record.lesson < -1 || record.lesson >= 20)
+            if (record == null || (record.version != 1 && record.version != 2) || (record.minimal && (record.tactics || record.lesson >= 0 || record.version == 1)) || record.moves == null || record.moves.Count > 4000 || record.red < 0 || record.red > 10 || record.blue < 0 || record.blue > 10 || record.human < 0 || record.human > 1 || record.level < 0 || record.level > 2 || record.lesson < -1 || record.lesson >= 20)
                 throw new ArgumentException();
             data = record;
-            rules = new BoardRules(record.tactics);
+            rules = new BoardRules(record.tactics, record.minimal, record.version == 1);
             frames.Add(start ?? rules.Start());
             foreach (var m in record.moves)
                 Advance(m);

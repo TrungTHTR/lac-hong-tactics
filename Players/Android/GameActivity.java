@@ -90,6 +90,9 @@ public final class GameActivity extends Activity {
         if(path.endsWith(".js")) return "application/javascript";
         if(path.endsWith(".css")) return "text/css";
         if(path.endsWith(".png")) return "image/png";
+        if(path.endsWith(".ogg")) return "audio/ogg";
+        if(path.endsWith(".webm")) return "video/webm";
+        if(path.endsWith(".jpg")) return "image/jpeg";
         if(path.endsWith(".wav")) return "audio/wav";
         if(path.endsWith(".wasm")) return "application/wasm";
         return "application/octet-stream";

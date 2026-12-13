@@ -1,8 +1,8 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-07 · 13/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
+**VN-08 · 14/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
 
-Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
+Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
 ## 1. Trải nghiệm mong muốn
 
@@ -18,7 +18,7 @@ Từ menu chính, người chơi tiếp tục ván, tạo trận, mở huấn lu
 1. Chọn **Chơi mới** để đấu AI hoặc chơi cùng máy. Chọn **Chơi qua IP** để tạo phòng hoặc tham gia bằng mã. Chủ phòng chọn luật và hai quốc gia. Khi đấu AI, người chơi chọn thêm phe và độ khó.
 2. Đỏ mở màn. Chọn quân của bên đang đi. Khi chọn nhóm, có thể chọn thành viên để tách.
 3. Kiểm tra điểm đến, phân biệt di chuyển, cõng và bắt quân. Một số nước cho phép chọn giữa tiến vào và đứng tại chỗ.
-4. Xác nhận lệnh. Luật cập nhật trạng thái. Giao diện nhận dữ liệu lưu, diễn hoạt cảnh và trả quyền điều khiển.
+4. Chạm ô để thực hiện lệnh ngay. Chỉ hỏi khi cõng hoặc chọn thành viên. Chọn cách bắt trên thanh hành động khi cần. Luật cập nhật trạng thái. Giao diện nhận dữ liệu lưu, diễn hoạt cảnh và trả quyền điều khiển.
 5. Xử lý chiếu hoặc kết quả. Nếu ván còn tiếp tục, chuyển sang lệnh hoặc lượt kế. Từ kết quả, người chơi có thể xem lại, về menu hoặc chơi tiếp. Trận mạng cần tạo phòng mới khi muốn đấu lại.
 
 ## 3. Bàn cờ và luật
@@ -49,13 +49,23 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 | Không quân | 2 | 6 | 5 | Cánh tam giác, đuôi kép, hai đầu cánh đỏ |
 | Hải quân | 2 | 10 | 5 | Thân thuôn, boong nhiều tầng và lan can |
 
-Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa áp dụng phong Anh hùng hoặc tính điểm chiếm căn cứ.
+Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa tính điểm chiếm căn cứ.
+
+### Quy ước VN-08
+
+**Tối giản** dùng luật chiếu và cách kết thúc của Cổ điển. Hàng 1 có Tư lệnh g1. Hàng 2 có Sở chỉ huy f2 và h2, Không quân g2. Hàng 3 có Hải quân b3, Pháo binh d3, Phòng không g3, Tên lửa i3. Xe tăng đặt tại e4 và i4. Hàng 5 lần lượt có Công binh f5, Dân quân g5 và Bộ binh h5. Xanh phản chiếu qua sông.
+
+**Đường bay** có tối đa bốn bước theo tám hướng. Xét lần lượt từng điểm sau điểm xuất phát. Tên lửa đối phương ngoài nhóm tạo vùng tròn gồm tâm và các điểm có dx² + dy² ≤ 4. Bay tới hoặc đi xuyên vùng làm mất máy bay và quân đi cùng ngay ở điểm đầu tiên bị phủ. Không gây sát thương lên mục tiêu và không tạo chiếu qua vùng. Dấu × báo mất quân. Vùng bảo vệ một bước ngang dọc của Phòng không và Hải quân vẫn gây đổi quân khi tấn công tại đó, không chặn ô ở xa. Bản ghi phiên bản 1 giữ giới hạn cũ. Ván mới dùng phiên bản 2 trên cả máy chủ và máy khách.
+
+**Phong Anh hùng** diễn ra khi quân tạo thế chiếu, kể cả quân lộ đường chiếu sau khi một quân khác rời đi. Hai phe cùng thấy cảnh báo và nhật ký. Ngôi sao sáng trong thời gian chiếu. Chiến thuật phong cho quân gây sát thương trực tiếp lên Tư lệnh. Huy hiệu đi cùng mô hình đến hết ván, không thay đổi sức mạnh hay quy tắc hòa. Dựng lại danh hiệu từ lịch sử khi tải hoặc tua.
+
+**Trình diễn** giữ toàn bàn khi Công binh mở phao, Tư lệnh vào Sở chỉ huy và khi qua sông. Tùy chọn cận cảnh áp dụng khi loại quân, kể cả máy bay rơi. Học viện có chín đoạn WebGL kèm phụ đề Việt và nội dung đọc Việt/Anh. Bảy bản nhạc nguyên gốc và 363 câu thoại tổng hợp chạy trên máy. Chọn ngôn ngữ giao diện không đổi giọng quốc gia.
 
 ## 4. Chế độ và tiến độ
 
 - Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
 - Hai người cùng máy luân phiên theo lượt.
-- Hai người trên hai trình duyệt có thể chơi cả hai bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
+- Hai người trên hai trình duyệt có thể chơi cả ba bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
 - Tám bài hướng dẫn có mục tiêu cụ thể và gợi ý. Mười hai thế cờ cho phép thử lại và lưu hoàn thành.
 - Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
 - Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
@@ -115,7 +125,7 @@ Máy chủ giữ tối đa 32 phòng và nhận tối đa 4.000 lệnh mỗi vá
 - [GitHub Actions trên ARM64](https://github.com/TrungTHTR/lac-hong-tactics/actions/runs/49125888312) đã chạy Docker Compose và kiểm tra phục hồi sau hai lần thay container với cùng volume SQLite. Kiểm thử dùng tên MagicDNS mô phỏng. Cần xác minh đường truyền qua Tailscale và HTTPS trên VPS thật.
 
 - Đã chạy 100 trận AI tự đấu cho mỗi bộ luật. Cả 200 trận đều kết thúc.
-- Đã kiểm tra Chrome và Edge trên cùng một máy qua IP LAN với cả hai bộ luật, gồm vào phòng, đồng bộ nước đi, tải lại tab, từ chối lệnh không hợp lệ và đầu hàng.
+- Đã kiểm tra Chrome và Edge trên cùng một máy qua IP LAN với cả ba bộ luật, gồm vào phòng, đồng bộ nước đi, tải lại tab, từ chối lệnh không hợp lệ và đầu hàng.
 - Đã kiểm tra máy chủ VPN chặn tạo phòng trước khi đăng nhập. Cần xác minh thêm một trận qua VPN trên hai máy ở hai mạng khác nhau, gồm kết nối lại sau gián đoạn và đối chiếu kết quả hai bên.
 
 ### Kết xuất và hiệu năng

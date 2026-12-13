@@ -8,7 +8,7 @@ namespace Game.Core
     }
     public enum Order
     {
-        Move, Capture, Stay, Join, End
+        Move, Capture, Stay, Join, End, Intercept
     }
     public enum Result
     {
@@ -18,6 +18,7 @@ namespace Game.Core
     public struct Unit
     {
         public Kind k; public int id, side, pos, hp, carrier;
+        public bool hero, checking;
         public bool Alive => hp > 0;
         public int Max => Stats.Health[(int)k];
         public int Power => Stats.Damage[(int)k];
@@ -53,7 +54,7 @@ namespace Game.Core
     public class State
     {
         public Unit[] units = new Unit[39]; public int[] board = new int[132];
-        public int side, steps, turn = 1; public bool tactical, check; public Result result; public long used;
+        public int side, steps, turn = 1; public bool tactical, check, minimal, legacy; public Result result; public long used;
         public State Copy()
         {
             var s = (State)MemberwiseClone();
@@ -82,7 +83,7 @@ namespace Game.Core
         }
         public ulong Key()
         {
-            ulong h = (ulong)(1 + side + steps * 2 + (tactical ? 8 : 0));
+            ulong h = (ulong)(1 + side + steps * 2 + (tactical ? 8 : minimal ? 16 : 0));
             unchecked
             {
                 foreach (var u in units)

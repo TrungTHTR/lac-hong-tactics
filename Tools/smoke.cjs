@@ -62,7 +62,7 @@ const { chromium } = require("playwright"),
     await wait("info.sel>0");
     await snap("selected");
     await p.locator('[data-p="61"]').click();
-    await click("Di chuyển");
+    if(await p.locator("#dialog .card").count()) throw Error("Unexpected move prompt");
     await wait("state.turn>=3 && !info.ai && !animating");
     await snap("after");
     await p.setViewportSize({width:1920, height:1080}); await p.waitForTimeout(1200);
@@ -114,7 +114,7 @@ const { chromium } = require("playwright"),
     await p.locator('[data-p="37"]').click();
     await wait("info.sel>0");
     await p.locator('[data-p="48"]').click();
-    await click("Di chuyển");
+    if(await p.locator("#dialog .card").count()) throw Error("Unexpected move prompt");
     await wait("state.result===1");
     measurements.timings = timings; await p.locator("#dialog").getByRole("button",{name:"Menu",exact:true}).click();
     await click("Chơi mới");
@@ -128,7 +128,7 @@ const { chromium } = require("playwright"),
     await p.locator('[data-p="50"]').click();
     await wait("info.sel>0");
     await p.locator('[data-p="61"]').click();
-    await click("Di chuyển");
+    if(await p.locator("#dialog .card").count()) throw Error("Unexpected move prompt");
     await wait("state.steps===1 && !animating");
     await click("Kết thúc lượt");
     await wait("state.side===1");

@@ -25,6 +25,7 @@ class Tests
     static void Main()
     {
         Positions.Run();
+        if (Environment.GetEnvironmentVariable("POSITIONS_ONLY")=="1") return;
         for (int i = 0; i < 20; i++)
         {
             var st = Study.Setup(i, out var g);
@@ -92,11 +93,14 @@ class Tests
                 }
                 Check(r.Legal(s).Exists(m => m.Same(ai.Best)), "AI");
             }
+            }
+        foreach (var (t,minimal) in new[]{(false,false),(true,false),(false,true)})
+        {
             int[] results = new int[4];
             Record shortestWin = null;
             Parallel.For(0, 100, new ParallelOptions { MaxDegreeOfParallelism = 3 }, index =>
             {
-                var game = new Match(new Record { tactics = t });
+                var game = new Match(new Record { tactics = t, minimal = minimal });
                 var ai = new Search(game.rules, index * 19 + 4);
                 for (int i = 0; i < 1200 && game.S.result == 0; i++)
                 {
@@ -124,12 +128,12 @@ class Tests
                         shortestWin = game.data;
                 }
             });
-            Console.WriteLine($"tactics={t}, unfinished/red/blue/draw {string.Join(",", results)}");
+            Console.WriteLine($"tactics={t}, minimal={minimal}, unfinished/red/blue/draw {string.Join(",", results)}");
             Check(results[0] == 0, "limit");
             if (shortestWin != null && Environment.GetEnvironmentVariable("WRITE_REPLAYS")=="1")
             {
                 System.IO.Directory.CreateDirectory("QA/samples");
-                string name=t?"tactical":"classic";
+                string name=t?"tactical":minimal?"minimal":"classic";
                 var restored=new Match(shortestWin);
                 Check(restored.S.result!=Result.Playing,"nonterminal sample");
                 System.IO.File.WriteAllText($"QA/samples/{name}.json",System.Text.Json.JsonSerializer.Serialize(

@@ -8,7 +8,7 @@ async function launch(channel) {
   const page = await browser.newPage({viewport:{width:1440,height:900}});
   page.on("pageerror", e=>errors.push(e.message));
   page.on("console", m=>{ if (/Exception|undefined symbol/i.test(m.text())) errors.push(m.text()); });
-  page.setDefaultTimeout(45000);
+  page.setDefaultTimeout(90000);
   return page;
 }
 const wait = (page, s)=>page.waitForFunction(s);
@@ -24,12 +24,13 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
   };
   try {
     await open(a,url);
-    for (const tactical of [false,true]) {
+    for (const mode of (process.env.LH_ONLY_MINIMAL?[2]:[0,1,2])) {
+      const tactical=mode===1;
       await click(a,"Chơi qua IP");
-      await a.locator("select").first().selectOption(tactical ? "1" : "0");
+      await a.locator("select").first().selectOption(String(mode));
       await click(a,"Tạo phòng");
       const code = await a.locator(".room-number").innerText();
-      console.log("Room created",tactical);
+      console.log("Room created",mode);
       const link = (await a.locator(".invite").evaluateAll(items => items.map(i=>i.value)))
           .find(link=>link.startsWith(process.argv[3] || "http://"));
       if (process.argv[3]) assert.equal(link,process.argv[3]+"?room="+code);
@@ -48,7 +49,7 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       assert.equal(await request(a,{key:"wrong"}),401);
       assert.equal(await request(b,{resign:true}),409);
       assert.equal(await request(a,{move:{id:1,to:131,op:0}}),400);
-      assert.equal(await a.locator("#labels .piece").count(),38);
+      assert.equal(await a.locator("#labels .piece").count(),mode===2?26:38);
       assert.equal(await a.locator("#labels .unit-name").count(),0);
       assert.equal(await a.locator("#labels .piece").evaluateAll(nodes =>
         nodes.every(node=>!/[A-Za-z]/.test(node.textContent))),true);
@@ -59,7 +60,7 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       assert.equal(await a.locator(".unit-name").innerText(),"Dân quân");
       await a.screenshot({path:"QA/tmp/room-"+(tactical?"tactical":"classic")+".png"});
       await at(a,61).click();
-      await click(a,"Di chuyển");
+      assert.equal(await a.locator("#dialog .card").count(),0);
       await both(1);
       assert.equal(await request(a,{resign:true}),409);
       if (tactical) {
@@ -75,7 +76,7 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
         await both(1);
         console.log("Seat restored");
       }
-      await at(b,79).click();
+      await at(b,mode===2?83:79).click();
       await wait(b,"info.sel>0");
       await b.evaluate(()=>cmd("play 0"));
       await both(tactical ? 3 : 2);

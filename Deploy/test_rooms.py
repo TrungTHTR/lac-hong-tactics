@@ -86,37 +86,41 @@ def test():
     cancelled = call("create")
     call("cancel", cancelled)
     seats = []
-    for tactics in (False, True):
-        red = call("create", tactics=tactics, red=0, blue=1)
+    call("create",status=400,tactics=True,minimal=True)
+    for mode in range(3):
+        red = call("create", tactics=mode==1, minimal=mode==2, red=0, blue=1)
         assert red["links"] == ["https://" + dns + "/"]
         blue = call("join", code=red["code"])
         call("order", blue, 409, frame=0, resign=True)
         call("order", red, 400, frame=0, move=dict(id=1, to=131, op=0))
-        move = dict(id=17, to=61, op=0)
+        move = dict(id=12 if mode==2 else 17, to=61, op=0)
         assert call("order", red, frame=0, move=move)["move"] == move
         call("order", red, 409, frame=0, move=move)
-        seats.append((red,blue))
+        seats.append((red,blue,move))
     stop()
     if not docker:
         with sqlite3.connect(Path(folder) / "rooms.sqlite3") as db:
             assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-            assert db.execute("SELECT count(*) FROM rooms").fetchone()[0] == 2
+            assert db.execute("SELECT count(*) FROM rooms").fetchone()[0] == 3
             assert seats[0][0]["key"] not in str(db.execute("SELECT * FROM rooms").fetchall())
         db.close()
     start()
     call("sync", cancelled, 404)
-    for tactics, (red,blue) in enumerate(seats):
+    for mode, (red,blue,move) in enumerate(seats):
+        tactics = mode==1
         call("join", status=409, code=red["code"])
         call("sync", {**red, "key":"bad"}, 401)
-        assert call("sync", blue)["record"]["moves"] == [move]
+        record = call("sync", blue)["record"]
+        assert record["moves"] == [move] and record["version"]==2
+        assert record["minimal"] == (mode==2) and record["tactics"] == tactics
         if tactics:
             call("order", red, frame=1, move=dict(id=0, to=-1, op=4))
         call("order", blue, frame=1+tactics, resign=True)
     stop()
     start()
-    for red, blue in seats:
+    for red, blue, move in seats:
         assert call("sync", red)["record"]["resign"] == 1
-    print("MagicDNS, both rules, seat auth, cancellation, orders and resignation survived restarts")
+    print("MagicDNS, all three rules, seat auth, cancellation, orders and resignation survived restarts")
 
 
 if not image:

@@ -11,15 +11,20 @@ namespace Game.Rules
     }
     public sealed class BoardRules : IRuleSet
     {
-        readonly bool tactics;
-        public BoardRules(bool tactical = false)
+        readonly bool tactics, minimal, legacy;
+        public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false)
         {
+            if (minimal && tactical) throw new ArgumentException("Choose one ruleset");
             tactics = tactical;
+            this.minimal = minimal;
+            this.legacy = legacy;
         }
         public State Start()
         {
-            State s = new State { tactical = tactics };
-            string[] rows = { "......C....", ".N..FH.HF..", "...A..S..A.", "..N.GT.TG..", "..IE..M..EI" };
+            State s = new State { tactical = tactics, minimal = minimal, legacy = legacy };
+            string[] rows = minimal
+                ? new[] { "......C....", ".....HFH...", ".N.A..G.S..", "....T...T..", ".....EMI..." }
+                : new[] { "......C....", ".N..FH.HF..", "...A..S..A.", "..N.GT.TG..", "..IE..M..EI" };
             for (int side = 0; side < 2; side++)
             for (int y = 0; y < 5; y++)
             for (int x = 0; x < 11; x++)
@@ -68,7 +73,30 @@ namespace Game.Rules
             }
             return true;
         }
-        // Abstract board zones only. A covered destination allows an exchange, never a landing.
+        // Flight follows the same eight cell rays as move generation. Centre included.
+        public static int Circle(State s, int p, int side)
+        {
+            if (s.legacy) return 0;
+            foreach (var u in s.units)
+            {
+                if (!u.Alive || u.side == side || u.carrier != 0 || u.k != Missile) continue;
+                int dx = u.pos % 11 - p % 11, dy = u.pos / 11 - p / 11;
+                if (dx * dx + dy * dy <= 4) return u.id;
+            }
+            return 0;
+        }
+        public static int FallCell(State s, Move m)
+        {
+            var a = s.units[m.id];
+            int dx = m.to % 11 - a.pos % 11, dy = m.to / 11 - a.pos / 11;
+            int step = Math.Sign(dx) + 11 * Math.Sign(dy);
+            for (int n = 1; n <= Math.Max(Math.Abs(dx), Math.Abs(dy)); n++)
+            {
+                int p = a.pos + n * step;
+                if (Circle(s, p, a.side) != 0) return p;
+            }
+            return -1;
+        }
         static bool Zone(State s, int p, int team) => Protector(s, p, team) != 0;
         public static int Protector(State s, int p, int team)
         {
@@ -100,7 +128,7 @@ namespace Game.Rules
                 bool diag = dx * dy != 0;
                 if (dx == 0 && dy == 0 || diag && !(k == Militia || k == Artillery || k == Missile || k == Plane || k == Navy))
                     continue;
-                bool walk = true;
+                bool walk = true, intercepted = false;
                 int prev = a.pos;
                 for (int n = 1; n <= range; n++)
                 {
@@ -109,6 +137,15 @@ namespace Game.Rules
                         break;
                     int p = x + 11 * y;
                     Unit b = s.units[s.board[p]];
+                    if (k == Plane && (intercepted || Circle(s, p, a.side) != 0))
+                    {
+                        // Offer a dangerous flight, never an attack, check, or embarkation.
+                        if (test >= 0) break;
+                        intercepted = true;
+                        if (!Sea(p) && (!b.Alive || b.side != a.side))
+                            output.Add(new Move(a.id, p, Order.Intercept));
+                        continue;
+                    }
                     bool defended = k == Plane && Zone(s, p, a.side);
                     bool pass = Cross(k, prev, p);
                     prev = p;
@@ -140,7 +177,7 @@ namespace Game.Rules
                         if (b.Alive && walk && pass && !defended && (stop || b.k == Navy) && CanJoin(s, a, b))
                             output.Add(new Move(a.id, p, Order.Join));
                     }
-                    if (defended)
+                    if (defended && s.legacy)
                         break;
                     if (k != Plane && (!stop || b.Alive))
                     {
@@ -220,7 +257,9 @@ namespace Game.Rules
             {
                 int i = m.id, p = m.to, t = s.board[p];
                 Unit a = s.units[i];
-                bool advance = m.op != Order.Stay;
+                bool advance = m.op != Order.Stay && m.op != Order.Intercept;
+                if (m.op == Order.Intercept)
+                    Remove(s, i);
                 if (s.tactical)
                 {
                     s.used |= 1L << i;
@@ -279,6 +318,18 @@ namespace Game.Rules
                 throw new ArgumentException("Illegal move");
             State n = Preview(s, m);
             n.result = Outcome(n);
+            // Marks are presentation state. They never affect search or threefold repetition.
+            int enemy = s.Commander(1 - s.side);
+            if (s.tactical && enemy != 0 && n.units[enemy].hp < s.units[enemy].hp)
+                n.units[m.id].hero = true;
+            for (int i = 1; i < n.units.Length; i++)
+            {
+                var u = n.units[i];
+                bool checking = n.check && u.Alive && u.side != n.side && u.k != Base &&
+                    Generate(n, u, null, n.units[enemy].pos);
+                n.units[i].checking = checking;
+                if (checking) n.units[i].hero = true;
+            }
             return n;
         }
         public Result Outcome(State s)

@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(uname -m)" = aarch64
-          gh release download webgl-vn07-1 -p unity-webgl.zip -D Deploy
+          gh release download webgl-vn08-1 -p unity-webgl.zip -D Deploy
           python3 Deploy/runtime.py unpack
       - name: Build and test Docker ARM64 with durable SQLite
         run: |

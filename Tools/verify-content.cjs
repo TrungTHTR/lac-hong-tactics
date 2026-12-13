@@ -19,8 +19,8 @@ const fs=require("node:fs")
       await wait("info.moves.length>0")
       await page.evaluate(()=>{
         target(info.goal)
-        const buttons=[...dialog.querySelectorAll("button.primary,button.danger")]
-        if(!buttons.length)throw Error("Missing action")
+        const buttons=[...document.querySelectorAll("#dialog button.primary,#dialog button.danger,#orders button.primary,#orders button.danger")]
+        if(!buttons.length)return
         const stay=buttons.find(b=>b.textContent.includes("Stay"))
         ;(stay||buttons[0]).click()
       })
@@ -56,6 +56,9 @@ const fs=require("node:fs")
         if(flights!==(k===9 ? 1 : 0)) throw Error("Unexpected flight control for "+n+"/"+k)
         if(await page.locator(".studio select").count()!==(k!==1?3:2))
           throw Error("Wrong preview options for "+n+"/"+k)
+        await page.getByRole("button",{name:"★ Hero",exact:true}).click()
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
+        if(await page.locator(".studio button.on").count()===0)throw Error("Missing hero toggle")
         report.gallery++
         await page.getByRole("button",{name:"Preview action"}).click()
         await wait("animating")

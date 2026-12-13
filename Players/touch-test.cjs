@@ -12,6 +12,16 @@ const {chromium}=require('playwright'), path=require('node:path'), assert=requir
   });
   await p.goto(origin+"/index.html");
   await p.waitForFunction("ready && unity");
+  await p.getByRole("button",{name:"Cài đặt",exact:true}).tap();
+  await p.locator(".preferences select").nth(1).selectOption("1");
+  await p.locator("input[onchange*='prefs.muted']").check();
+  await p.getByRole("button",{name:"Hoàn tất"}).tap();
+  assert(await p.evaluate(()=>silent && options.quality===1));
+  await p.getByRole("button",{name:"Luật và video"}).tap();
+  await p.locator(".academy nav button").nth(4).tap();
+  await p.waitForFunction("document.querySelector('video')?.currentTime>.15");
+  await p.screenshot({path:"QA/tmp/mobile-film.png"});
+  await p.getByRole("button",{name:"Đóng"}).tap();
   await p.getByRole("button",{name:"Chơi mới"}).tap();
   for(const [width,height] of [[640,320],[800,360],[915,412]]) {
     await p.setViewportSize({width,height});
@@ -37,6 +47,10 @@ const {chromium}=require('playwright'), path=require('node:path'), assert=requir
   await p.waitForTimeout(400);
   assert(Math.abs((await position())[0]-after[0])>.01);
   assert(await p.evaluate(()=>info.sel===0 && info.frame===0 && !dialog.firstChild));
-  console.log("Touch layout, pinch, two-finger pan and no accidental orders OK");
+  await p.locator("button[data-p='50']").tap();
+  await p.waitForFunction("info.sel===state.board[50]");
+  await p.locator("button[data-p='61']").tap();
+  await p.waitForFunction("info.frame>=1 && !dialog.firstChild");
+  console.log("Mobile settings, academy playback, touch layout, pinch, pan, direct move and no accidental orders OK");
  } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

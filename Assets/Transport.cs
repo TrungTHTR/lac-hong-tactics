@@ -11,16 +11,20 @@ namespace Game.Presentation
         // the carrier's board cell. Slot assignment never depends on boarding order.
         readonly Transform[] decks = new Transform[39];
         readonly bool[] aboard = new bool[39];
-        static bool Transport(Kind k) => k==Kind.Tank || k==Kind.Plane || k==Kind.Navy;
+        static bool Transport(Kind k) => k==Kind.Tank || k==Kind.Plane || k==Kind.Navy || k==Kind.Base || k==Kind.Engineer;
         static float TokenSize(Kind k) => k==Kind.Plane || k==Kind.Navy ? .94f : .83f;
         static float PassengerScale(Kind host,Kind sub)
         {
+            if(host==Kind.Base) return .42f;
+            if(host==Kind.Engineer) return .49f;
             if(host==Kind.Tank) return .59f;
             if(host==Kind.Plane) return Person(sub) ? .43f : .46f;
             return sub==Kind.Plane ? .44f : Person(sub) ? .49f : .41f;
         }
         static Vector3 Place(Kind host,Kind sub)
         {
+            if(host==Kind.Base) return new Vector3(0,.085f,.424f);
+            if(host==Kind.Engineer) return new Vector3(.335f,.144f,0);
             if(host==Kind.Tank) return new Vector3(.335f,.159f,-.249f);
             if(host==Kind.Plane) return Person(sub) ? new Vector3(.163f,.036f,.06f) : new Vector3(-.114f,.036f,0);
             return new Vector3(sub==Kind.Plane ? -.266f : .254f,.177f,-.088f);
@@ -50,7 +54,36 @@ namespace Game.Presentation
                 Box(x-w*.51f,y+.038f,z,.018f,.131f,w*1.36f,steel);
                 Box(x-w*.51f,y+.112f,z,.022f,.017f,w*1.38f,paint);
             }
-            if(engine.kind==Kind.Tank)
+            if(engine.kind==Kind.Engineer)
+            {
+                // Folding pontoon with transverse planks and brass edge cleats.
+                for(int q=-1;q<=1;q+=2)
+                {
+                    Box(.335f+q*.185f,.056f,0,.103f,.109f,.69f,"425956");
+                    Box(.335f+q*.185f,.056f,.331f,.116f,.113f,.031f,paint);
+                    Box(.335f+q*.185f,.056f,-.331f,.116f,.113f,.031f,paint);
+                }
+                for(int j=0;j<9;j++) Box(.335f,.121f,(j-4)*.067f,.48f,.043f,.059f,j%2==0?"93603a":"c38d52");
+                Box(.097f,.19f,-.015f,.035f,.052f,.451f,steel);
+                Box(.097f,.26f,-.205f,.026f,.18f,.023f,rim);
+                Box(.097f,.26f,.205f,.026f,.18f,.023f,rim);
+                Box(.097f,.359f,0,.03f,.039f,.441f,paint);
+            }
+            else if(engine.kind==Kind.Base)
+            {
+                Box(0,.042f,.387f,.428f,.08f,.21f,steel);
+                foreach(int q in new[]{-1,1}) Box(q*.176f,.299f,.422f,.034f,.51f,.045f,rim);
+                Box(0,.553f,.422f,.414f,.049f,.094f,paint);
+                Box(-.183f,.654f,.407f,.019f,.511f,.019f,paint);
+                Box(-.061f,.836f,.407f,.224f,.122f,.016f,red);
+                Box(-.062f,.836f,.407f,.059f,.059f,.022f,paint,45);
+                foreach(int q in new[]{-1,1})
+                {
+                    Box(q*.079f,.308f,.453f,.141f,.426f,.023f,"4c6268");
+                    d.GetChild(d.childCount-1).name=q<0 ? "West" : "East";
+                }
+            }
+            else if(engine.kind==Kind.Tank)
             {
                 Bench(.31f,.287f,-.249f,.152f);
                 foreach(int q in new[]{-1,1})
@@ -137,7 +170,7 @@ namespace Game.Presentation
             obj.transform.localScale=Vector3.one*PassengerScale(k,sub)/TokenSize(sub);
             obj.transform.localRotation=Facing(k,sub);
             aboard[id]=true;
-            if(Person(sub)) Run(obj,"Ride");
+            if(Person(sub)) Run(obj,k==Kind.Base ? "Idle" : "Ride");
             else obj.GetComponentInChildren<Animation>()?.Stop();
         }
         void UnloadModels()
@@ -165,6 +198,7 @@ namespace Game.Presentation
                     !Transport(S.units[u.carrier].k)) continue;
                 views[u.id]=Piece(u.side==0 ? game.data.red : game.data.blue,u.k,null,TokenSize(u.k),u.id);
                 Stow(u.carrier,u.id,u.k);
+                Decorate(views[u.id],u.k,TokenSize(u.k),u.hero,u.checking);
             }
         }
         static float Ease(float t,float a,float b) => Mathf.SmoothStep(0,1,(t-a)/(b-a));
@@ -179,7 +213,7 @@ namespace Game.Presentation
             bool human=Person(sub);
             var end=deck.TransformPoint(Place(k,sub));
             var face=deck.rotation*Facing(k,sub);
-            var outwards=deck.right*(Place(k,sub).x>0 ? 1 : -1);
+            var outwards=k==Kind.Base ? deck.forward : deck.right*(Place(k,sub).x>0 ? 1 : -1);
             float size=engines[host].size;
             float scale=PassengerScale(k,sub)*size/TokenSize(sub);
             if(leaving)
@@ -199,7 +233,7 @@ namespace Game.Presentation
             Level(id,0);
             Level(host,0);
             Sound(sub,1);
-            var near=deck.position+outwards*size*.665f+deck.forward*Place(k,sub).z*size;
+            var near=k==Kind.Base ? deck.position+deck.forward*.72f*size : deck.position+outwards*size*.665f+deck.forward*Place(k,sub).z*size;
             float duration=demo ? 3.05f : leaving ? .87f : 1.61f;
             float clock=0;
             while(clock<1 && !skip)
@@ -223,8 +257,28 @@ namespace Game.Presentation
                 tr.localScale=Vector3.one*Mathf.Lerp(demo ? scale*1.23f : 1,scale,Ease(t,0,.44f));
                 if(human)
                 {
-                    if(t<.26f) Pose(g,"Travel",t/.32f);
+                    if(k==Kind.Base) Pose(g,"Travel",(t*2.53f)%1);
+                    else if(t<.26f) Pose(g,"Travel",t/.32f);
                     else Pose(g,"Climb",Mathf.Clamp01((t-.32f)/.64f),"Travel",Ease(t,.26f,.39f),(t/.32f)%1);
+                }
+                if(k==Kind.Base)
+                {
+                    float door=Ease(t,.12f,.42f)*(1-Ease(t,.76f,1));
+                    foreach(var leaf in new[]{"East","West"})
+                    {
+                        var hinge=deck.Find(leaf);
+                        var at=hinge.localPosition;
+                        at.x=(leaf=="East"?1:-1)*(.079f+.145f*door);
+                        hinge.localPosition=at;
+                    }
+                    tr.rotation=Quaternion.LookRotation(leaving ? outwards : -outwards);
+                }
+                if(k==Kind.Engineer)
+                {
+                    float lift=Ease(t,.06f,.39f);
+                    deck.localScale=Vector3.one*(size*Mathf.Lerp(.05f,1,lift));
+                    deck.localRotation=Quaternion.Euler(0,0,-15*(1-lift));
+                    Pose(views[host] ? views[host] : model,"Signal",t);
                 }
                 if(demo)
                 {
@@ -234,7 +288,7 @@ namespace Game.Presentation
                 }
                 effects.StartFrame(options.quality);
                 effects.Boarding(p,deck.forward,k,sub,t,size);
-                effects.Show();
+                if(options.fx) effects.Show(); else effects.Hide();
                 yield return null;
             }
             effects.Hide();
@@ -258,7 +312,7 @@ namespace Game.Presentation
             studioPitch=galleryKind==Kind.Plane ? 8 : galleryKind==Kind.Navy ? 36 : 21;
             studioDistance=galleryKind==Kind.Tank ? 3.43f : 4.14f;
             model.transform.rotation=Quaternion.Euler(0,spin,0);
-            Kind[] cargo=choice=="lift" ? new[]{Kind.Tank,Kind.Infantry} :
+            Kind[] cargo=galleryKind==Kind.Engineer ? new[]{Kind.Artillery} : galleryKind==Kind.Base ? new[]{Kind.Commander} : choice=="lift" ? new[]{Kind.Tank,Kind.Infantry} :
                 choice=="wingtank" ? new[]{Kind.Plane,Kind.Tank} :
                 choice=="wingtroop" ? new[]{Kind.Plane,Kind.Infantry} :
                 new[]{choice=="armor" ? Kind.Tank : choice=="wing" ? Kind.Plane : Kind.Infantry};

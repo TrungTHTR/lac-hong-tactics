@@ -619,3 +619,46 @@ body:has(.panel.left) #game {filter:saturate(.83) contrast(1.06) brightness(.93)
 #seat {border-left:2px solid var(--gold);padding-left:.8em}
 #seat b,.card a {color:var(--gold)}
 @media (max-height:720px) {nav button {padding-block:.49em}}
+
+.tools {z-index:2}
+.tools button[onclick*="muted"] {position:relative}
+body.muted .tools button[onclick*="muted"]:after {content:"";position:absolute;height:2px;width:75%;background:#ff7367;transform:rotate(-45deg)}
+.preferences {display:grid;grid-template-columns:1fr 1fr;gap:1em 1.5em;width:min(58em,94vw)}
+.preferences .row,.preferences>div:first-child,.preferences hr,.preferences>.field,.preferences>label:has(input[type=range]) {grid-column:1/-1}
+.preferences input[type=range]{width:50%}
+.preferences hr {margin:0}
+.preferences>label:has(input[type=range]){font-size:.89em;color:#c9dfe1}
+.touch .preferences label {gap:6px}
+.touch .preferences input {flex-shrink:0}
+#labels .risk,#labels .loss,#labels .medal {pointer-events:none}
+@media(max-height:500px){#signal:not(:empty){top:15%;padding:.5em 2em;font-size:12px;min-width:43vw}}
+.preferences label {min-width:0}
+#orders {bottom:13%;z-index:6;background:#081d28f5;padding:.6em;border:1px solid var(--gold)}
+#zones {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-width:2;stroke-dasharray:6 5}
+#signal {position:absolute;left:50%;transform:translateX(-50%);top:14%;z-index:11;pointer-events:none;text-align:center}
+#signal:not(:empty) {animation:honor 2.9s both;background:linear-gradient(90deg,transparent,#14242afc 18%,#14242afc 82%,transparent);padding:1em 4em;min-width:min(31em,75vw);border-block:1px solid #ffd793}
+#signal strong:not(:empty) {display:block;text-transform:uppercase;font-size:1.35em;letter-spacing:.06em;color:#ffb8a0}
+#signal span,.medal {color:#ffd268}
+#labels .medal,#labels .risk,#labels .loss {position:absolute;left:50%;transform:translateX(-50%);bottom:100%;background:#071823ea;border-radius:4px;padding:3px 5px;white-space:nowrap}
+#labels .medal {bottom:80%;font-size:1.3em;left:0}
+#labels .risk {background:#bb2717;color:white;font-size:1.25em}
+#labels .loss {background:#692616;color:white;top:92%;bottom:auto}
+.medal.active {box-shadow:0 0 8px 3px #fd532b;animation:flare .9s infinite alternate}
+@keyframes flare {to{box-shadow:0 0 11px 5px #ffdf68}}
+@keyframes honor {0%,100% {opacity:0;scale:.8} 12%,83% {opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){.medal.active,#signal:not(:empty){animation:none}}
+
+.card.school {width:min(94vw,72em);padding:1.4em}
+.academy {display:grid;grid-template-columns:minmax(13em,26%) 1fr;gap:1.5em}
+.academy nav,.touch .academy nav {font-size:.9em;width:auto;display:flex;flex-direction:column;gap:4px;align-self:start;margin:0}
+.academy nav button,.touch .academy nav button {margin:0;padding:.72em;text-align:left;justify-content:flex-start;font-size:1em;letter-spacing:0}
+.academy nav .on {background:#e5bd80;color:#0e222c}
+.academy video {width:100%;max-height:47vh;aspect-ratio:16/9;background:#041119}
+.academy section {min-width:0}
+.academy h3 {margin:.6em 0;color:var(--gold)}
+.academy p {line-height:1.5;margin:0 0 1em}
+.examples {display:flex;gap:1em;margin-bottom:1em}
+.examples figure {width:min(39%,13em);margin:0}
+.examples img,.help img {width:100%;border-radius:.23em}
+.help small {color:var(--gold)}
+@media(max-height:550px) {.academy nav {max-height:71vh;overflow:auto;position:sticky;top:42px}.academy{grid-template-columns:29% 1fr;gap:.7em}.academy video{max-height:60vh}.touch .academy nav button{font-size:12px}}

@@ -18,10 +18,11 @@ Shader "Delta/Tide"
      o.clip=TransformWorldToHClip(o.world);
      return o;
    }
+   float _QuietWater;
    half4 frag(Vary i):SV_Target
    {
      float2 p=i.world.xz;
-     float t=_Time.y;
+     float t=_Time.y*(1-_QuietWater);
      float sea=-3.19-p.x;
      float bank=max(sea,.24-abs(p.y));
      float drift=sin(.97*p.x+.66*p.y+.7*t)+.48*cos(3*p.y+.55*t);

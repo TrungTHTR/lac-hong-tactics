@@ -134,10 +134,10 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
         int side = 0;
         Room room;
         if (q.Action == "create") {
-            if (rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
+            if ((q.Minimal && q.Tactics) || rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
                 return Results.BadRequest();
             do { code = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)); } while (rooms.ContainsKey(code));
-            room = rooms[code] = new Room(new Record {local=true, tactics=q.Tactics, red=q.Red, blue=q.Blue});
+            room = rooms[code] = new Room(new Record {local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
             key = Room.Key();
             room.Keys[0] = Room.Hash(key);
         } else {
@@ -188,7 +188,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
             code, side, key, paired = room.Keys[1] != null,
             online = now - room.Seen[1-side] < TimeSpan.FromSeconds(20),
             links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? inviteUrls : null,
-            record = snapshot ? new Record { local=true, tactics=data.tactics, red=data.red, blue=data.blue,
+            record = snapshot ? new Record { local=true, version=data.version, minimal=data.minimal, tactics=data.tactics, red=data.red, blue=data.blue,
                 moves=new(data.moves), resign=data.resign } : null,
             count=data.moves.Count, move, data.resign
         });
@@ -197,7 +197,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
 app.Run();
 
 record Request(string Action, string Code, string Key, int Frame, int Red, int Blue,
-               bool Tactics, Move? Move, bool Resign);
+               bool Tactics, Move? Move, bool Resign, bool Minimal=false);
 sealed class Room(Record record) {
     public readonly string[] Keys = new string[2];
     public readonly DateTime[] Seen = new DateTime[2];

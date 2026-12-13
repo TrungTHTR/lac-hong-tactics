@@ -46,13 +46,15 @@ internal static class Program
                         throw new Exception(expr+" / "+await core.ExecuteScriptAsync("document.body.innerText.slice(0,400)"));
                     }
                     await Wait("window.delta && ready && unity");
-                    await core.ExecuteScriptAsync("launch(fresh())");
+                    await core.ExecuteScriptAsync("academy(4,true)");
+                    await Wait("document.querySelector('video')?.currentTime>0.1");
+                    await core.ExecuteScriptAsync("closeModal();launch(fresh())");
                     await Wait("state && state.board[50]");
                     await core.ExecuteScriptAsync("selectPiece(state.board[50])");
                     await Wait("info.sel && info.moves.length");
-                    await core.ExecuteScriptAsync("cmd('play '+info.moves.findIndex(m=>m.to===61))");
+                    await core.ExecuteScriptAsync("target(61)");
                     await Wait("info.frame>=2 && !info.ai && !animating");
-                    File.WriteAllText("windows-check.log","OK WebView2 + WebGL + AI reply");
+                    File.WriteAllText("windows-check.log","OK WebView2 + academy video + WebGL + direct move + AI reply");
                     window.Close();
                 }
             } catch (Exception e) {

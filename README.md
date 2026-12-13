@@ -1,14 +1,22 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-07 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử](QA/README.md)
+**VN-08 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử](QA/README.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
+
+## Có gì mới trong VN-08
+
+- Mở **Luật và video** để xem 9 đoạn ghi trực tiếp từ WebGL, kèm chú thích tiếng Việt, bảng thông số và ảnh của 11 loại quân.
+- Chọn **Tối giản** trong Chơi mới hoặc Chơi qua IP. Mỗi bên có 13 quân, đủ 11 loại. Vẫn áp dụng luật chiếu của Cổ điển.
+- Không quân đi tối đa 4 ô kể cả bên kia sông. Khi chọn máy bay, dấu × báo trước mất quân. Vùng tròn của Tên lửa đối phương có bán kính 2 ô. Vào hoặc đi xuyên vùng sẽ rơi ở ô bị phủ đầu tiên, kể cả khi ô đích nằm ngoài vòng.
+- Huy hiệu Anh hùng được giữ đến hết ván. Mở **Phòng trưng bày → ★ Anh hùng** để xem từng mẫu và nút **Thoại** để nghe giọng quốc gia. Tùy chọn đồ họa và âm lượng được lưu trên thiết bị.
+- Bản lưu VN-07 dùng luật bay cũ. Giữ [bản VN-07](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn07-preview-1) để so sánh. Xem [ghi chú và cách tái tạo VN-08](QA/VN08.md).
 
 ## Chơi thử Android và Windows
 
-[Tải bản VN-07 Preview trên GitHub](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn07-preview-1) · [Hướng dẫn build và kiểm thử](Players/README.md)
+[Tải bản VN-08 Preview trên GitHub](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn08-preview-1) · [Hướng dẫn build và kiểm thử](Players/README.md)
 
-- **Android** · Cài `LacHong-Android-Preview.apk` trên Android 10 trở lên. Xoay ngang màn hình, chạm quân và điểm đến rồi xác nhận. Kéo một ngón để xoay, dùng hai ngón để dịch và thu phóng.
+- **Android** · Cài `LacHong-Android-Preview.apk` trên Android 10 trở lên. Xoay ngang màn hình, chạm quân rồi chạm điểm đến để đi ngay. Kéo một ngón để xoay, dùng hai ngón để dịch và thu phóng.
 - **Windows x64** · Giải nén toàn bộ `LacHong-Windows-x64-Preview.zip`, giữ thư mục Game bên cạnh LacHong.exe rồi mở game. Cần Edge WebView2 Runtime.
 
 Hai bản thử chạy WebGL ngoại tuyến, hỗ trợ AI và hai người cùng máy. Đã thử trên Android 15 giả lập và Windows x64. Chưa kiểm tra trên điện thoại thật. Hướng dẫn máy chủ bên dưới dành cho bản trình duyệt.
@@ -27,7 +35,7 @@ Dùng Chrome hoặc Edge trên máy tính. Nếu nhận bản ZIP Windows x64, g
 
 ## Điều khiển và lưu ván
 
-- Bấm vào quân để hiện tên đầy đủ. Nếu quân đang chở khách, chọn thành viên trong bảng thông tin để xem lệnh tách. Chọn điểm sáng, xem trước kết quả rồi xác nhận.
+- Bấm vào quân để hiện tên đầy đủ. Nếu quân đang chở khách, chọn thành viên trong bảng thông tin để xem lệnh tách. Xem trước sát thương trên mục tiêu. Chạm điểm sáng để đi ngay. Hộp thoại dành cho việc ghép hoặc chọn thành viên. Khi có hai cách bắt, chọn trên thanh hành động.
 - Kéo chuột để xoay, kéo chuột phải để dịch chuyển và cuộn để thu phóng. **Space** bỏ qua hoạt cảnh. **Esc** mở hoặc đóng menu.
 - Khi chơi tại máy, dùng **Menu → Lưu ván** hoặc **Lịch sử và xem lại** để xuất nhập bản ghi JSON. Dữ liệu trình duyệt tách riêng theo địa chỉ và cổng.
 - Trong phòng mạng, mở menu không dừng ván. Sau khi tải lại, chọn **Chơi qua IP → Trở lại phòng** trong cùng tab. Ván đã kết thúc được lưu vào lịch sử của mỗi bên.
@@ -72,7 +80,7 @@ Bản Linux ARM64 chạy Docker trên VPS, dùng Tailscale Serve để cung cấ
 
 ## Luật và mặc định
 
-- Luật cộng đồng tham khảo từ [bài cơ bản](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide). Chưa áp dụng phong Anh hùng hoặc tính điểm chiếm Sở chỉ huy.
+- Luật cộng đồng tham khảo từ [bài cơ bản](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide). Danh hiệu Anh hùng chỉ thay đổi tạo hình. Chưa tính điểm chiếm Sở chỉ huy.
 - Cổ điển dùng một lệnh mỗi lượt. Bắt Tư lệnh hoặc chiếu hết để thắng. Khi có nhiều cách bắt, chọn tiến vào hoặc đứng tại chỗ. Chọn nhóm quân, sau đó chọn quân thành viên để tách. Tư lệnh trong nhóm được che mặt.
 - Chiến thuật dùng tối đa ba lệnh cho ba quân, có thể kết thúc sau lệnh đầu. Quân chở và thành viên liên quan không thể lặp hành động trong lượt. Không áp dụng chiếu. Mất Tư lệnh là thua.
 - Che chắn cố định giảm 1 hoặc 2 máu sát thương, tối thiểu còn 1. Nếu quân đích sống sót, quân đánh giữ nguyên vị trí. Ván hòa nếu cùng trạng thái xuất hiện ba lần hoặc hết nước hợp lệ ngoài thế chiếu. Hai bên dùng cùng chỉ số.

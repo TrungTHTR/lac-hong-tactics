@@ -298,6 +298,32 @@ namespace Game.Presentation
             }
             if(!human&&!blast) Puff(p,.246f,core,1-5*t);
         }
+        public void Trail(Vector3 p,Vector3 dir,float t)
+        {
+            for(int j=0;j<20;j++)
+            {
+                float f=Repeat(t*4+j*.05f,1);
+                Puff(p+(up-dir*.75f)*f*.68f+Scatter(j)*f*.09f,.08f+f*.184f,j%3==0?flame:smoke,(1-f)*Clamp01((.98f-t)*5));
+            }
+        }
+        public void Crossing(Vector3 p,Vector3 dir,float t,bool bridge)
+        {
+            var side=Cross(up,dir);
+            float mix=Clamp01(1-Abs(p.z)*1.54f);
+            for(int q=-1;q<=1;q+=2)
+            for(int j=0;j<(economy?9:22);j++)
+            {
+                float f=Repeat(3*t+j*.17f,1);
+                var at=p+side*q*(.13f+f*.39f)-dir*(.32f*f);
+                at.y=bridge?.12f:-.022f;
+                if(bridge) Puff(at,.084f*f,dust,(1-f)*mix*.46f);
+                else
+                {
+                    Ray(at,(dir-side*q*.53f)*.12f,.029f,foam,(1-f)*mix);
+                    Puff(at+up*(Sin(f*PI)*.26f),.028f,foam,(1-f)*mix);
+                }
+            }
+        }
         public void Wake(Vector3 p,Vector3 dir,Kind k,float t)
         {
             bool boat=k==Kind.Navy;
