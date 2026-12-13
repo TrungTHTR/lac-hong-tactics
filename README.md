@@ -14,10 +14,14 @@ Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối gi
 
 ## Phiên bản và tải bản chơi thử
 
+<!-- previews:start -->
+
 | Phiên bản | Android | Windows x64 |
 |---|---|---|
 | [VN-08](Releases/VN-08/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Android-Preview.apk) · 244 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Windows-x64-Preview.zip) · 259 MiB |
 | [VN-07](Releases/VN-07/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Android-Preview.apk) · 222 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Windows-x64-Preview.zip) · 237 MiB |
+
+<!-- previews:end -->
 
 Đăng nhập GitHub bằng tài khoản có quyền truy cập kho riêng tư để tải game. Thư mục [Releases](Releases/) lưu từng phiên bản bằng Git LFS.
 

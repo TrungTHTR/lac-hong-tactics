@@ -2,6 +2,12 @@
 
 VN-08 dùng cùng mã gói với VN-07, mã phiên bản Android là 8. Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-08](../QA/VN08.md).
 
+## Tự động lưu và phát hành
+
+Sau khi dựng WebGL và commit mã nguồn trên `codex/unity-tactical-game`, chạy `python Players/build.py --version VN-09` cho bản tiếp theo. Thay VN-09 bằng số phiên bản mới. Yêu cầu Git LFS và GitHub CLI đã đăng nhập. Lệnh đặt mã Android và nhãn menu trong gói, dựng cả hai nền tảng, kiểm tra CRC, lưu vào Releases, cập nhật bảng README, commit và push lên kho riêng tư. GitHub Release thử nghiệm chỉ mở sau khi hai tệp khớp SHA-256. Nếu lỗi mạng sau commit, chạy lại với cùng phiên bản và thêm `--resume`.
+
+Nếu bỏ --version, chương trình dùng versionCode trong manifest và chỉ tự phát hành khi số này mới hơn mọi bản đã lưu. Dùng `--local` hoặc chọn riêng một nền tảng để tránh push. Không sửa tệp trong thư mục Releases đã phát hành.
+
 Chạy `python Players/build.py` từ gốc dự án sau khi có bản Unity WebGL ở Build/. Dùng đối số `android` hoặc `windows` để tạo riêng từng bản. Nếu chưa có Build/, chạy Tools/build.ps1 hoặc dùng đúng phiên bản dữ liệu trong Deploy/runtime sau khi giải nén và sao chép hai thư mục Build, Packs vào Build/. Các tệp giao diện luôn lấy từ Web/.
 
 - Windows x64 cần .NET SDK 11 khi biên dịch và Edge WebView2 Runtime khi chơi. Thư viện NuGet tải về D:\Software\LacHong. Chạy `LacHong.exe --smoke` để thử mở trận AI với hồ sơ riêng.

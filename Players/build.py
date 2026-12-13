@@ -3,7 +3,9 @@ import gzip
 import os
 import shutil
 import subprocess
-import sys
+import argparse
+import re
+import preview_release as release
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 from PIL import Image, ImageDraw
@@ -50,6 +52,8 @@ def prepare():
         else:
             shutil.copyfile(source,target)
     assert set(f for f in stage.rglob("*") if f.is_file())==set(current), "Unexpected files in staging"
+    menu = stage/"game.js"
+    menu.write_bytes(re.sub(rb"VN \xc2\xb7 \d+", f"VN · {version:02}".encode(), menu.read_bytes()))
     # The game crest in launcher icon sizes.
     icon = Image.new("RGB",(512,512),"#0b202b")
     d=ImageDraw.Draw(icon)
@@ -75,7 +79,10 @@ def android():
         "--min-api","29","--output",out,*classes.rglob("*.class"))
     aapt=tools/"aapt2.exe"
     run(aapt,"compile","--dir",out/"res","-o",out/"res.zip")
-    run(aapt,"link","-I",library,"--manifest","Players/Android/AndroidManifest.xml",
+    generated = out/"AndroidManifest.xml"
+    manifest = re.sub(r'android:versionCode="\d+"', f'android:versionCode="{version}"', template)
+    generated.write_text(re.sub(r'android:versionName="[^"]+"', f'android:versionName="0.{version}.0-preview"', manifest),encoding="utf8")
+    run(aapt,"link","-I",library,"--manifest",generated,
         "-o",out/"raw.apk",out/"res.zip")
     with ZipFile(out/"raw.apk","a") as apk:
         apk.write(out/"classes.dex","classes.dex",compress_type=ZIP_DEFLATED)
@@ -111,6 +118,29 @@ def windows():
                 archive.write(file,"LacHong/"+file.relative_to(win).as_posix())
     print(target,target.stat().st_size)
 
-prepare()
-if len(sys.argv)==1 or "android" in sys.argv: android()
-if len(sys.argv)==1 or "windows" in sys.argv: windows()
+parser = argparse.ArgumentParser()
+parser.add_argument("platform", nargs="?", choices=["android","windows","both"], default="both")
+parser.add_argument("--version", help="VN-09")
+parser.add_argument("--local", action="store_true")
+parser.add_argument("--resume", action="store_true")
+args = parser.parse_args()
+template = Path("Players/Android/AndroidManifest.xml").read_text(encoding="utf8")
+version = int(re.search(r'android:versionCode="(\d+)"',template)[1])
+if args.version:
+    if not re.fullmatch(r"VN-\d{2,6}",args.version):
+        parser.error("Use --version VN-09")
+    version = int(args.version[3:])
+publish = args.platform == "both" and not args.local and (args.version or version > max(release.versions(),default=0))
+if args.resume and not (publish and args.version):
+    parser.error("Use --resume --version VN-09")
+if publish:
+    release.preflight(version,args.resume)
+if not args.resume:
+    prepare()
+    if args.platform != "windows": android()
+    if args.platform != "android": windows()
+    if publish: release.archive(version)
+if publish:
+    release.publish(version)
+else:
+    print("Local build only. Use --version VN-XX for a new preview.")

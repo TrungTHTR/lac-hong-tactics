@@ -1,0 +1,123 @@
+"""Versioned private previews, called after both players finish building."""
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from zipfile import ZipFile
+
+REPO = "TrungTHTR/lac-hong-tactics"
+BRANCH = "codex/unity-tactical-game"
+NAMES = ("LacHong-Android-Preview.apk", "LacHong-Windows-x64-Preview.zip")
+README = Path("README.md")
+
+
+def output(*args):
+    return subprocess.check_output(args, encoding="utf8").strip()
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def check(ok, reason):
+    if not ok:
+        raise SystemExit(reason)
+
+
+def digest(path):
+    with path.open("rb") as handle:
+        return "sha256:" + hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def versions():
+    return sorted((int(p.name[3:]) for p in Path("Releases").glob("VN-*")
+                   if re.fullmatch(r"VN-\d+", p.name)), reverse=True)
+
+
+def tag(n):
+    return f"vn{n:02}-preview-1"
+
+
+def render(text):
+    rows = ["| Phiên bản | Android | Windows x64 |", "|---|---|---|"]
+    for n in versions():
+        version = f"VN-{n:02}"
+        folder = Path("Releases", version)
+        latest = "" if len(rows) > 2 else " · Mới nhất"
+        row = f"| [{version}]({folder.as_posix()}/){latest} |"
+        for name in NAMES:
+            size = (folder/name).stat().st_size
+            check(size > 1024, f"Missing LFS data in {folder}. Run git lfs pull.")
+            url = f"https://github.com/{REPO}/releases/download/{tag(n)}/{name}"
+            row += f" [Tải {name.split('.')[-1].upper()}]({url}) · {size/1048576:.0f} MiB |"
+        rows.append(row)
+    start = "<!-- previews:start -->"
+    end = "<!-- previews:end -->"
+    check(text.count(start) == text.count(end) == 1 and text.index(start) < text.index(end),
+          "README preview markers missing")
+    text = text[:text.index(start)] + start + "\n\n" + "\n".join(rows) + "\n\n" + text[text.index(end):]
+    return re.sub(r"\*\*VN-\d+ · Bản thử nghiệm", f"**VN-{versions()[0]:02} · Bản thử nghiệm", text, count=1)
+
+
+def preflight(n, resume=False):
+    check(output("git","branch","--show-current") == BRANCH, f"Use {BRANCH}")
+    check(not output("git","status","--porcelain"), "Commit changes before publishing or use --local.")
+    check(output("git","remote","get-url","--push","origin") in
+          (f"https://github.com/{REPO}.git", f"git@github.com:{REPO}.git"), "Unexpected origin")
+    check(output("gh","repo","view",REPO,"--json","visibility","--jq",".visibility") == "PRIVATE",
+          "Expected private GitHub repository")
+    output("git","lfs","version")
+    if not resume:
+        check(n > max(versions(), default=0), "Version already archived. Use --local to rebuild.")
+        check(not output("git","ls-remote","origin","refs/tags/"+tag(n)), "Tag already exists")
+        render(README.read_text(encoding="utf8"))
+
+
+def archive(n):
+    folder = Path("Releases", f"VN-{n:02}")
+    for name, entry in zip(NAMES, ("classes.dex","LacHong/LacHong.exe")):
+        with ZipFile(Path("BuildPreview",name)) as package:
+            check(entry in package.namelist() and package.testzip() is None, "Invalid "+name)
+    incoming = Path("BuildPreview", f"archive-{n:02}")
+    incoming.mkdir(exist_ok=True)
+    for name in NAMES:
+        shutil.copyfile(Path("BuildPreview",name), incoming/name)
+    check(not folder.exists() and set(p.name for p in incoming.iterdir()) == set(NAMES), "Archive conflict")
+    incoming.rename(folder)
+    README.write_text(render(README.read_text(encoding="utf8")),encoding="utf8")
+    paths = [(folder/name).as_posix() for name in NAMES]
+    run("git","add","--","README.md",*paths)
+    for path in paths:
+        check(int(output("git","cat-file","-s",":"+path)) < 256 and
+              digest(Path(path)) in output("git","show",":"+path), "Check Git LFS filters")
+    run("git","commit","--only","-m",f"Archive VN-{n:02} Android and Windows previews","--","README.md",*paths)
+
+
+def publish(n):
+    folder = Path("Releases", f"VN-{n:02}")
+    paths = [folder/name for name in NAMES]
+    sha = output("git","log","-1","--format=%H","--",folder.as_posix())
+    check(sha and sha == output("git","rev-parse","HEAD"), "Resume from the archive commit")
+    expected = {p.name:digest(p) for p in paths}
+    run("git","lfs","push","origin",BRANCH)
+    run("git","push","origin",f"HEAD:refs/heads/{BRANCH}")
+    gh = ["gh","release"]
+    opts = ["--repo",REPO]
+    if tag(n) not in json.loads(output(*gh,"list",*opts,"--limit","100","--json","tagName","--jq","map(.tagName)")):
+        run(*gh,"create",tag(n),*opts,"--target",sha,"--draft","--prerelease",
+            "--title",f"Lạc Hồng · VN-{n:02} · Android và Windows Preview",
+            "--notes","Bản thử nội bộ. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
+    def view():
+        data = json.loads(output(*gh,"view",tag(n),*opts,"--json","assets,targetCommitish,isDraft,isPrerelease"))
+        check(data["targetCommitish"] == sha and data["isPrerelease"], "Unexpected release target")
+        return data, {a["name"]:a["digest"] for a in data["assets"]}
+    data, assets = view()
+    for p in paths:
+        if p.name not in assets and data["isDraft"]:
+            run(*gh,"upload",tag(n),*opts,str(p))
+    check(view()[1] == expected, "Release SHA-256 mismatch")
+    if data["isDraft"]:
+        run(*gh,"edit",tag(n),*opts,"--draft=false","--prerelease")
+    check(not view()[0]["isDraft"], "Release still draft")
