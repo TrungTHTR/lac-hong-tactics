@@ -46,13 +46,14 @@ namespace Game.AI
                     w += 2 * home + Math.Max(0, 7 - Dist(u.pos, foe)) * 5;
                 }
                 if (s.tactical)
-                    w += Stats.Cover(u.pos) * 4;
+                    w += s.Shield(u.pos) * 4 + (s.Concealed(u) ? 9 : 0);
                 v += u.side == side ? w : -w;
             }
             return v;
         }
         public Move Quick(State s, List<Move> ms, int noise = 16)
         {
+            s=s.View(s.side);
             int top = int.MinValue;
             Move best = ms[0];
             foreach (var m in ms)
@@ -137,6 +138,7 @@ namespace Game.AI
         }
         public IEnumerable<int> Think(State s, int level, int milliseconds)
         {
+            s=s.View(s.side);
             root = s.side;
             var moves = rules.Legal(s);
             if (moves.Count == 0)

@@ -662,3 +662,17 @@ body.muted .tools button[onclick*="muted"]:after {content:"";position:absolute;h
 .examples img,.help img {width:100%;border-radius:.23em}
 .help small {color:var(--gold)}
 @media(max-height:550px) {.academy nav {max-height:71vh;overflow:auto;position:sticky;top:42px}.academy{grid-template-columns:29% 1fr;gap:.7em}.academy video{max-height:60vh}.touch .academy nav button{font-size:12px}}
+
+.forecast {font-size:.88em; line-height:1.55; text-align:left;color:var(--gold);padding:8px 10px;white-space:normal}
+.canopy {position:absolute;top:-17px;left:-9px;background:#143929;color:#a7ed83;border-radius:12px;padding:1px 5px}
+#dialog .veil:has(.handover){background:#071720;backdrop-filter:none;z-index:9999}
+body:has(.handover) #signal {visibility:hidden}
+body[data-rain="2"]::after,body[data-rain="3"]::after {
+ content:"";position:fixed;inset:-120px;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(108deg,transparent 47%,#cdf2ff 49%,transparent 52%),linear-gradient(108deg,transparent 47%,#d6efff 49%,transparent 52%);
+ background-size:43px 47px,79px 83px;
+ mask-image:repeating-linear-gradient(0deg,#000 0 10px,transparent 12px 34px);
+ animation:shower .54s linear infinite}
+body[data-rain="3"]::after {opacity:.29;animation-duration:.34s}
+@keyframes shower{to{transform:translate(-32px,102px)}}
+@media(prefers-reduced-motion:reduce){body[data-rain]::after{display:none}}

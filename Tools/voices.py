@@ -33,12 +33,29 @@ scripts=[
 "तैयार हैं|जी हाँ|समझ गए|आदेश दें|मौजूद हैं|सुन रहे हैं|सब तैयार|जी श्रीमान|हम यहाँ हैं"),
 ("he","מְפַקֵּד|מִפְקָדָה|חֵיל רַגְלִים|מִשְׁמָר|הַנְדָּסָה|שִׁרְיוֹן|תּוֹתְחָנִים|הֲגָנָה אֲוִירִית|יְחִידַת טִילִים|חֵיל הָאֲוִיר|חֵיל הַיָּם",
 "מוּכָנִים|קִבַּלְנוּ|אֲנַחְנוּ כָּאן|מַקְשִׁיבִים|בְּסֵדֶר|מַמְתִּינִים|מְאַשְּׁרִים|כֵּן|הַכֹּל מוּכָן")]
+vietnam = [
+    "Anh em, theo tôi!|Tôi nghe đây. Báo cáo đi!|Vững tâm nào, có tôi đây!",
+    "Sở chỉ huy nghe rõ!|Đã nhận tin. Cảm ơn đồng chí!|Cả đội đang chờ lệnh!",
+    "Bộ binh có mặt!|Anh em mình cùng tiến nào!|Rõ rồi, đi thôi!",
+    "Dân quân sẵn sàng!|Làng mình, mình giữ!|Có chúng tôi đây!",
+    "Công binh đến rồi!|Để chúng tôi lo!|Cùng nhau qua sông nào!",
+    "Kíp xe đã đủ!|Xe tăng sẵn sàng!|Máy đã nổ, đi thôi!",
+    "Pháo binh nghe rõ!|Cả đội vào vị trí rồi!|Chờ lệnh đồng chí!",
+    "Phòng không có mặt!|Bầu trời này, có chúng tôi!|Chúng tôi vẫn đang theo dõi!",
+    "Đơn vị tên lửa báo cáo!|Đã rõ, thưa chỉ huy!|Tất cả sẵn sàng rồi!",
+    "Phi đội nghe rõ!|Bầu trời gọi rồi, anh em!|Cất cánh thôi!",
+    "Hải quân xin nghe!|Vững tay lái nhé, anh em!|Cùng ra khơi nào!"
+]
+rally = ["", "Let's go!", "Вперёд!", "Let's move!", "Auf geht's!", "En avant !",
+         "出发！", "いくぞ！", "가자!", "चलो!", "קדימה!"]
 def lines():
     for n,(lang,names,replies) in enumerate(scripts):
         phrases=replies.split('|')
         for k,role in enumerate(names.split('|')):
             for i in range(3):
-                yield n,k,i,lang,role+", "+phrases[(k*2+i*3)%len(phrases)]+"."
+                reply=phrases[(k*2+i*3)%len(phrases)]
+                text=[role+", "+reply+"!", reply+"! "+role+".", role+"! "+rally[n]][i]
+                yield n,k,i,lang,vietnam[k].split("|")[i] if n==0 else text
 def main():
     lib=es.load_library()
     sr=lib.espeak_Initialize(2,0,es.get_data_path().encode(),0)
@@ -56,8 +73,9 @@ def main():
         if lang=="he": text="".join(ch for ch in text if not unicodedata.combining(ch))
         if "--he" in sys.argv and lang!="he": continue
         assert lib.espeak_SetVoiceByName(lang.encode())==0,lang
-        lib.espeak_SetParameter(1,158+5*i+3*(k%4),0)
+        lib.espeak_SetParameter(1,[166,177,183][i]+(k%3)*3,0)
         lib.espeak_SetParameter(3,[29,48,42,56,38,31,40,50,35,49,33][k]+i*2,0)
+        lib.espeak_SetParameter(4,[53,62,68][i],0)
         chunks.clear()
         data=text.encode("utf8")
         assert lib.espeak_Synth(data,len(data)+1,0,1,0,1,None,None)==0
@@ -65,16 +83,25 @@ def main():
         loud=np.where(abs(a)>.006)[0]
         assert len(loud)>500,(text,len(loud))
         a=a[max(0,loud[0]-220):loud[-1]+700]
-        # Band-limited radio sound and a quiet, short room reflection.
-        a=sosfilt(butter(2,[170,4350],fs=sr,btype="bandpass",output="sos"),a)
-        a=np.tanh(2.2*a)
-        a[819:]+=.115*a[:-819]
-        a*=min(.89/np.max(abs(a)),.17/np.std(a))
+        # Preserve consonants and low mids. Gentle dynamic compression, no radio
+        # saturation or delayed copy. Leave headroom for the decoded Ogg peaks.
+        from scipy.ndimage import uniform_filter1d, maximum_filter1d
+        a=sosfilt(butter(2,85,fs=sr,btype="highpass",output="sos"),a)
+        envelope=np.sqrt(np.maximum(uniform_filter1d(a*a,900),1e-7))
+        a/=np.maximum(envelope,.035)**.53
+        a*=.208/np.std(a)
+        peaks=maximum_filter1d(abs(a),441)
+        a/=uniform_filter1d(np.maximum(1,peaks/.80),321)
+        # Gentle soft knee on occasional transients, normalized speech level.
+        a *= .235/np.std(a)
+        a = np.sign(a)*(.55+np.tanh(np.maximum(abs(a)-.55,0)/.23)*.23-np.maximum(.55-abs(a),0))
+        a[:110]*=np.linspace(0,1,110)
+        a[-220:]*=np.linspace(1,0,220)
         assert .4<len(a)/sr<6,(n,k,i,text,len(a)/sr)
         sig=hashlib.md5(a.tobytes()).digest()
         assert sig not in seen,text
         seen.add(sig)
-        sf.write(out/f"{n}-{k}-{i}.ogg",resample_poly(a,320,441),16000,subtype="VORBIS")
+        sf.write(out/f"{n}-{k}-{i}.ogg",a,sr,subtype="VORBIS",compression_level=.32)
         if k==10 and i==2: print(lang,len(seen),round(len(a)/sr,2),flush=True)
     assert len(seen)==(33 if "--he" in sys.argv else 363)
 if __name__=="__main__":main()

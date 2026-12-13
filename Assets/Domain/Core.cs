@@ -18,9 +18,9 @@ namespace Game.Core
     public struct Unit
     {
         public Kind k; public int id, side, pos, hp, carrier;
-        public bool hero, checking;
+        public bool hero, checking, exposed; public int capacity;
         public bool Alive => hp > 0;
-        public int Max => Stats.Health[(int)k];
+        public int Max => capacity>0 ? capacity : Stats.Health[(int)k];
         public int Power => Stats.Damage[(int)k];
     }
     public static class Stats
@@ -51,7 +51,7 @@ namespace Game.Core
         public static Move Pass => new Move(0, -1, Order.End);
     }
     [Serializable]
-    public class State
+    public partial class State
     {
         public Unit[] units = new Unit[39]; public int[] board = new int[132];
         public int side, steps, turn = 1; public bool tactical, check, minimal, legacy; public Result result; public long used;
@@ -68,7 +68,8 @@ namespace Game.Core
             for (int i = 1; i < 39; i++)
             if (units[i].id == 0)
             {
-                units[i] = new Unit { id = i, k = k, side = team, pos = p, hp = hp == 0 ? Stats.Health[(int)k] : hp };
+                int max = modern && tactical && k==Kind.Base ? 12 : Stats.Health[(int)k];
+                units[i] = new Unit { capacity=max, id = i, k = k, side = team, pos = p, hp = hp == 0 ? max : hp };
                 board[p] = i;
                 return i;
             }
@@ -89,6 +90,10 @@ namespace Game.Core
                 foreach (var u in units)
                 if (u.Alive)
                     h = (h ^ (ulong)(u.pos + 256 * (u.hp + 16 * (u.carrier + 40 * u.id)))) * 1099511628211UL;
+                if(advanced) {
+                    foreach(var u in units) if(u.Alive && u.exposed) h=(h^(uint)u.id)*1099511628211UL;
+                    h ^= (uint)seed + ((ulong)(weather+4*forecast)<<41);
+                }
                 return h ^ (ulong)used;
             }
         }

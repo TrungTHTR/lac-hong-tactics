@@ -61,7 +61,7 @@ const names = () =>
     "Di chuyển|Tiến vào|Bắn tại chỗ|Cõng quân|Kết thúc lượt|Rơi trong vùng cấm",
     "Move|Advance|Stay|Embark|End turn|Downed",
   ).split("|");
-const modeName = (b,minimal=false) => minimal ? t("Tối giản","Minimal") :
+const modeName = (b,minimal=false,advanced=false) => advanced ? t("Chiến thuật nâng cao","Advanced tactics") : minimal ? t("Tối giản","Minimal") :
   b ? t("Chiến thuật", "Tactical") : t("Cổ điển", "Classic");
 const sides = () => t("Đỏ Xanh", "Red Blue").split(" ");
 const coordinate = (p) => "abcdefghijk"[p % 11] + (1 + Math.floor(p / 11));
@@ -166,14 +166,15 @@ function speak(n,k) {
   speech=new Audio("voices/"+key+"-"+take+".ogg");
   speech.volume=options.voice;
   spokenAt=performance.now();
-  speech.play().catch(()=>{});
+  speech.onended=speech.onerror=()=>volume();
+  speech.play().then(volume).catch(()=>volume());
 }
 function volume() {
   silent=options.muted;
   if (speech) speech.volume=silent || !options.voiceOn ? 0 : options.voice;
   for (const a of playing) a.volume=silent || !options.sfxOn ? 0 : options.sfx;
-  if (music) music.volume = silent || !options.musicOn ? 0 : options.music;
-  if (amb) amb.volume = silent || !options.sfxOn ? 0 : options.sfx * 0.37;
+  if (music) music.volume = silent || !options.musicOn ? 0 : options.music * (speech && !speech.paused && options.voiceOn ? .26 : 1);
+  if (amb) amb.volume = silent || !options.sfxOn ? 0 : options.sfx * (speech && !speech.paused && options.voiceOn ? .12 : .37);
 }
 function musicFor(id) {
   if (!amb) {
@@ -219,6 +220,7 @@ function home() {
   cmd("home");
 }
 function menu() {
+  climate(null);
   stopFilm();
   clearTimeout(cueTimer); $("#signal").replaceChildren();speech?.pause();
   exitRoom();
@@ -267,7 +269,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 08</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 10</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -277,7 +279,7 @@ function fullscreen() {
       .catch(() => toast("Fullscreen"));
 }
 const fresh = () => ({
-  version: 2, minimal:false,
+  version: 3, minimal:false, advanced:false, seed:0,
   local: false,
   red: 0,
   blue: 0,
@@ -290,15 +292,15 @@ const fresh = () => ({
 });
 let config = fresh(),
   gallery = { nation: 0, kind: 0 };
-const ruleNames=()=>[modeName(false),modeName(true),modeName(false,true)];
-function setRule(i){config.minimal=i===2;config.tactics=i===1}
+const ruleNames=()=>[modeName(false),modeName(true),modeName(false,true),modeName(true,false,true)];
+function setRule(i){config.minimal=i===2;config.tactics=i===1 || i===3;config.advanced=i===3;config.seed=0}
 function setup() {
   modal(
     t("Chơi mới", "New game"),
     `<div class="row">${btn(t("Đấu với máy", "Play AI"), "config.local=false;setup()", !config.local ? "on" : "") + btn(t("Hai người", "Two players"), "config.local=true;setup()", config.local ? "on" : "")}</div>
- <div class="row">${select(t("Bộ luật", "Rules"), ruleNames(), config.minimal?2:+config.tactics, "setRule(+this.value);setup()")}
+ <div class="row">${select(t("Bộ luật", "Rules"), ruleNames(), config.advanced?3:config.minimal?2:+config.tactics, "setRule(+this.value);setup()")}
  ${config.local ? "" : select(t("Độ khó", "Difficulty"), t("Dễ|Thường|Khó", "Easy|Normal|Hard").split("|"), config.level, "config.level=+this.value")}</div>
- <p>${config.minimal ? t("13 quân mỗi phe · Đội hình cơ giới mới. Chiếu hết hoặc bắt Tư lệnh để thắng.","13 pieces each · New vehicle formation. Win by checkmate or capture.") : config.tactics ? t("Tối đa ba lệnh mỗi lượt. Tư lệnh hết máu là thua.", "Up to three orders per turn. Protect your commander’s health.") : t("Một nước mỗi lượt. Bắt hoặc chiếu hết Tư lệnh để thắng.", "One move per turn. Capture or checkmate the commander.")}</p>
+ <p>${config.advanced ? t("Địa hình ngẫu nhiên · Ẩn quân trong rừng · Dự báo mỗi vòng. Hạ Tư lệnh để thắng.","Random terrain · Forest concealment · Round forecasts. Defeat the commander to win.") : config.minimal ? t("13 quân mỗi phe · Đội hình cơ giới mới. Chiếu hết hoặc bắt Tư lệnh để thắng.","13 pieces each · New vehicle formation. Win by checkmate or capture.") : config.tactics ? t("Tối đa ba lệnh mỗi lượt. Tư lệnh hết máu là thua.", "Up to three orders per turn. Protect your commander’s health.") : t("Một nước mỗi lượt. Bắt hoặc chiếu hết Tư lệnh để thắng.", "One move per turn. Capture or checkmate the commander.")}</p>
  <div class="row">${select(sides()[0], countries(), config.red, "config.red=+this.value") + select(sides()[1], countries(), config.blue, "config.blue=+this.value")}</div>
  ${config.local ? "" : select(t("Phe của bạn", "Your side"), sides(), config.human, "config.human=+this.value")}
  ${btn(t("Bắt đầu trận", "Start match"), "launch(config)", "primary", "play")}`,
@@ -306,6 +308,8 @@ function setup() {
   );
 }
 function launch(data, replay = false) {
+  if(data.advanced && !data.seed && !replay && !data.moves.length)
+    data={...data,seed:1+Math.floor(Math.random()*2147483646)};
   animating = false;
   turn = -1;
   lastFrame = -1;
@@ -361,12 +365,12 @@ function study(i) {
 function manual() {
   stopFilm();
   const rows = t(
-    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Đứng yên và chứa Tư lệnh.|Một điểm ngang hoặc dọc.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, có thể bắt qua quân chắn.|Một điểm ngang hoặc dọc.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Bốn điểm theo tám hướng, chịu giới hạn vùng cấm.|Bốn điểm trên nước và ven sông.",
-    "Slide straight, capture one step.|Stationary shelter for your commander.|One orthogonal step.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can capture over pieces.|One orthogonal step.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Four steps in eight directions, subject to restricted cells.|Four steps on water and coastal cells.",
+    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Đứng yên và chứa Tư lệnh. Trong Chiến thuật, khi đồn bị phá, Tư lệnh giữ nguyên HP và ở lại ô này.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, có thể bắt qua quân chắn.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Bốn điểm theo tám hướng, chịu giới hạn vùng cấm.|Bốn điểm trên nước và ven sông.",
+    "Slide straight, capture one step.|Stationary shelter. In Tactical, the commander survives in place with unchanged HP when it falls.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can capture over pieces.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Four steps in eight directions, subject to restricted cells.|Four steps on water and coastal cells.",
   ).split("|");
   modal(
     t("Sổ tay luật chơi", "Field manual"),
-    btn(t("Trở lại video","Back to videos"),"academy()","","back")+`<p>${t("Đỏ đi trước. Không được tự đặt Tư lệnh vào thế chiếu hoặc để hai Tư lệnh đối mặt. Quân nặng dùng cầu ở cột f và h. Chọn quân cùng phe để ghép nhóm, chọn hành khách để tách.", "Red opens. Avoid exposing your commander to check or facing the other commander. Heavy units use bridges f and h. Select a friendly carrier to join, or a passenger to split.")}</p><div class="help">${rows.map((s, i) => `<section><img loading="lazy" src="academy/unit-${i}.jpg" alt="${kinds()[i]}"><h3>${kinds()[i]}</h3><p>${s}</p><small>HP ${[8,10,5,4,5,9,6,6,6,6,10][i]} · ${t("Sát thương","Damage")} ${[3,0,3,3,3,5,5,4,4,4,5][i]}</small></section>`).join("")}</div>
+    btn(t("Trở lại video","Back to videos"),"academy()","","back")+`<p>${t("Đỏ đi trước. Không được tự đặt Tư lệnh vào thế chiếu hoặc để hai Tư lệnh đối mặt. Quân nặng dùng cầu ở cột f và h. Chọn quân cùng phe để ghép nhóm, chọn hành khách để tách.", "Red opens. Avoid exposing your commander to check or facing the other commander. Heavy units use bridges f and h. Select a friendly carrier to join, or a passenger to split.")}</p><p>${fieldNotes()}</p><div class="help">${rows.map((s, i) => `<section><img loading="lazy" src="academy/unit-${i}.jpg" alt="${kinds()[i]}"><h3>${kinds()[i]}</h3><p>${s}</p><small>HP ${[8,12,5,4,5,9,6,6,6,6,10][i]} · ${t("Sát thương","Damage")} ${[3,0,3,3,3,5,5,4,4,4,5][i]}</small></section>`).join("")}</div>
  <p>${t("Chiến thuật cho ba lệnh khác quân, có máu và che chắn. Sát thương hiển thị trước. Mất Tư lệnh là thua. Hòa nếu lặp trạng thái ba lần hoặc hết nước mà không bị chiếu.", "Tactical mode gives three distinct orders, health and cover. Preview damage on the board. Losing the commander ends the match. Repeating three times or stalemate draws.")}</p>`,
     "wide",
   );
@@ -450,7 +454,7 @@ function archive(data, finished = false) {
   if (finished) store("history", [item, ...(mem.history || [])].slice(0, 20));
 }
 const fileTitle = (o) =>
-  `${countries()[o.data.red]} · ${countries()[o.data.blue]}<br><span class="hint">${o.date} · ${modeName(o.data.tactics,o.data.minimal)} · ${o.data.moves.length} ${t("lệnh", "orders")}</span>`;
+  `${countries()[o.data.red]} · ${countries()[o.data.blue]}<br><span class="hint">${o.date} · ${modeName(o.data.tactics,o.data.minimal,o.data.advanced)} · ${o.data.moves.length} ${t("lệnh", "orders")}</span>`;
 function historyPage(save = false) {
   let list = [
     ...["auto", "1", "2", "3"].map((k) => mem[k]),
@@ -509,7 +513,7 @@ async function importSave(file) {
     if (!file || file.size > 650000) throw 0;
     let d = JSON.parse(await file.text());
     if (
-      ![1,2].includes(d.version) ||
+      ![1,2,3].includes(d.version) ||
       d.lesson !== -1 ||
       !Array.isArray(d.moves) ||
       d.moves.length > 4000 ||
@@ -571,7 +575,7 @@ function outcome() {
       winner,
       `<p>${d.resign >= 0 ? t("Đầu hàng", "Resignation") : state.result === 3 ? t("Lặp thế hoặc không còn nước đi", "Repetition or stalemate") : state.check ? t("Chiếu hết", "Checkmate") : t("Tư lệnh bị loại", "Commander lost")} · ${d.moves.length} ${t("lệnh", "orders")}</p>` +
         (online ? btn(t("Phòng mới", "New room"), "invitePending=true;home()", "primary") :
-          btn(t("Chơi lại", "Rematch"), "launch({...info.data,moves:[],resign:-1})", "primary")) +
+          btn(t("Chơi lại", "Rematch"), "launch({...info.data,moves:[],resign:-1,seed:0})", "primary")) +
         btn(t("Xem lại", "Replay"), "launch(info.data,true)") +
         btn(t("Về menu", "Menu"), "home()"),
       "narrow",
@@ -650,7 +654,7 @@ function mark() {
       hit = cells.has(p),
       x = p % 11,
       y = Math.min(Math.floor(p / 11), 11 - Math.floor(p / 11)),
-      cover =
+      cover = state.advanced ? [0,1,0,2,1,2,0,0][state.tiles[p]] :
         y === 4 && (x === 4 || x === 8)
           ? 2
           : (y === 5 && x === 6) || (y === 3 && x === 3)
@@ -672,10 +676,11 @@ function mark() {
       ? (chosen ? '<span class="unit-name">'+kinds()[state.units[inspectId || info.sel].k]+"</span>" : "") +
         (carry ? '<span class="riders">+'+carry+'</span>' : "") +
         (state.tactical
-          ? `<sub>${u.hp}</sub><i class="hp" style="width:${(u.hp / [8, 10, 5, 4, 5, 9, 6, 6, 6, 6, 10][u.k]) * 100}%"></i>`
+          ? `<sub>${u.hp}</sub><i class="hp" style="width:${(u.hp / (u.capacity || [8, 10, 5, 4, 5, 9, 6, 6, 6, 6, 10][u.k])) * 100}%"></i>`
           : "")
       : "＋";
     const index=info.moves.findIndex(m=>m.to===p), hazard=hit&&info.loss[index];
+    if(concealed(u,state)) text+='<span class="canopy">♣</span>';
     if(u.hero) text+='<span class="medal '+(u.checking?"active":"")+'">★</span>';
     if(hazard) text+='<span class="risk">×</span>';
     if(hit && state.tactical && info.damage[index]) text+='<span class="loss">−'+info.damage[index]+' → '+(u.hp-info.damage[index])+'</span>';
@@ -740,11 +745,12 @@ function hud() {
           u.hp > 0 && (u.id === s.board[a.pos] || u.carrier === s.board[a.pos]),
       )
     : [];
-  main.innerHTML = `<header class="bar"><div class="controls2">${ib("pause", t("Tạm dừng", "Pause"), "pauseGame()")}　<b>${r ? t("Xem lại", "Replay") : modeName(s.tactical,s.minimal)}</b></div>
+  main.innerHTML = `<header class="bar"><div class="controls2">${ib("pause", t("Tạm dừng", "Pause"), "pauseGame()")}　<b>${r ? t("Xem lại", "Replay") : modeName(s.tactical,s.minimal,s.advanced)}</b></div>
  <div><small>${t("Lượt", "Turn")} ${s.turn}</small>　<b class="${klass}"><i class="flag"></i>${side} · ${countries()[s.side ? d.blue : d.red]}</b>　${s.check ? t("CHIẾU", "CHECK") : info.ai ? t("Máy đang tính…", "Thinking…") : s.tactical ? 3 - s.steps + t(" lệnh", " orders") : ""}</div>
  <div>${s.tactical && !r && s.steps && !info.ai && myTurn() ? btn(t("Kết thúc lượt", "End turn"), "cmd('end')", "primary") : ""} ${ib("settings", t("Cài đặt", "Settings"), "settings()")} ${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div></header>
  <section class="panel left stack"><small>${l >= 0 ? t("Mục tiêu", "Objective") : t("Thông tin", "Overview")}</small>
  ${room ? roomBadge() : ""}
+ ${s.advanced?forecastCard(s,a):""}
  ${lesson ? `<h3>${lesson}</h3><div class="row">${btn(t("Gợi ý", "Hint"), "hint()") + btn(t("Làm lại", "Reset"), "study(" + l + ")")}</div>` : ""}
  ${
    a.id
@@ -755,9 +761,9 @@ function hud() {
  }
  <hr><span class="hint">${handheld ? t("Kéo để xoay. Dùng hai ngón để dịch và thu phóng.", "Drag to orbit. Use two fingers to pan and zoom.") : t("Kéo để xoay · Chuột phải để dịch chuyển · Cuộn để zoom", "Drag to orbit · Right-drag to pan · Scroll to zoom")}</span></section>
  ${
-   l < 0
+   l < 0 && (!s.advanced || r)
      ? `<section class="panel right"><small>${t("Nhật ký", "Orders")}</small><hr><div class="history">${
-         d.moves
+         (s.advanced && !r ? [] : d.moves)
            .slice(0, info.frame)
            .map(
              (m, i) =>
@@ -813,6 +819,7 @@ window.delta = (msg) => {
       break;
     case "board":
     case "replay":
+      const previousTurn=turn;
       animating = false;
       screenName = msg.type;
       inspectId = 0;
@@ -833,7 +840,9 @@ window.delta = (msg) => {
         turn = state.turn;
       }
       hud();
+      climate(state);
       if (state.result && screenName === "board") outcome();
+      else if(screenName==="board" && !room && state.advanced && info.data.local && previousTurn!==turn) handover();
   }
 };
 canvas.onpointerdown = (e) => {

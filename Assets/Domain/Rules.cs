@@ -11,17 +11,17 @@ namespace Game.Rules
     }
     public sealed class BoardRules : IRuleSet
     {
-        readonly bool tactics, minimal, legacy;
-        public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false)
+        readonly bool tactics, minimal, legacy, modern; readonly int seed;
+        public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false, bool modern=false, int seed=0)
         {
             if (minimal && tactical) throw new ArgumentException("Choose one ruleset");
             tactics = tactical;
             this.minimal = minimal;
-            this.legacy = legacy;
+            this.legacy = legacy; this.modern=modern; this.seed=seed;
         }
         public State Start()
         {
-            State s = new State { tactical = tactics, minimal = minimal, legacy = legacy };
+            State s = new State { modern=modern, advanced=seed>0, seed=seed, tactical = tactics, minimal = minimal, legacy = legacy };
             string[] rows = minimal
                 ? new[] { "......C....", ".....HFH...", ".N.A..G.S..", "....T...T..", ".....EMI..." }
                 : new[] { "......C....", ".N..FH.HF..", "...A..S..A.", "..N.GT.TG..", "..IE..M..EI" };
@@ -33,6 +33,7 @@ namespace Game.Rules
                 if (k >= 0)
                     s.Add((Kind)k, side, x + 11 * (side == 0 ? y : 11 - y));
             }
+            if(s.advanced) { s.tiles=Battlefield.Generate(s,seed); s.Climate(); }
             return s;
         }
         static bool Cargo(Kind host, Kind sub)
@@ -79,9 +80,9 @@ namespace Game.Rules
             if (s.legacy) return 0;
             foreach (var u in s.units)
             {
-                if (!u.Alive || u.side == side || u.carrier != 0 || u.k != Missile) continue;
+                if (!u.Alive || u.side == side || u.carrier != 0 || u.k != Missile && !(s.modern && u.k==Guard)) continue;
                 int dx = u.pos % 11 - p % 11, dy = u.pos / 11 - p / 11;
-                if (dx * dx + dy * dy <= 4) return u.id;
+                if (dx * dx + dy * dy <= (u.k==Guard ? 1 : 4)) return u.id;
             }
             return 0;
         }
@@ -121,7 +122,8 @@ namespace Game.Rules
         static bool Generate(State s, Unit a, List<Move> output, int test = -1)
         {
             Kind k = a.k;
-            int range = Ranges[(int)k];
+            bool swim=s.modern && s.tactical && k==Infantry;
+            int range = swim ? 2 : k==Plane ? s.Flight : Ranges[(int)k];
             for (int dx = -1; dx <= 1; dx++)
             for (int dy = -1; dy <= 1; dy++)
             {
@@ -136,6 +138,16 @@ namespace Game.Rules
                     if (x < 0 || x >= 11 || y < 0 || y >= 12 || diag && k == Missile && n > 1)
                         break;
                     int p = x + 11 * y;
+                    Ground ground=s.Tile(p);
+                    bool water=Water(p) || Water(prev) || prev/11+p/11==11;
+                    bool waterStart=Water(a.pos) || Water(prev) || a.pos/11+prev/11==11;
+                    if(swim && n==2 && (!water && !waterStart || s.board[p]!=0)) break;
+                    if(k==Navy && ground==Ground.Reef) break;
+                    if(k!=Plane && k!=Navy && ground==Ground.Peak) {
+                        walk=false;
+                        if(k==Artillery || k==Missile) continue;
+                        break;
+                    }
                     Unit b = s.units[s.board[p]];
                     if (k == Plane && (intercepted || Circle(s, p, a.side) != 0))
                     {
@@ -149,7 +161,7 @@ namespace Game.Rules
                     bool defended = k == Plane && Zone(s, p, a.side);
                     bool pass = Cross(k, prev, p);
                     prev = p;
-                    bool stop = CanStop(k, p) && pass;
+                    bool stop = (CanStop(k, p) || swim) && pass;
                     if (k == Navy && !pass)
                         break;
                     bool canWalk = walk && stop && !defended;
@@ -176,6 +188,10 @@ namespace Game.Rules
                             output.Add(new Move(a.id, p, Order.Move));
                         if (b.Alive && walk && pass && !defended && (stop || b.k == Navy) && CanJoin(s, a, b))
                             output.Add(new Move(a.id, p, Order.Join));
+                    }
+                    if (k!=Plane && k!=Navy && (ground==Ground.Hill || ground==Ground.Grove)) {
+                        walk=false;
+                        if(k!=Artillery && k!=Missile) break;
                     }
                     if (defended && s.legacy)
                         break;
@@ -218,6 +234,7 @@ namespace Game.Rules
         public List<Move> Legal(State s)
         {
             var moves = new List<Move>(80);
+            if(s.advanced) s=s.View(s.side);
             if (s.result != Result.Playing)
                 return moves;
             foreach (Unit a in s.units)
@@ -247,7 +264,12 @@ namespace Game.Rules
             s.units[i].hp = 0;
             for (int j = 1; j < 39; j++)
             if (s.units[j].carrier == i)
-                s.units[j].hp = 0;
+                {
+                    if(s.modern && s.tactical && u.k==Base) {
+                        s.units[j].carrier=0;
+                        s.board[u.pos]=j;
+                    } else s.units[j].hp = 0;
+                }
         }
         public State Preview(State original, Move m)
         {
@@ -271,12 +293,18 @@ namespace Game.Rules
                     if (s.units[j].carrier == i)
                         s.used |= 1L << j;
                 }
-                if (m.op == Order.Capture || m.op == Order.Stay)
+                if(s.advanced && t!=0 && s.units[t].side!=a.side && s.Concealed(s.units[t])) {
+                    // A move into an unobserved occupied grove reveals the occupant.
+                    advance=false;
+                    s.units[t].exposed=true;
+                }
+                else if (m.op == Order.Capture || m.op == Order.Stay)
                 {
+                    if(s.advanced && s.Tile(a.pos)==Ground.Grove) s.units[i].exposed=true;
                     bool exchange = a.k == Plane && Zone(s, p, a.side);
-                    s.units[t].hp -= s.tactical ? Math.Max(1, a.Power - Cover(p)) : 100;
+                    s.units[t].hp -= s.tactical ? Math.Max(1, a.Power - s.Shield(p)) : 100;
                     if (s.units[t].hp <= 0)
-                        Remove(s, t);
+                        { Remove(s, t); if(s.board[p]!=0) advance=false; }
                     else
                         advance = false;
                     if (exchange)
@@ -292,7 +320,7 @@ namespace Game.Rules
                     s.units[i].carrier = m.op == Order.Join ? t : 0;
                     if (m.op != Order.Join)
                         s.board[p] = i;
-                    s.units[i].pos = p;
+                    s.units[i].pos = p; s.units[i].exposed=false;
                     for (int j = 1; j < 39; j++)
                     if (s.units[j].carrier == i)
                         s.units[j].pos = p;
@@ -303,6 +331,9 @@ namespace Game.Rules
             {
                 s.side = 1 - s.side;
                 s.turn++;
+                s.Climate();
+                if(s.advanced) for(int i=1;i<s.units.Length;i++)
+                    if(s.units[i].side==s.side) s.units[i].exposed=false;
                 s.steps = 0;
                 s.used = 0;
             }

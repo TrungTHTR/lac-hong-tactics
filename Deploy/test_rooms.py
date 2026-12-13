@@ -87,31 +87,43 @@ def test():
     call("cancel", cancelled)
     seats = []
     call("create",status=400,tactics=True,minimal=True)
-    for mode in range(3):
-        red = call("create", tactics=mode==1, minimal=mode==2, red=0, blue=1)
+    for mode in range(4):
+        red = call("create", tactics=mode in (1,3), advanced=mode==3, minimal=mode==2, red=0, blue=1)
         assert red["links"] == ["https://" + dns + "/"]
         blue = call("join", code=red["code"])
         call("order", blue, 409, frame=0, resign=True)
         call("order", red, 400, frame=0, move=dict(id=1, to=131, op=0))
         move = dict(id=12 if mode==2 else 17, to=61, op=0)
-        assert call("order", red, frame=0, move=move)["move"] == move
+        response = call("order", red, frame=0, move=move)
+        if mode==3:
+            assert response["move"] is None and response["view"]["board"][61]==17
+            assert response["record"]["moves"]==[] and response["visible"]==move
+        else:
+            assert response["move"] == move
         call("order", red, 409, frame=0, move=move)
         seats.append((red,blue,move))
     stop()
     if not docker:
         with sqlite3.connect(Path(folder) / "rooms.sqlite3") as db:
             assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-            assert db.execute("SELECT count(*) FROM rooms").fetchone()[0] == 3
+            assert db.execute("SELECT count(*) FROM rooms").fetchone()[0] == 4
             assert seats[0][0]["key"] not in str(db.execute("SELECT * FROM rooms").fetchall())
         db.close()
     start()
     call("sync", cancelled, 404)
     for mode, (red,blue,move) in enumerate(seats):
-        tactics = mode==1
+        tactics = mode in (1,3)
         call("join", status=409, code=red["code"])
         call("sync", {**red, "key":"bad"}, 401)
-        record = call("sync", blue)["record"]
-        assert record["moves"] == [move] and record["version"]==2
+        restored = call("sync", blue)
+        record = restored["record"]
+        assert record["version"]==3
+        if mode==3:
+            assert record["advanced"] and record["seed"]==red["record"]["seed"]
+            assert record["moves"]==[] and restored["view"]["tiles"]==red["view"]["tiles"]
+            assert restored["view"]["board"][61]==(0 if restored["view"]["tiles"][61]==6 else 17)
+        else:
+            assert record["moves"]==[move]
         assert record["minimal"] == (mode==2) and record["tactics"] == tactics
         if tactics:
             call("order", red, frame=1, move=dict(id=0, to=-1, op=4))
@@ -120,7 +132,30 @@ def test():
     start()
     for red, blue, move in seats:
         assert call("sync", red)["record"]["resign"] == 1
-    print("MagicDNS, all three rules, seat auth, cancellation, orders and resignation survived restarts")
+    # Exercise real hidden contact across network and reconnect, not just the rules view.
+    for _ in range(120):
+        red = call("create", tactics=True, advanced=True)
+        tiles = red["view"]["tiles"]
+        # Militia g5 can enter f6/g6/h6 or f5/h5, none adjacent to Blue.
+        cell = next((p for p in [61,49,51] if tiles[p]==6),None)
+        if cell is None:
+            call("cancel",red)
+            continue
+        blue = call("join",code=red["code"])
+        move = dict(id=17,to=cell,op=0)
+        own = call("order",red,frame=0,move=move)
+        assert own["view"]["board"][cell]==17
+        for frame in [0,-1]:
+            masked = call("sync",blue,frame=frame)
+            assert masked["visible"] is None and masked["move"] is None
+            assert not masked["record"]["moves"]
+            assert masked["view"]["board"][cell]==0 and not masked["view"]["units"][17]["hp"]
+        assert call("order",red,frame=1,resign=True)["record"]["moves"]==[move]
+        print("Forest concealment verified for observer, reconnect and final replay")
+        break
+    else:
+        raise AssertionError("No reachable grove")
+    print("MagicDNS, all four rules, seat auth, cancellation, orders and resignation survived restarts")
 
 
 if not image:

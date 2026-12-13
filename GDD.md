@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-08 · 14/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
+**VN-10 · 14/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -33,12 +33,12 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 | Nhóm | Cõng hoặc tách theo luật | Khóa những thành viên liên quan trong lượt |
 | Hòa | Lặp thế ba lần hoặc hết nước hợp lệ ngoài thế chiếu | Lặp trạng thái ba lần hoặc hết hành động hợp lệ |
 
-**Máu và sát thương** dùng chung cho tất cả quốc gia. Sát thương thực nhận bằng giá trị lớn hơn giữa 1 và sát thương gốc trừ mức che chắn của đích. Đích sống sót giữ nguyên vị trí. Nếu đích bị loại, quân đi chỉ tiến vào khi hành động và địa hình cho phép. Các vị trí che chắn cấp 2 là e5, i5, e8, i8. Cấp 1 gồm d4, d9, g6, g7.
+**Máu và sát thương** dùng chung cho tất cả quốc gia. Sát thương thực nhận bằng giá trị lớn hơn giữa 1 và sát thương gốc trừ mức che chắn của đích. Đích sống sót giữ nguyên vị trí. Nếu đích bị loại, quân đi chỉ tiến vào khi hành động và địa hình cho phép. Trong Chiến thuật cơ bản, các vị trí che chắn cấp 2 là e5, i5, e8, i8. Cấp 1 gồm d4, d9, g6, g7.
 
 | Quân | Số lượng mỗi bên | Máu | Sát thương | Nhận diện mẫu Việt Nam |
 |---|---:|---:|---:|---|
 | Tư lệnh | 1 | 8 | 3 | Mũ kê-pi, cầu vai đỏ, huy hiệu vàng |
-| Sở chỉ huy | 2 | 10 | 0 | Khối kiến trúc hai tầng, cờ và kính tối |
+| Sở chỉ huy | 2 | 12 | 0 | Khối kiến trúc hai tầng, cờ và kính tối |
 | Bộ binh | 2 | 5 | 3 | Mũ xanh ôm đầu, áo dã chiến, ba lô |
 | Dân quân | 1 | 4 | 3 | Mũ rộng vành, khăn đỏ và áo nâu |
 | Công binh | 2 | 5 | 3 | Mũ hổ phách, kính bảo hộ, giáp xanh sẫm |
@@ -51,11 +51,21 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 
 Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa tính điểm chiếm căn cứ.
 
-### Quy ước VN-08
+### VN-10 · Bản ghi phiên bản 3
+
+Chế độ **Chiến thuật nâng cao** giữ 19 quân, 3 lệnh và hai Sở chỉ huy mỗi phe. Không có căn cứ trung lập hay điểm chiếm đóng. Hai chế độ Chiến thuật đều dùng đồn 12 HP. Khi mất đồn, Tư lệnh trú trong đồn giữ máu và chiếm ô cũ. Quân vừa phá đồn không tiến vào ô còn người. Bộ binh đi được trên biển và có thể bơi hai ô ngang dọc nếu hành trình có nước hoặc vượt sông, chỉ tới ô trống khi đi hai ô. Không áp dụng cho bắt quân, cõng và các chế độ khác.
+
+Ván mới bổ sung vùng cấm bay Phòng không bán kính 1 theo [hướng dẫn cộng đồng](https://www.cotulenh.vn/guide), tính tâm và biên như Tên lửa bán kính 2. Hải quân vẫn theo luật đổi quân. Giữ đúng luật gốc cho bản ghi phiên bản 1, 2 và bài tập cũ.
+
+Trong chế độ nâng cao, mỗi nửa bản đồ có 2 đồi, 1 núi, 1 hố, 2 bao cát, 1 tường, 2 rừng và 1 bãi đá ngầm. Tổng che chắn mỗi bên là 8. Kiểm tra kết nối đất và nước, tránh ô xuất quân và cầu. Đồi và rừng dừng bước, núi chặn đường bộ, đá ngầm chặn tàu. Đồi và bao cát giảm 1 sát thương, hố và tường giảm 2. Mỗi vòng Đỏ và Xanh dùng chung thời tiết. Quang 50%, mây 20%, mưa 20%, bão 10%. Tầm bay tương ứng là 4, 4, 3 và 2 ô. Dự báo có thể trùng thời tiết hiện tại. Mã tạo bản đồ và danh sách lệnh tái tạo địa hình cùng thời tiết khi xem lại.
+
+Bộ binh, Dân quân và Công binh đứng riêng trong rừng tự ẩn nếu không có địch trong tám ô kề. Khi tấn công từ rừng, quân lộ đến đầu lượt kế của mình. Đi vào ô có quân ẩn tiêu tốn một lệnh phát hiện và không gây sát thương. Máy chọn lệnh từ trạng thái nhìn thấy. Trong phòng mạng, máy chủ chỉ gửi trạng thái của từng phe và hoạt cảnh công khai, mở lịch sử đầy đủ sau khi ván kết thúc. Khi chơi cùng máy, màn hình chuyển lượt và nhật ký rút gọn bảo vệ góc nhìn khi chơi. File lưu cục bộ vẫn chứa thông tin đầy đủ để tái tạo ván đấu.
+
+### Quy ước lịch sử của VN-08
 
 **Tối giản** dùng luật chiếu và cách kết thúc của Cổ điển. Hàng 1 có Tư lệnh g1. Hàng 2 có Sở chỉ huy f2 và h2, Không quân g2. Hàng 3 có Hải quân b3, Pháo binh d3, Phòng không g3, Tên lửa i3. Xe tăng đặt tại e4 và i4. Hàng 5 lần lượt có Công binh f5, Dân quân g5 và Bộ binh h5. Xanh phản chiếu qua sông.
 
-**Đường bay** có tối đa bốn bước theo tám hướng. Xét lần lượt từng điểm sau điểm xuất phát. Tên lửa đối phương ngoài nhóm tạo vùng tròn gồm tâm và các điểm có dx² + dy² ≤ 4. Bay tới hoặc đi xuyên vùng làm mất máy bay và quân đi cùng ngay ở điểm đầu tiên bị phủ. Không gây sát thương lên mục tiêu và không tạo chiếu qua vùng. Dấu × báo mất quân. Vùng bảo vệ một bước ngang dọc của Phòng không và Hải quân vẫn gây đổi quân khi tấn công tại đó, không chặn ô ở xa. Bản ghi phiên bản 1 giữ giới hạn cũ. Ván mới dùng phiên bản 2 trên cả máy chủ và máy khách.
+**Đường bay** có tối đa bốn bước theo tám hướng. Xét lần lượt từng điểm sau điểm xuất phát. Tên lửa đối phương ngoài nhóm tạo vùng tròn gồm tâm và các điểm có dx² + dy² ≤ 4. Bay tới hoặc đi xuyên vùng làm mất máy bay và quân đi cùng ngay ở điểm đầu tiên bị phủ. Không gây sát thương lên mục tiêu và không tạo chiếu qua vùng. Dấu × báo mất quân. Vùng bảo vệ một bước ngang dọc của Phòng không và Hải quân vẫn gây đổi quân khi tấn công tại đó, không chặn ô ở xa. Bản ghi phiên bản 1 giữ giới hạn cũ. Ván mở bằng VN-08 dùng phiên bản 2 trên cả máy chủ và máy khách.
 
 **Phong Anh hùng** diễn ra khi quân tạo thế chiếu, kể cả quân lộ đường chiếu sau khi một quân khác rời đi. Hai phe cùng thấy cảnh báo và nhật ký. Ngôi sao sáng trong thời gian chiếu. Chiến thuật phong cho quân gây sát thương trực tiếp lên Tư lệnh. Huy hiệu đi cùng mô hình đến hết ván, không thay đổi sức mạnh hay quy tắc hòa. Dựng lại danh hiệu từ lịch sử khi tải hoặc tua.
 

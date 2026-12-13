@@ -4,7 +4,16 @@
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
-## Có gì mới trong VN-08
+## Có gì mới trong VN-10
+
+- Chọn **Chơi mới → Chiến thuật nâng cao** để đấu máy hoặc chơi hai người. Trên trình duyệt, **Chơi qua IP** cũng có lựa chọn này. Cả hai chế độ Chiến thuật đều thắng khi hạ Tư lệnh. Hai Sở chỉ huy mỗi phe vẫn ở vị trí cũ.
+- Bản đồ bất đối xứng thay đổi mỗi trận. Chạm **dự báo** để xem địa hình và các ô đặc biệt. Đồi dừng bước, núi chặn đường bộ, đá ngầm chặn tàu. Tầm bay giảm từ 4 xuống 3 khi mưa và 2 khi bão. Hai phe cùng chịu thời tiết trong một vòng.
+- Biểu tượng ♣ đánh dấu quân mình đang ẩn trong rừng. Bộ binh, Dân quân và Công binh đi riêng có thể ẩn. Quân đứng kề, kể cả đường chéo, phát hiện nhau. Tấn công sẽ làm lộ vị trí. Hai người cùng máy có màn hình chuyển lượt.
+- Trong cả hai chế độ Chiến thuật, Sở chỉ huy có 12 HP. Khi đồn bị phá, Tư lệnh ở lại ô đó với HP hiện tại. Bộ binh có thể lặn xuống biển và đi thêm một ô khi bơi. Tầm bắt vẫn là một ô.
+- Ván mới có vòng cấm bay của Phòng không bán kính 1 ô và Tên lửa 2 ô. Ván đã lưu dùng luật theo phiên bản cũ.
+- Nghe thử 363 câu thoại tổng hợp trong **Phòng trưng bày**. Nhạc nền tự hạ khi quân lên tiếng. [Xem kết quả kiểm thử VN-10](QA/VN10.md).
+
+## Điểm nổi bật của VN-08
 
 - Mở **Luật và video** để xem 9 đoạn ghi trực tiếp từ WebGL, kèm chú thích tiếng Việt, bảng thông số và ảnh của 11 loại quân.
 - Chọn **Tối giản** trong Chơi mới hoặc Chơi qua IP. Mỗi bên có 13 quân, đủ 11 loại. Vẫn áp dụng luật chiếu của Cổ điển.
@@ -94,7 +103,7 @@ Bản Linux ARM64 chạy Docker trên VPS, dùng Tailscale Serve để cung cấ
 - Luật cộng đồng tham khảo từ [bài cơ bản](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide). Danh hiệu Anh hùng chỉ thay đổi tạo hình. Chưa tính điểm chiếm Sở chỉ huy.
 - Cổ điển dùng một lệnh mỗi lượt. Bắt Tư lệnh hoặc chiếu hết để thắng. Khi có nhiều cách bắt, chọn tiến vào hoặc đứng tại chỗ. Chọn nhóm quân, sau đó chọn quân thành viên để tách. Tư lệnh trong nhóm được che mặt.
 - Chiến thuật dùng tối đa ba lệnh cho ba quân, có thể kết thúc sau lệnh đầu. Quân chở và thành viên liên quan không thể lặp hành động trong lượt. Không áp dụng chiếu. Mất Tư lệnh là thua.
-- Che chắn cố định giảm 1 hoặc 2 máu sát thương, tối thiểu còn 1. Nếu quân đích sống sót, quân đánh giữ nguyên vị trí. Ván hòa nếu cùng trạng thái xuất hiện ba lần hoặc hết nước hợp lệ ngoài thế chiếu. Hai bên dùng cùng chỉ số.
+- Che chắn giảm 1 hoặc 2 máu sát thương, tối thiểu còn 1. Nếu quân đích sống sót, quân đánh giữ nguyên vị trí. Ván hòa nếu cùng trạng thái xuất hiện ba lần hoặc hết nước hợp lệ ngoài thế chiếu. Hai bên dùng cùng chỉ số.
 - Một số tình huống không có mô tả chi tiết trong bài cơ bản được quy định trong mã trò chơi, gồm tương tác địa hình hỗn hợp, nhóm quân, vùng cấm, cách tính lặp thế và hòa. Đây là biến thể thử nghiệm độc lập.
 
 ## Xem thử hiệu ứng

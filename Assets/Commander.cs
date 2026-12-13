@@ -87,6 +87,19 @@ namespace Game.Presentation
         Renderer[][] lods = new Renderer[39][];
         List<GameObject> markers = new List<GameObject>();
         State S => game.frames[frame];
+        int Viewer => mode==3 ? -1 : remote || !game.data.local ? game.data.human : S.side;
+        bool Hidden(State s, Unit u) => Viewer>=0 && s.result==0 && u.side!=Viewer && s.Concealed(u);
+        [Serializable] class Seat { public Record record; public State view; public int count; public Move order; }
+        bool remote;
+        int serverFrame;
+        void SetSeat(Seat seat) {
+            remote=seat!=null;
+            if(!remote) return;
+            game.data=seat.record;
+            game.frames.Clear(); game.frames.Add(seat.view);
+            serverFrame=seat.count;
+            frame=selected=0;
+        }
         bool pause, busy, skip, loading;
         bool Cpu => mode == 1 && !game.data.local && S.side != game.data.human && S.result == 0;
         float[] xy = new float[264];
@@ -114,6 +127,7 @@ namespace Game.Presentation
             field.studio.SetActive(false);
             field.lines.SetActive(false);
             field.cover.SetActive(false);
+            field.Landscape(null);
             Emit("ready");
         }
         readonly Dictionary<int,Material[]> fabrics = new Dictionary<int,Material[]>();
@@ -166,7 +180,7 @@ namespace Game.Presentation
                 packs.Remove(key);
             }
         }
-        IEnumerator Begin(Record record, bool replay)
+        IEnumerator Begin(Record record, bool replay, Seat seat=null)
         {
             Match next;
             try
@@ -191,9 +205,11 @@ namespace Game.Presentation
             game = next;
             mode = replay ? 3 : 1;
             frame = replay ? 0 : game.frames.Count - 1;
+            SetSeat(seat);
             field.world.SetActive(true);
             field.studio.SetActive(false);
-            field.cover.SetActive(S.tactical);
+            field.cover.SetActive(S.tactical && !S.advanced);
+            field.Landscape(S);
             pause = busy = false;
             selected = 0;
             ResetCam();
@@ -323,10 +339,11 @@ namespace Game.Presentation
         }
         void Draw()
         {
+            field.Weather(S);
             UnloadModels();
             foreach (var u in S.units)
             {
-                if (!u.Alive || u.carrier != 0)
+                if (!u.Alive || u.carrier != 0 || Hidden(S,u))
                 {
                     if (views[u.id])
                     {
@@ -376,10 +393,10 @@ namespace Game.Presentation
                 d[j] = S.units[t].hp - n.units[t].hp;
                 l[j] = n.units[m.id].Alive ? 0 : 1;
             }
-            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = S, data = game.data, moves = choices.ToArray(), damage = d, loss = l,
+            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = Viewer<0 ? S : S.View(Viewer), data = game.data, moves = choices.ToArray(), damage = d, loss = l,
                 checks = game.frames.Take(frame+1).Select((s,i)=>s.check ? i : -1).Where(i=>i>=1).ToArray(),
                 promotions = S.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
-                frame = frame, sel = selected, ai = Cpu, goal = goal.to, source = S.units[goal.id].pos }));
+                frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, source = S.units[goal.id].pos }));
         }
         void Choose(int id)
         {
@@ -518,7 +535,9 @@ namespace Game.Presentation
             var rest = hit ? other.transform.rotation : Quaternion.identity;
             Level(id, 0);
             if (hit) Level(victim, 0);
-            bool river=!demo && advance && !jet && from.z*to.z<0;
+            bool swim=!demo && advance && actor==Kind.Infantry && S.modern && S.tactical &&
+                (from.x<=-3 || to.x<=-3 || from.z*to.z<0 || Stats.Water(S.units[id].pos));
+            bool river=!demo && advance && !jet && (swim || from.z*to.z<0);
             bool bridge=river && Mathf.Abs(from.x-to.x)<.02f && (Mathf.Abs(from.x)<.02f || Mathf.Abs(from.x-2)<.02f);
             float time = 0;
             float duration = demo ? 3.55f : zoom ? 2.92f : hit ? 1.18f : stride ? .98f : .64f;
@@ -547,7 +566,7 @@ namespace Game.Presentation
                 g.transform.rotation = Quaternion.Slerp(initial,orientation,Ease(time,0,.175f)) * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
                 if(river)
                 {
-                    float dip=Mathf.Clamp01(1-Mathf.Abs(g.transform.position.z)*1.8f);
+                    float dip=swim && !bridge ? 3.7f*Mathf.Sin(Mathf.PI*progress) : Mathf.Clamp01(1-Mathf.Abs(g.transform.position.z)*1.8f);
                     g.transform.position+=Vector3.up*(dip*(bridge?.11f:-.088f));
                     g.transform.rotation*=Quaternion.Euler(dip*6*Mathf.Sin(time*9),0,dip*4*Mathf.Cos(time*11));
                 }
@@ -676,7 +695,7 @@ namespace Game.Presentation
             if (g.activeSelf && !engines[id].body) Pose(g,stride?"Idle":"Travel",0);
         }
 
-        IEnumerator Act(Move m)
+        IEnumerator Act(Move m, Seat seat=null)
         {
             busy = true;
             skip = false;
@@ -691,14 +710,16 @@ namespace Game.Presentation
             selected = 0;
             choices.Clear();
             var before = S;
-            game.Play(m);
+            if(seat==null) game.Play(m);
+            else { game.frames.Add(seat.view); serverFrame=seat.count; }
             frame++;
             if (game.data.lesson >= 0)
                 S.result = Result.Red;
             Emit("animate");
-            if (game.data.lesson < 0)
+            if (seat==null && game.data.lesson < 0)
                 Dispatch(JsonUtility.ToJson(new Info { type = "save", data = game.data }));
-            if (m.op != Order.End)
+            if (m.op != Order.End && !Hidden(before,before.units[m.id]) && !Hidden(S,S.units[m.id]) &&
+                !(S.advanced && m.op==Order.Move && before.board[m.to]!=0))
             {
                 var a = before.units[m.id];
                 int victim = before.board[m.to];
@@ -747,7 +768,7 @@ namespace Game.Presentation
             int lv = game.data.level;
             var search = new Search(game.rules, game.data.moves.Count * 17 + 83);
             foreach (var f in game.frames)
-                search.Seen.Add(f.Key());
+                search.Seen.Add(f.View(S.side).Key());
             float stamp = Time.realtimeSinceStartup;
             foreach (var _ in search.Think(S, lv, new[] { 500, 1000, 2550 }[lv]))
             {
@@ -794,6 +815,18 @@ namespace Game.Presentation
                 if (cmd == "home")
                 {
                     Home();
+                    return;
+                }
+                if(cmd=="seat") {
+                    var seat=JsonUtility.FromJson<Seat>(arg);
+                    if(!remote || mode!=1 || game.data.seed!=seat.record.seed)
+                        StartCoroutine(Begin(seat.record,false,seat));
+                    else if(seat.count==serverFrame+1 && seat.order.id>0 && S.units[seat.order.id].Alive) {
+                        var lastVisible=S; game.frames.Clear(); game.frames.Add(lastVisible);
+                        frame=0;
+                        StartCoroutine(Act(seat.order,seat));
+                    }
+                    else { SetSeat(seat); Draw(); Notify(); }
                     return;
                 }
                 if (cmd == "new" || cmd == "replay")

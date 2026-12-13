@@ -1,0 +1,65 @@
+{
+  "voice": {
+    "unique": 363,
+    "shortest": 0.66,
+    "longest": 2.54,
+    "medianRmsDb": -13.02,
+    "lowestRmsDb": -13.88,
+    "peakDb": -0.15
+  },
+  "score": {
+    "unique": 7,
+    "shortest": 6.0,
+    "longest": 20.0
+  },
+  "portraits": 11,
+  "lessons": [
+    {
+      "index": 0,
+      "seconds": 10.3,
+      "bytes": 1726664
+    },
+    {
+      "index": 1,
+      "seconds": 6.7,
+      "bytes": 1088388
+    },
+    {
+      "index": 2,
+      "seconds": 10.7,
+      "bytes": 2048987
+    },
+    {
+      "index": 3,
+      "seconds": 11.3,
+      "bytes": 2011863
+    },
+    {
+      "index": 4,
+      "seconds": 8.7,
+      "bytes": 1415226
+    },
+    {
+      "index": 5,
+      "seconds": 7.0,
+      "bytes": 1166262
+    },
+    {
+      "index": 6,
+      "seconds": 8.7,
+      "bytes": 1506303
+    },
+    {
+      "index": 7,
+      "seconds": 13.3,
+      "bytes": 2373800
+    },
+    {
+      "index": 8,
+      "seconds": 6.3,
+      "bytes": 1015617
+    }
+  ],
+  "LacHong-Android-Preview.apk": "e99c734a6b026bb77e19e438aea7a5dbca105ba1aea0f2bc4de6d7166b5459ad",
+  "LacHong-Windows-x64-Preview.zip": "d4f072540a3e7c44ba368eb15ba1bb25faf62778ec4e3f19cc002a1514bfd778"
+}

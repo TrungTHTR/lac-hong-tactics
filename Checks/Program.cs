@@ -24,6 +24,7 @@ class Tests
     }
     static void Main()
     {
+        VN10.Run();
         Positions.Run();
         if (Environment.GetEnvironmentVariable("POSITIONS_ONLY")=="1") return;
         for (int i = 0; i < 20; i++)
@@ -94,13 +95,13 @@ class Tests
                 Check(r.Legal(s).Exists(m => m.Same(ai.Best)), "AI");
             }
             }
-        foreach (var (t,minimal) in new[]{(false,false),(true,false),(false,true)})
+        foreach (var (t,minimal,advanced) in new[]{(true,false,true),(true,false,false),(false,false,false),(false,true,false)})
         {
             int[] results = new int[4];
             Record shortestWin = null;
             Parallel.For(0, 100, new ParallelOptions { MaxDegreeOfParallelism = 3 }, index =>
             {
-                var game = new Match(new Record { tactics = t, minimal = minimal });
+                var game = new Match(new Record { version=3, advanced=advanced, seed=advanced?index+1:0, tactics = t, minimal = minimal });
                 var ai = new Search(game.rules, index * 19 + 4);
                 for (int i = 0; i < 1200 && game.S.result == 0; i++)
                 {
@@ -120,6 +121,7 @@ class Tests
                     if (u.Alive)
                         Check(game.S.board[u.pos] == (u.carrier > 0 ? u.carrier : u.id), "map mismatch");
                 }
+                Check(new Match(game.data).S.Key()==game.S.Key(),"restore");
                 lock (results)
                 {
                     results[(int)game.S.result]++;
@@ -128,12 +130,12 @@ class Tests
                         shortestWin = game.data;
                 }
             });
-            Console.WriteLine($"tactics={t}, minimal={minimal}, unfinished/red/blue/draw {string.Join(",", results)}");
+            Console.WriteLine($"advanced={advanced}, tactics={t}, minimal={minimal}, unfinished/red/blue/draw {string.Join(",", results)}");
             Check(results[0] == 0, "limit");
             if (shortestWin != null && Environment.GetEnvironmentVariable("WRITE_REPLAYS")=="1")
             {
                 System.IO.Directory.CreateDirectory("QA/samples");
-                string name=t?"tactical":minimal?"minimal":"classic";
+                string name=advanced?"advanced":t?"tactical":minimal?"minimal":"classic";
                 var restored=new Match(shortestWin);
                 Check(restored.S.result!=Result.Playing,"nonterminal sample");
                 System.IO.File.WriteAllText($"QA/samples/{name}.json",System.Text.Json.JsonSerializer.Serialize(

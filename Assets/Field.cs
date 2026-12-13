@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace Game.Presentation
 {
-    public class Field
+    public partial class Field
     {
         public Camera cam;
         public Material skin, vietnam, uniform;
@@ -15,7 +15,7 @@ namespace Game.Presentation
         public Vector3 focus = new Vector3(0, 0, .1f);
         public float yaw, pitch = 54, distance = 20;
         public bool grid;
-        public static Vector3 Pos(int p) => new Vector3(p % 11 - 5, .055f, p / 11 - 5.5f);
+        public static Vector3 Pos(int p) => new Vector3(p % 11 - 5, .055f + (p>=0 && p<132 ? rise[p] : 0), p / 11 - 5.5f);
         public Material Paint(Color color)
         {
             Material m = new Material(Resources.Load<Material>("Field"));

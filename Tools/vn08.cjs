@@ -66,7 +66,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
    await go("launch(info.data,true)");await wait("screenName==='replay' && info.frame===0");
    await go("cmd('seek 3')");await wait("state.check && document.querySelector('.medal.active')");
    await go("cmd('seek 2')");await wait("!state.check && !document.querySelector('.medal')");
-   await go("home()");await wait("!state");await go("launch({...fresh(),local:true})");await wait("state&&info.frame===0");
+   await go("home()");await wait("!state");await go("launch({...fresh(),version:2,local:true})");await wait("state&&info.frame===0");
    await order("e2","e6");await order("k8","k7");await at("e6");
    await wait("info.sel && document.querySelector('#zones polygon') && document.querySelector('.risk')");
    await at("e9");

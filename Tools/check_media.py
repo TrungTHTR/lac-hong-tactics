@@ -1,4 +1,4 @@
-"""Validate all locally shipped VN-08 media, no network requests."""
+"""Validate all locally shipped game media, no network requests."""
 from pathlib import Path
 import hashlib, json, sys
 import numpy as np
@@ -18,14 +18,21 @@ def check():
         assert len(files)==(363 if group=="voice" else 7)
         hashes=set()
         durations=[]
+        levels=[]; peaks=[]
         for f in files:
             data,sr=sf.read(f)
             assert np.isfinite(data).all() and .015<np.std(data)<.51,f
             assert len(data)/sr>.38 and (len(data)/sr<6 or group=="score"),f
+            levels.append(20*np.log10(np.std(data)))
+            peaks.append(20*np.log10(np.abs(data).max()))
             hashes.add(hashlib.sha256(data.tobytes()).hexdigest())
             durations.append(len(data)/sr)
         assert len(hashes)==len(files)
         report[group]=dict(unique=len(hashes),shortest=round(min(durations),2),longest=round(max(durations),2))
+        if group=="voice":
+            assert max(peaks)<0 and min(levels)>-16
+            report[group].update(medianRmsDb=round(float(np.median(levels)),2),
+                                 lowestRmsDb=round(float(min(levels)),2),peakDb=round(float(max(peaks)),2))
     media=web/"academy"
     for k in range(11):
         with Image.open(media/f"unit-{k}.jpg") as im:

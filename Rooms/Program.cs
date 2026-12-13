@@ -134,10 +134,10 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
         int side = 0;
         Room room;
         if (q.Action == "create") {
-            if ((q.Minimal && q.Tactics) || rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
+            if ((q.Advanced && !q.Tactics) || (q.Minimal && q.Tactics) || rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
                 return Results.BadRequest();
             do { code = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)); } while (rooms.ContainsKey(code));
-            room = rooms[code] = new Room(new Record {local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
+            room = rooms[code] = new Room(new Record {version=3, advanced=q.Advanced, seed=q.Advanced ? RandomNumberGenerator.GetInt32(1,int.MaxValue) : 0, local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
             key = Room.Key();
             room.Keys[0] = Room.Hash(key);
         } else {
@@ -183,13 +183,24 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
         }
         var data = room.Game.data;
         bool snapshot = q.Frame < 0 || q.Frame > data.moves.Count || q.Action is "join" or "create";
+        bool privateBoard=data.advanced && room.Game.S.result==Result.Playing;
+        if(data.advanced && (q.Frame!=data.moves.Count || !privateBoard)) snapshot=true;
+        Move? visible=null;
+        if(privateBoard && q.Frame>=0 && q.Frame==data.moves.Count-1) {
+            var last=data.moves[q.Frame];
+            var prev=room.Game.frames[q.Frame];
+            if(last.id>0 && (prev.side==side || (!prev.Concealed(prev.units[last.id]) &&
+                !room.Game.S.Concealed(room.Game.S.units[last.id]))) &&
+                !(last.op==Order.Move && prev.board[last.to]!=0)) visible=last;
+        }
         Move? move = !snapshot && q.Frame < data.moves.Count ? data.moves[q.Frame] : null;
         return Results.Json(new {
             code, side, key, paired = room.Keys[1] != null,
             online = now - room.Seen[1-side] < TimeSpan.FromSeconds(20),
             links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? inviteUrls : null,
-            record = snapshot ? new Record { local=true, version=data.version, minimal=data.minimal, tactics=data.tactics, red=data.red, blue=data.blue,
-                moves=new(data.moves), resign=data.resign } : null,
+            visible, view=privateBoard && snapshot ? room.Game.S.View(side) : null,
+            record = snapshot ? new Record { local=true, advanced=data.advanced, seed=data.seed, human=side, version=data.version, minimal=data.minimal, tactics=data.tactics, red=data.red, blue=data.blue,
+                moves=privateBoard ? new() : new(data.moves), resign=data.resign } : null,
             count=data.moves.Count, move, data.resign
         });
     }
@@ -197,7 +208,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
 app.Run();
 
 record Request(string Action, string Code, string Key, int Frame, int Red, int Blue,
-               bool Tactics, Move? Move, bool Resign, bool Minimal=false);
+               bool Tactics, Move? Move, bool Resign, bool Minimal=false, bool Advanced=false);
 sealed class Room(Record record) {
     public readonly string[] Keys = new string[2];
     public readonly DateTime[] Seen = new DateTime[2];

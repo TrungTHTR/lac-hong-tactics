@@ -20,12 +20,18 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
   const a = await launch("chrome"), b = await launch("msedge");
   const both = async n => {
     await Promise.all([board(a,n),board(b,n)]);
-    assert.deepEqual(await a.evaluate(()=>state), await b.evaluate(()=>state));
+    const left=await a.evaluate(()=>state), right=await b.evaluate(()=>state);
+    if(left.advanced) {
+      assert.deepEqual(left.tiles,right.tiles);
+      assert.equal(left.turn,right.turn);
+      assert.equal(left.weather,right.weather);
+      if(n===1) assert.equal(right.board[61],right.tiles[61]===6?0:17);
+    } else assert.deepEqual(left,right);
   };
   try {
     await open(a,url);
-    for (const mode of (process.env.LH_ONLY_MINIMAL?[2]:[0,1,2])) {
-      const tactical=mode===1;
+    for (const mode of (process.env.LH_ADVANCED?[3]:process.env.LH_ONLY_MINIMAL?[2]:[0,1,2,3])) {
+      const tactical=mode===1||mode===3;
       await click(a,"Chơi qua IP");
       await a.locator("select").first().selectOption(String(mode));
       await click(a,"Tạo phòng");
@@ -34,7 +40,7 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       const link = (await a.locator(".invite").evaluateAll(items => items.map(i=>i.value)))
           .find(link=>link.startsWith(process.argv[3] || "http://"));
       if (process.argv[3]) assert.equal(link,process.argv[3]+"?room="+code);
-      if (!tactical) await open(b,link || url+"?room="+code);
+      if (!tactical || mode===3) await open(b,link || url+"?room="+code);
       else {
         await click(b,"Chơi qua IP");
         await b.locator("#room-code").fill(code.toLowerCase());
@@ -68,15 +74,15 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
         await both(2);
       }
       console.log("Order synchronized");
-      if (!tactical) {
+      if (!tactical || mode===3) {
         await b.reload();
         await wait(b,"ready && unity");
         if (!await b.locator("#room-code").count()) await click(b,"Chơi qua IP");
         await click(b,"Trở lại phòng "+code);
-        await both(1);
+        await both(tactical?2:1);
         console.log("Seat restored");
       }
-      await at(b,mode===2?83:79).click();
+      await at(b,mode===2?83:mode===3?83:79).click();
       await wait(b,"info.sel>0");
       await b.evaluate(()=>cmd("play 0"));
       await both(tactical ? 3 : 2);
@@ -85,7 +91,7 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       await click(active,"Đầu hàng");
       await click(active,"Xác nhận");
       for (const p of [a,b]) {
-        await wait(p,"state.result && !room");
+        await wait(p,"state?.result && !room");
         assert.equal(await p.evaluate(()=>state.result),tactical?1:2);
         await click(p,"Về menu");
         await wait(p,"!state && screenName==='menu'");
