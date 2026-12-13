@@ -1,4 +1,7 @@
 "use strict";
+const packaged = ["appassets.androidplatform.net","lachong.example"].includes(location.hostname);
+const handheld = location.hostname === "appassets.androidplatform.net" || matchMedia("(pointer: coarse)").matches;
+if (handheld) document.documentElement.classList.add("touch");
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   dialog = $("#dialog"),
@@ -22,7 +25,7 @@ let unity,
 const options = Object.assign(
   {
     en: false,
-    quality: 2,
+    quality: handheld ? 0 : 2,
     speed: 1,
     grid: true,
     cinema: true,
@@ -86,7 +89,8 @@ const crest = `<svg viewBox="0 0 60 60" class="crest" fill="none" stroke="curren
 const btn = (text, action, cls = "", key = "") =>
   `<button class="${cls}" onclick="${action}">${key ? icon(key) : ""}${text}</button>`;
 const ib = (key, text, action) =>
-  `<button title="${text}" aria-label="${text}" onclick="${action}">${icon(key)}</button>`;
+  key === "full" && handheld ? "" :
+    `<button title="${text}" aria-label="${text}" onclick="${action}">${icon(key)}</button>`;
 const select = (title, arr, value, act) =>
   `<label class="field"><small>${title}</small><select onchange="${act}">${arr.map((x, i) => `<option value="${i}" ${i === value ? "selected" : ""}>${x}</option>`).join("")}</select></label>`;
 const esc = (s) =>
@@ -227,7 +231,7 @@ function menu() {
          resume ? "" : "primary",
          resume ? "plus" : "play",
        ) +
-       btn(t("Chơi qua IP", "Play over IP"), "roomLobby()", "", "network") +
+       (packaged ? "" : btn(t("Chơi qua IP", "Play over IP"), "roomLobby()", "", "network")) +
        btn(t("Huấn luyện", "Training"), "lessons(0)", "", "study") +
        btn(t("Giải thế cờ", "Puzzles"), "lessons(8)", "", "puzzle") +
        btn(t("Phòng trưng bày", "3D gallery"), "showGallery()", "", "cube") +
@@ -239,7 +243,7 @@ function menu() {
        ) +
        btn(t("Sổ tay luật chơi", "Field manual"), "manual()", "", "book")
  }
- </nav></div><footer><i></i>${t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 01</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 07</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -272,6 +276,7 @@ function setup() {
  <div class="row">${select(sides()[0], countries(), config.red, "config.red=+this.value") + select(sides()[1], countries(), config.blue, "config.blue=+this.value")}</div>
  ${config.local ? "" : select(t("Phe của bạn", "Your side"), sides(), config.human, "config.human=+this.value")}
  ${btn(t("Bắt đầu trận", "Start match"), "launch(config)", "primary", "play")}`,
+    "match-options",
   );
 }
 function launch(data, replay = false) {
@@ -451,6 +456,7 @@ function manualSave(i) {
   toast(t("Đã lưu", "Saved"));
 }
 function exportSave(data) {
+  if (packaged && window.LocalSave) return window.LocalSave.save(JSON.stringify(data));
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(data)], { type: "application/json" }),
@@ -558,7 +564,7 @@ function target(cell) {
       );
     })
     .join("");
-  modal(name + " " + coordinate(cell), text, "narrow");
+  modal((name || (handheld ? t("Đến","To") : "")) + " " + coordinate(cell), text, "narrow");
 }
 function hint() {
   toast(
@@ -687,7 +693,7 @@ function hud() {
  <div class="hint">${inspectId ? "" : t("Chọn điểm sáng để xem lệnh.", "Select a highlighted point to preview.")}</div>`
      : `<p>${r ? t("Dùng mũi tên để xem từng lệnh.", "Use arrows to step through orders.") : t("Chọn quân trên bản đồ để xem nước đi.", "Choose a unit to see its moves.")}</p>`
  }
- <hr><span class="hint">${t("Kéo để xoay · Chuột phải để dịch chuyển · Cuộn để zoom", "Drag to orbit · Right-drag to pan · Scroll to zoom")}</span></section>
+ <hr><span class="hint">${handheld ? t("Kéo để xoay. Dùng hai ngón để dịch và thu phóng.", "Drag to orbit. Use two fingers to pan and zoom.") : t("Kéo để xoay · Chuột phải để dịch chuyển · Cuộn để zoom", "Drag to orbit · Right-drag to pan · Scroll to zoom")}</span></section>
  ${
    l < 0
      ? `<section class="panel right"><small>${t("Nhật ký", "Orders")}</small><hr><div class="history">${
@@ -757,6 +763,8 @@ window.delta = (msg) => {
       }
       dialog.innerHTML = "";
       if (track !== "match") musicFor("match");
+      if (handheld && turn === -1 && innerWidth/innerHeight>1.72)
+        setTimeout(()=>cmd("zoom -1.45"),0);
       if (turn !== state.turn) {
         sound(11, state.check ? 0 : 2);
         turn = state.turn;
@@ -835,13 +843,13 @@ async function boot() {
       unity = await createUnityInstance(
         canvas,
         {
-          dataUrl: "Build/Build.data.gz",
-          frameworkUrl: "Build/Build.framework.js.gz",
-          codeUrl: "Build/Build.wasm.gz",
+          dataUrl: "Build/Build.data" + (packaged ? "" : ".gz"),
+          frameworkUrl: "Build/Build.framework.js" + (packaged ? "" : ".gz"),
+          codeUrl: "Build/Build.wasm" + (packaged ? "" : ".gz"),
           companyName: "Delta",
           productName: "Lac Hong",
           productVersion: "0.1", autoSyncPersistentDataPath: true,
-          devicePixelRatio: Math.min(devicePixelRatio, 1.5),
+          devicePixelRatio: Math.min(devicePixelRatio, handheld ? Math.max(1,Math.min(1.65,1280/innerWidth)) : 1.5),
         },
         (n) => {
           progress = Math.round(n * 100);

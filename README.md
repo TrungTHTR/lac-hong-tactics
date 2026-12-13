@@ -4,6 +4,15 @@
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
+## Chơi thử Android và Windows
+
+[Tải bản VN-07 Preview trên GitHub](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn07-preview-1) · [Hướng dẫn build và kiểm thử](Players/README.md)
+
+- **Android** · Cài `LacHong-Android-Preview.apk` trên Android 10 trở lên. Xoay ngang màn hình, chạm quân và điểm đến rồi xác nhận. Kéo một ngón để xoay, dùng hai ngón để dịch và thu phóng.
+- **Windows x64** · Giải nén toàn bộ `LacHong-Windows-x64-Preview.zip`, giữ thư mục Game bên cạnh LacHong.exe rồi mở game. Cần Edge WebView2 Runtime.
+
+Hai bản thử chạy WebGL ngoại tuyến, hỗ trợ AI và hai người cùng máy. Đã thử trên Android 15 giả lập và Windows x64. Chưa kiểm tra trên điện thoại thật. Hướng dẫn máy chủ bên dưới dành cho bản trình duyệt.
+
 ## Bắt đầu nhanh
 
 Dùng Chrome hoặc Edge trên máy tính. Nếu nhận bản ZIP Windows x64, giải nén toàn bộ rồi chọn một cách chạy bên dưới. Nếu vừa clone repo, hãy [build WebGL từ mã nguồn](#phát-triển-từ-mã-nguồn) trước. GitHub lưu dự án riêng tư. Với bản chạy tại máy, giữ máy chủ hoạt động trong suốt trận. Để phục vụ game từ VPS, xem [triển khai Oracle Singapore](#máy-chủ-oracle-singapore).

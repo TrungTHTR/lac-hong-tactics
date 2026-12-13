@@ -8,6 +8,9 @@
 *.csproj
 !Checks/*.csproj
 !Rooms/*.csproj
+!Players/Windows/*.csproj
+/Players/Windows/bin/
+/Players/Windows/obj/
 *.sln*
 *.blend1
 Checks/bin/

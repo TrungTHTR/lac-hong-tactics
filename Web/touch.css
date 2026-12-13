@@ -1,0 +1,91 @@
+.touch { -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
+.touch #game,.touch #labels,.touch #labels button { touch-action:none }
+.touch button,.touch select {touch-action:manipulation;min-height:44px;}
+.touch button:active {filter:brightness(1.3)}
+.touch .card,.touch .panel,.touch .scene {overscroll-behavior:contain}
+.touch .card {max-height:94dvh;padding:16px 18px;gap:10px;}
+.touch .card .split:first-child {position:sticky;top:-16px;background:#132b35;z-index:2;padding:5px 0}
+.touch .card h2 {font-size:1.48em}
+.touch .card .split button,.touch .tools button {min-width:44px;padding:9px}
+.touch .card label.split {min-height:40px}
+.touch .card input[type=checkbox] {height:22px;width:22px}
+.touch .card input[type=range] {height:32px;width:45%}
+.touch .card select {min-width:0;padding:.45em}
+.touch .field {min-width:0}
+.touch .levels button {padding:.65em}
+.touch .hero {left:4vw;top:49%;max-width:92vw}
+.touch .mast {top:3vh;left:4vw;font-size:clamp(9px,2.5vh,14px)}
+.touch .tools {right:3vw;top:3vh}
+.touch .hero h1 {font-size:min(8.5vw,12vh)}
+.touch .subtitle {margin:.3em 0 3vh;font-size:clamp(9px,2.3vh,13px)}
+.touch nav {display:grid;grid-template-columns:1fr 1fr;width:min(65vw,510px);gap:5px;font-size:clamp(13px,3.3vh,16px)}
+.touch nav :is(.split,.meter) {grid-column:1/-1}
+.touch nav button {margin:0;padding:.5em .8em;min-height:clamp(42px,11vh,56px);gap:.65em;background:#071b24de;border:1px solid #b4dbdf38}
+.touch nav button.primary {background:linear-gradient(100deg,#f6d7a1,#d8aa67)}
+.touch footer {bottom:1vh;left:4vw;right:3vw;font-size:12px}
+.touch .bar {height:44px;padding:0 7px;font-size:clamp(11px,1.7vw,15px);gap:3px}
+.touch .bar>div {display:flex;align-items:center;gap:6px}
+.touch .bar button,.touch .controls button {padding:6px 9px;font-size:13px;min-width:44px;}
+.touch .bar button:not(.primary) {background:transparent;border:0}
+.touch .bar svg,.touch .controls svg {height:20px;width:20px}
+.touch .panel:not(.studio) {top:54px;width:clamp(122px,20vw,214px);padding:10px;font-size:clamp(12px,1.6vw,15px);max-height:calc(100dvh - 66px);gap:7px}
+.touch .panel.left {left:8px}
+.touch .panel.right {right:8px;max-height:calc(100dvh - 142px)}
+.touch .panel hr {margin:.4em 0}
+.touch .panel .hint {font-size:.92em}
+.touch .panel .row {flex-wrap:wrap;gap:4px}
+.touch .panel button {font-size:13px;padding:5px 8px}
+.touch .panel.studio {left:8px;width:min(30vw,280px);max-height:96dvh;gap:8px;padding:10px;font-size:13px}
+.touch .controls {bottom:6px;gap:4px;padding:3px;max-width:99vw}
+.touch #labels button {min-height:0}
+.touch #labels .axis {font-size:10px}
+.touch #labels .unit-name {display:none}
+.touch .panel.left h3 {color:var(--gold)}
+.touch .match-options.card {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,850px);
+  align-items:center;gap:9px 20px;padding:12px 18px;
+}
+.touch .match-options.card>.split:first-child {position:static;grid-column:1/-1;padding:0;background:none}
+.touch .match-options>.row:nth-child(2) {grid-area:2/1}
+.touch .match-options>p {grid-area:2/2;font-size:.95em}
+.touch .match-options>.row:nth-child(3) {grid-area:3/1}
+.touch .match-options>.row:nth-child(5) {grid-area:3/2}
+.touch .match-options>button {grid-column:2;align-self:end}
+.touch .match-options select,.touch .match-options button {padding:7px 8px}
+.touch .match-options label {gap:3px}
+.touch .controls:has(>button:nth-child(5):last-child) {
+  width:calc(100% - 16px);background:transparent;pointer-events:none;bottom:5px
+}
+.touch .controls:has(>button:nth-child(5):last-child) button {pointer-events:auto;background:#102733f5}
+.touch .controls:has(>button:nth-child(5):last-child) button:nth-child(4){margin-left:auto}
+.touch .panel.left {max-height:calc(100dvh - 112px)}
+.touch .card:not(.match-options)>.split:first-child {margin-top:-7px}
+.touch .history {overflow-wrap:anywhere}
+@media (max-height:560px) {
+  .touch #labels button.piece {width:19px;height:16px;min-width:0;}
+  .touch #labels .dot {font-size:10px;padding:2px}
+  .touch #labels .hp {height:2px}
+  .touch #labels sub {font-size:8px;background:#07161eab}
+  .touch #labels .riders {font-size:9px}
+  .touch .controls {bottom:3px}
+  .touch .panel:not(.studio) {padding:8px}
+  .touch .panel.right {max-height:calc(100dvh - 112px)}
+  .touch .bar .controls2 b {display:none}
+  .touch .panel.studio h2 {display:none}
+  .touch .studio select {padding:5px;}
+  .touch .hero {top:50%}
+}
+@media (max-width:690px),(max-height:360px) {
+  .touch .hero h1 {font-size:32px}
+  .touch .hero .subtitle,.touch .mast {display:none}
+  .touch nav {margin-top:8px;width:min(78vw,500px)}
+  .touch nav button {min-height:39px}
+  .touch .bar small {font-size:9px}
+  .touch .controls {font-size:11px}
+  .touch .controls button {font-size:11px;padding:5px}
+  .touch .panel.left {left:3px}
+  .touch .panel.right {right:3px}
+}
+@media (orientation:portrait) {
+  .touch body:after {content:"Xoay ngang màn hình · Rotate to landscape";position:fixed;inset:0;background:#081921;color:#efd098;display:grid;place-items:center;z-index:100;font-weight:600}
+}
