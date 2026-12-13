@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-07 · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
+**VN-07 · 13/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
 
@@ -8,18 +8,18 @@ Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Ng
 
 - Người mới có thể chọn quân, hiểu vì sao một đích được phép và xem kết quả trước khi ra lệnh.
 - Người chơi thường xuyên nhìn được tình thế từ xa. Khi phóng gần, mỗi vai trò có dáng, màu, bề mặt và chuyển động riêng.
-- Mọi quyết định có thể xem lại. Ván đang chơi tồn tại trên máy người chơi. Có thể chuyển máy qua tệp JSON.
+- Ván tại máy có thể lưu và chuyển bằng JSON. Ván mạng đang chơi do máy chủ phòng giữ trong bộ nhớ. Người chơi có thể xem lại trận đã kết thúc từ lịch sử trình duyệt.
 - Lấy cảm hứng từ cách quay điện ảnh của dòng chiến thuật theo lượt. Toàn bộ quân và bối cảnh có thiết kế riêng. VN-06 ưu tiên sự liên tục giữa tay, đạo cụ và thân người, cùng phản hồi riêng theo loại quân và đối thủ.
 
 ## 2. Luồng chơi
 
 Từ menu chính, người chơi tiếp tục ván, tạo trận, mở huấn luyện, giải thế cờ, vào phòng trưng bày, mở lịch sử hoặc đọc sổ tay. Cài đặt, âm thanh và toàn màn hình dùng được từ menu. Mặc định tiếng Việt, hỗ trợ tiếng Anh.
 
-1. Chọn máy hoặc hai người trên cùng thiết bị. Chọn bộ luật, quốc gia mỗi bên, phe và cấp AI nếu có.
+1. Chọn **Chơi mới** để đấu AI hoặc chơi cùng máy. Chọn **Chơi qua IP** để tạo phòng hoặc tham gia bằng mã. Chủ phòng chọn luật và hai quốc gia. Khi đấu AI, người chơi chọn thêm phe và độ khó.
 2. Đỏ mở màn. Chọn quân của bên đang đi. Khi chọn nhóm, có thể chọn thành viên để tách.
 3. Kiểm tra điểm đến, phân biệt di chuyển, cõng và bắt quân. Một số nước cho phép chọn giữa tiến vào và đứng tại chỗ.
 4. Xác nhận lệnh. Luật cập nhật trạng thái. Giao diện nhận dữ liệu lưu, diễn hoạt cảnh và trả quyền điều khiển.
-5. Xử lý chiếu hoặc kết quả. Nếu ván còn tiếp tục, chuyển sang lệnh hoặc lượt kế. Kết quả cho phép chơi lại, xem lại và về menu.
+5. Xử lý chiếu hoặc kết quả. Nếu ván còn tiếp tục, chuyển sang lệnh hoặc lượt kế. Từ kết quả, người chơi có thể xem lại, về menu hoặc chơi tiếp. Trận mạng cần tạo phòng mới khi muốn đấu lại.
 
 ## 3. Bàn cờ và luật
 
@@ -55,6 +55,7 @@ Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình hu
 
 - Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
 - Hai người cùng máy luân phiên theo lượt.
+- Hai người trên hai trình duyệt có thể chơi cả hai bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
 - Tám bài hướng dẫn có mục tiêu cụ thể và gợi ý. Mười hai thế cờ cho phép thử lại và lưu hoàn thành.
 - Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
 - Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
@@ -70,9 +71,11 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 - Người bị loại khụy gối và ngã ngửa, không máu me. Phương tiện bị loại có lửa, bụi, tia sáng và khói. Khi mất máu nhưng vẫn sống, quân phản ứng tại chỗ.
 - Nhạc menu, nhạc trận và âm thanh nền có âm lượng riêng theo nhóm. Âm chọn, đi, hành động, trúng đòn và rời bàn có ba biến thể cho mỗi loại quân.
 
-### Hiển thị và phòng hai người qua IP
+### Nhận diện quân trên bàn
 
 Tên đầy đủ xuất hiện khi chọn quân, kể cả khi xem quân đối phương. Bàn cờ mặc định dùng màu đế và hình dáng để phân biệt. Nhật ký ghi tên đầy đủ. Nhóm quân có số hành khách và danh sách thành viên trong bảng thông tin.
+
+## 6. Phòng hai người qua IP
 
 StartVPN sử dụng tsnet cho kết nối Internet trong mạng riêng. Khi khởi động theo cách này, máy chủ chỉ lắng nghe trên loopback, tsnet nhận kết nối từ IP VPN. Trước khi có IP VPN, thao tác tạo hoặc vào phòng bị khóa. StartLAN là tùy chọn riêng cho mạng nội bộ tin cậy.
 
@@ -80,7 +83,34 @@ Phòng có hai ghế Đỏ và Xanh. Người tạo chọn luật và hai quốc
 
 Menu trong trận mạng không dừng trận. Được đầu hàng trong lượt của mình. Bản ghi hoàn tất vào lịch sử cục bộ, giữ nguyên ô tự lưu của trận tại máy. Phòng hết hạn sau 30 phút không có bên nào liên lạc hoặc khi máy chủ dừng.
 
-## 6. Kỹ thuật và điều kiện duyệt
+### Vòng đời phòng
+
+| Trạng thái | Hành vi |
+|---|---|
+| Chờ khách | Chủ phòng nhận mã 8 ký tự và link mời. Người đầu tiên vào bằng mã nhận ghế Xanh. Chủ phòng có thể hủy khi ghế còn trống. |
+| Đang chơi | Máy chủ từ chối ghế thứ ba, khóa sai, sai lượt, lệnh trùng hoặc nước trái luật. Chỉ phát hoạt cảnh khi máy chủ chấp nhận lệnh. |
+| Mất liên lạc | Sau 20 giây không nhận cập nhật từ đối phương, giao diện báo mất kết nối. Ghế vẫn được giữ. Không tự xử thua. |
+| Trở lại | Trình duyệt dùng khóa ghế trong sessionStorage của cùng tab và địa chỉ để nhận lại cấu hình cùng chuỗi lệnh. Đóng tab có thể mất khóa. |
+| Kết thúc | Mỗi bên nhận kết quả và lưu bản ghi vào lịch sử. Phòng không tự chuyển thành trận mới. |
+
+Máy chủ giữ tối đa 32 phòng và nhận tối đa 4.000 lệnh mỗi ván. Đây là giới hạn kỹ thuật. Luật thắng, thua và hòa vẫn do lõi C# quyết định. Mã phòng cấp ghế còn trống. Quyền tải WebGL phụ thuộc vào quyền truy cập máy chủ.
+
+## 7. Kỹ thuật và điều kiện duyệt
+
+| Thành phần | Trách nhiệm |
+|---|---|
+| [Assets/Domain](Assets/Domain) | Tính nước hợp lệ, sát thương, kết quả, AI và dựng lại ván từ bản ghi. |
+| [Unity](Assets/Commander.cs) và [Web](Web/game.js) | Dựng bàn 3D, điều khiển camera, phát hoạt cảnh, hiển thị lệnh và lưu tại trình duyệt. |
+| [Máy khách phòng](Web/online.js) và [máy chủ](Rooms/Program.cs) | Gửi lệnh theo thứ tự, xác thực ghế, kiểm tra bằng luật chung và khôi phục trạng thái. |
+| [PrivateVPN](PrivateVPN/main.go) | Nhận kết nối từ mạng Tailscale và chuyển đến máy chủ cục bộ. Trang đăng nhập chỉ dành cho máy chủ. |
+
+### Phạm vi kiểm thử
+
+- Đã chạy 100 trận AI tự đấu cho mỗi bộ luật. Cả 200 trận đều kết thúc.
+- Đã kiểm tra Chrome và Edge trên cùng một máy qua IP LAN với cả hai bộ luật, gồm vào phòng, đồng bộ nước đi, tải lại tab, từ chối lệnh không hợp lệ và đầu hàng.
+- Đã kiểm tra máy chủ VPN chặn tạo phòng trước khi đăng nhập. Cần xác minh thêm một trận qua VPN trên hai máy ở hai mạng khác nhau, gồm kết nối lại sau gián đoạn và đối chiếu kết quả hai bên.
+
+### Kết xuất và hiệu năng
 
 Unity 6000.3.30f1, URP, WebGL 2. Giao diện HTML điều khiển Unity qua thông điệp. Lõi C# tách khỏi hiển thị và có kiểm thử .NET. Mô hình Blender 5.3 xuất FBX, tài nguyên quốc gia đi theo AssetBundle. Máy chủ nội bộ phục vụ gzip. Mục tiêu 60 FPS tại 1080p trên GTX 1060 và lõi tải ban đầu dưới 40 MB nén. Xem [biên bản QA](QA/README.md) để biết phạm vi đã đo.
 
@@ -90,7 +120,7 @@ VN-06 nâng cấp bốn nhân vật và sáu phương tiện Việt Nam. Sở ch
 
 Các phương tiện chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
 
-Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-07 đang chờ duyệt mỹ thuật cho 11 bộ quân. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
+Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-07 đang chờ duyệt mỹ thuật cho 11 bộ quân. Ghép trận công khai, tài khoản game, xếp hạng và chiến dịch nằm ngoài phạm vi bản này.
 
 ## VN-07 · Phân biệt bằng đường nét
 
