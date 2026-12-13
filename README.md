@@ -16,7 +16,7 @@ Mở [QA/World.html](QA/World.html) trên máy để đối chiếu VN-07 với 
 
 Mở **QA/Review.html** sau khi giải nén để xem ảnh cũ và mới, bốn góc nhân vật, sáu phương tiện, năm video và bảng mẫu. Trong **Phòng trưng bày → Việt Nam**, chọn **Chân dung** để thấy chớp mắt và chuyển hướng nhìn. **Bàn tay** theo cổ tay để xem độ cong của ngón và nếp ở tay áo. **Nhận lệnh** phát cử chỉ giơ tay và gật đầu trong phòng trưng bày. **Biểu cảm** đưa máy quay đến gần khuôn mặt trong lúc thực hiện cử chỉ. **Đi bộ** đưa camera về toàn thân. **Đứng nghỉ** cho xem nhịp thở và chuyển trọng tâm. Kéo chuột để xoay, cuộn để thu phóng và dùng **Cận cảnh** để xem trang phục hoặc bề mặt xe. Khi máy chủ đã chạy, có thể [mở thẳng Bộ binh](http://127.0.0.1:8765/?review=vn&kind=2) hoặc [xem Xe tăng](http://127.0.0.1:8765/?review=vn&kind=5).
 
-Bản thử nghiệm nội bộ cho Chrome và Edge trên máy tính. Dữ liệu ván đấu được giữ tại trình duyệt. Bản này không có máy chủ tài khoản hay ghép trận.
+Dành cho Chrome và Edge trên máy tính. Chơi tại máy hoặc [tạo phòng riêng qua IP](#chơi-qua-ip). Trong trận, bấm vào quân để xem tên đầy đủ. Quân đang chở hiển thị số hành khách. Chọn nhóm để xem tên từng quân.
 
 VN-06 điều chỉnh dáng cầm hai tay, độ trễ giữa hông và vai, chuyển động khi đổi tư thế và nhịp camera lúc ăn quân. Mở Bộ binh [gặp quân người](http://127.0.0.1:8765/?review=vn&kind=2&scene=person) hoặc [gặp phương tiện](http://127.0.0.1:8765/?review=vn&kind=2&scene=vehicle) rồi bấm **Xem hoạt cảnh**. Chọn **Việt Nam → Không quân → Bay một vòng** để xem máy bay nghiêng cánh và trở về điểm đầu. Các phương tiện còn lại tự chạy hoạt cảnh ngay cả khi chọn **Cận cảnh**.
 
@@ -36,7 +36,7 @@ Trong trận có thể thử nhanh bằng **Huấn luyện** bài 6 và 7. Cõng
 
 ## Chơi
 
-1. Nếu nhận file ZIP, giải nén đầy đủ. Máy cần Python 3.10 trở lên.
+1. Giải nén đầy đủ file ZIP. StartGame.bat cần Python 3.10 trở lên. StartLAN.bat trong ZIP có sẵn máy chủ cho Windows x64.
 2. Chạy **StartGame.bat** và giữ cửa sổ máy chủ trong lúc chơi. Đường dẫn mặc định là http://127.0.0.1:8765/.
 3. Chọn **Chơi mới** để đấu AI hoặc chơi hai người. Chọn **Huấn luyện** để học qua tám tình huống. Âm thanh bắt đầu sau lần bấm đầu tiên.
 4. Kéo chuột để xoay, giữ chuột phải và kéo để dịch chuyển, dùng con lăn để thu phóng. Chọn quân và điểm được tô sáng, xem lệnh rồi xác nhận. Nhấn Space để bỏ qua hoạt cảnh và Esc để mở menu.
@@ -50,7 +50,14 @@ Trong trận, sát thương chưa đủ để loại quân chỉ làm quân rung
 
 Hai bản ghi mẫu nằm trong thư mục samples của ZIP, hoặc QA/samples trong mã nguồn. Mở **Lịch sử và xem lại → Nhập ván đã lưu**, chọn classic.json hoặc tactical.json, sau đó nhấn **Xem lại** ở màn hình kết quả.
 
-Khi cần thử trong mạng nội bộ tin cậy, dừng máy chủ trên bằng Ctrl+C rồi chạy `python Tools/serve.py --lan`. Mở địa chỉ IP của máy chủ với cổng 8765 từ máy còn lại. Chế độ này chỉ phục vụ file game, mỗi trình duyệt chơi độc lập.
+## Chơi qua IP
+
+1. Máy chủ chạy **StartLAN.bat** rồi mở [Lạc Hồng trên máy chủ](http://127.0.0.1:8766/). Giữ cửa sổ máy chủ trong suốt trận. Nếu dùng mã nguồn, hãy build WebGL trước khi chạy.
+2. Chọn **Chơi qua IP**, chọn luật và quốc gia rồi bấm **Tạo phòng**. Chủ phòng chơi Đỏ, đi trước.
+3. Bấm **Sao chép** cạnh IP mạng chung và gửi link cho người chơi Xanh. Khách mở link rồi bấm **Vào phòng**. Nếu mở trang chủ ở cùng IP và cổng 8766, khách có thể nhập mã 8 ký tự. Máy khách chỉ cần trình duyệt.
+4. Nếu tải lại trang, chọn **Chơi qua IP → Trở lại phòng** trong cùng tab, cùng địa chỉ. Khi hết trận, mỗi người có thể xem lại từ lịch sử của mình. Ctrl+C dừng máy chủ và xóa các phòng đang mở.
+
+Chỉ dùng trong LAN tin cậy hoặc VPN riêng có địa chỉ IPv4 riêng. Hai máy khác mạng cần kết nối cùng VPN trước khi chạy máy chủ. Nếu không vào được, kiểm tra IP dùng chung và quyền TCP 8766 trong mạng riêng của Windows. Máy chủ dùng HTTP và cho phép các máy trên mạng đó tải bản WebGL. Mã phòng giới hạn chỗ chơi. Không chuyển tiếp cổng ra Internet. GitHub chỉ lưu mã nguồn và tài nguyên trong repo riêng tư. Máy chủ Python ở cổng 8765 vẫn dành cho chơi tại máy.
 
 ## Luật và mặc định
 

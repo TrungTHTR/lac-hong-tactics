@@ -7,6 +7,7 @@
 .vs/
 *.csproj
 !Checks/*.csproj
+!Rooms/*.csproj
 *.sln*
 *.blend1
 Checks/bin/
@@ -19,3 +20,5 @@ __pycache__/
 /BuildLocal.zip
 /Tools/menu-preview.cjs
 
+/Rooms/bin/
+/Rooms/obj/

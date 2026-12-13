@@ -70,6 +70,14 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 - Người bị loại khụy gối và ngã ngửa, không máu me. Phương tiện bị loại có lửa, bụi, tia sáng và khói. Khi mất máu nhưng vẫn sống, quân phản ứng tại chỗ.
 - Nhạc menu, nhạc trận và âm thanh nền có âm lượng riêng theo nhóm. Âm chọn, đi, hành động, trúng đòn và rời bàn có ba biến thể cho mỗi loại quân.
 
+### Hiển thị và phòng hai người qua IP
+
+Tên đầy đủ xuất hiện khi chọn quân, kể cả khi xem quân đối phương. Bàn cờ mặc định dùng màu đế và hình dáng để phân biệt. Nhật ký ghi tên đầy đủ. Nhóm quân có số hành khách và danh sách thành viên trong bảng thông tin.
+
+Phòng có hai ghế Đỏ và Xanh. Người tạo chọn luật và hai quốc gia. Máy chủ C# giữ bản ghi trong bộ nhớ và xử lý từng lệnh bằng cùng lớp Match và BoardRules với Unity. Mỗi tab nhận khóa ghế riêng. Máy chủ kiểm tra khóa, lượt, số lệnh đã ghi và tính hợp lệ trước khi thay đổi trạng thái. Trình duyệt nhận lệnh theo thứ tự, tự phát hoạt cảnh và điều khiển camera riêng. Tải lại tab sẽ khôi phục từ bản ghi trên máy chủ qua nút Trở lại phòng.
+
+Menu trong trận mạng không dừng trận. Được đầu hàng trong lượt của mình. Bản ghi hoàn tất vào lịch sử cục bộ, giữ nguyên ô tự lưu của trận tại máy. Phòng hết hạn sau 30 phút không có bên nào liên lạc hoặc khi máy chủ dừng.
+
 ## 6. Kỹ thuật và điều kiện duyệt
 
 Unity 6000.3.30f1, URP, WebGL 2. Giao diện HTML điều khiển Unity qua thông điệp. Lõi C# tách khỏi hiển thị và có kiểm thử .NET. Mô hình Blender 5.3 xuất FBX, tài nguyên quốc gia đi theo AssetBundle. Máy chủ nội bộ phục vụ gzip. Mục tiêu 60 FPS tại 1080p trên GTX 1060 và lõi tải ban đầu dưới 40 MB nén. Xem [biên bản QA](QA/README.md) để biết phạm vi đã đo.

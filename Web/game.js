@@ -34,7 +34,8 @@ const options = Object.assign(
   JSON.parse(localStorage.getItem("delta.options") || "{}"),
 );
 const t = (a, b) => (options.en ? b : a),
-  cmd = (s) => unity?.SendMessage("Match", "Command", s);
+  sendUnity = (s) => unity?.SendMessage("Match", "Command", s),
+  cmd = (s) => roomCommand(s);
 const countries = () =>
   t(
     "Việt Nam|Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel",
@@ -60,6 +61,7 @@ const modeName = (b) =>
 const sides = () => t("Đỏ Xanh", "Red Blue").split(" ");
 const coordinate = (p) => "abcdefghijk"[p % 11] + (1 + Math.floor(p / 11));
 const paths = {
+  network: "M9 2H15V8H9ZM12 8V12M5 16V12H19V16M2 16H8V22H2ZM16 16H22V22H16Z",
   play: "M6 3 21 12 6 21Z",
   book: "M12 6 Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20",
   study: "M2 9 12 4 22 9 12 14ZM6 11V17Q12 22 18 17V11M22 9V17",
@@ -187,10 +189,12 @@ function apply() {
   if (ready && unity) cmd("options " + JSON.stringify(options));
 }
 function home() {
+  exitRoom();
   dialog.innerHTML = "";
   cmd("home");
 }
 function menu() {
+  exitRoom();
   state = null;
   screenName = "menu";
   labels.innerHTML = "";
@@ -223,6 +227,7 @@ function menu() {
          resume ? "" : "primary",
          resume ? "plus" : "play",
        ) +
+       btn(t("Chơi qua IP", "Play over IP"), "roomLobby()", "", "network") +
        btn(t("Huấn luyện", "Training"), "lessons(0)", "", "study") +
        btn(t("Giải thế cờ", "Puzzles"), "lessons(8)", "", "puzzle") +
        btn(t("Phòng trưng bày", "3D gallery"), "showGallery()", "", "cube") +
@@ -234,7 +239,7 @@ function menu() {
        ) +
        btn(t("Sổ tay luật chơi", "Field manual"), "manual()", "", "book")
  }
- </nav></div><footer><i></i>${t("Chơi nội bộ", "Local play")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 01</span></footer></section>`;
+ </nav></div><footer><i></i>${t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 01</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -391,13 +396,13 @@ function galleryPage() {
  <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${preview}${btn(t("Xem hoạt cảnh", "Preview action"), hasScenes ? "cmd('demo '+galleryScenes()[gallery.preview])" : "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
-  if (data.lesson >= 0) return;
+  if (data.lesson >= 0 || (room && !finished)) return;
   let item = {
     data,
     finished,
     date: new Date().toLocaleString(options.en ? "en-US" : "vi-VN"),
   };
-  store("auto", item);
+  if (!room) store("auto", item);
   if (finished) store("history", [item, ...(mem.history || [])].slice(0, 20));
 }
 const fileTitle = (o) =>
@@ -472,6 +477,7 @@ async function importSave(file) {
   }
 }
 function pauseGame() {
+  if (room) return roomMenu();
   cmd("pause 1");
   modal(
     t("Tạm dừng", "Paused"),
@@ -494,6 +500,7 @@ function resign() {
   );
 }
 function outcome() {
+  const online = !!room;
   let d = info.data,
     l = d.lesson;
   if (l >= 0) {
@@ -510,6 +517,7 @@ function outcome() {
     );
   } else {
     archive(d, true);
+    if (online) exitRoom(true);
     const winner =
       state.result === 3
         ? t("Hòa", "Draw")
@@ -517,11 +525,8 @@ function outcome() {
     modal(
       winner,
       `<p>${d.resign >= 0 ? t("Đầu hàng", "Resignation") : state.result === 3 ? t("Lặp thế hoặc không còn nước đi", "Repetition or stalemate") : state.check ? t("Chiếu hết", "Checkmate") : t("Tư lệnh bị loại", "Commander lost")} · ${d.moves.length} ${t("lệnh", "orders")}</p>` +
-        btn(
-          t("Chơi lại", "Rematch"),
-          "launch({...info.data,moves:[],resign:-1})",
-          "primary",
-        ) +
+        (online ? btn(t("Phòng mới", "New room"), "invitePending=true;home()", "primary") :
+          btn(t("Chơi lại", "Rematch"), "launch({...info.data,moves:[],resign:-1})", "primary")) +
         btn(t("Xem lại", "Replay"), "launch(info.data,true)") +
         btn(t("Về menu", "Menu"), "home()"),
       "narrow",
@@ -564,6 +569,18 @@ function hint() {
       coordinate(info.goal),
   );
 }
+let inspectId = 0;
+function selectPiece(id) {
+  const u = state.units[id];
+  if (screenName === "replay" || info.ai || !myTurn() ||
+      u.side !== state.side || Math.floor(state.used / 2 ** id) % 2) {
+    inspectId = inspectId === id ? 0 : id;
+    hud();
+  } else {
+    inspectId = 0;
+    cmd("select " + id);
+  }
+}
 function mark() {
   labels.innerHTML = "";
   if (!state || animating) return;
@@ -589,10 +606,11 @@ function mark() {
     }
     const riders = u.id ? state.units.filter(a=>a.hp>0 && a.carrier===u.id) : [];
     const carry = riders.length;
-    const deck = carry && [5,9,10].includes(u.k);
+    const chosen = u.id && (inspectId ? u.id === inspectId :
+      info.sel && state.units[info.sel].pos === p);
     let text = u.id
-      ? short()[u.k] +
-        (deck ? '<span class="riders">'+riders.map(a=>short()[a.k]).join(" · ")+"</span>" : carry ? " +" + carry : "") +
+      ? (chosen ? '<span class="unit-name">'+kinds()[state.units[inspectId || info.sel].k]+"</span>" : "") +
+        (carry ? '<span class="riders">+'+carry+'</span>' : "") +
         (state.tactical
           ? `<sub>${u.hp}</sub><i class="hp" style="width:${(u.hp / [8, 10, 5, 4, 5, 9, 6, 6, 6, 6, 10][u.k]) * 100}%"></i>`
           : "")
@@ -600,11 +618,11 @@ function mark() {
     let title =
       (u.id ? kinds()[u.k] + " " : "") +
       coordinate(p) +
-      (deck ? " · "+riders.map(a=>kinds()[a.k]).join(" + ") : "") +
+      (carry ? " · "+riders.map(a=>kinds()[a.k]).join(" + ") : "") +
       (state.tactical && cover ? " ▥" + cover : "");
     labels.insertAdjacentHTML(
       "beforeend",
-      `<button data-p="${p}" class="${hit && u.id ? (u.side === state.side ? "join" : "hit") : u.id ? (u.side ? "blue" : "red") : "dot"} ${u.id && u.id === info.sel ? "on" : ""} ${u.id && Math.floor(state.used / 2 ** u.id) % 2 ? "mute" : ""}" title="${title}" onclick="${hit ? "target(" + p + ")" : "cmd('select " + u.id + "')"}">${text}</button>`,
+      `<button data-p="${p}" aria-label="${title}" class="${u.id ? "piece" : ""} ${hit && u.id ? (u.side === state.side ? "join" : "hit") : u.id ? (u.side ? "blue" : "red") : "dot"} ${chosen ? "on" : ""} ${u.id && Math.floor(state.used / 2 ** u.id) % 2 ? "mute" : ""}" title="${title}" onclick="${hit ? "target(" + p + ")" : "selectPiece(" + u.id + ")"}">${text}</button>`,
     );
   }
   if (options.grid || info.sel || info.data.lesson >= 0) {
@@ -638,7 +656,7 @@ function hud() {
     l = d.lesson,
     r = screenName === "replay",
     s = state,
-    a = s.units[info.sel],
+    a = s.units[inspectId || info.sel],
     side = sides()[s.side],
     klass = s.side ? "blue" : "red";
   const lesson =
@@ -658,14 +676,15 @@ function hud() {
     : [];
   main.innerHTML = `<header class="bar"><div class="controls2">${ib("pause", t("Tạm dừng", "Pause"), "pauseGame()")}　<b>${r ? t("Xem lại", "Replay") : modeName(s.tactical)}</b></div>
  <div><small>${t("Lượt", "Turn")} ${s.turn}</small>　<b class="${klass}"><i class="flag"></i>${side} · ${countries()[s.side ? d.blue : d.red]}</b>　${s.check ? t("CHIẾU", "CHECK") : info.ai ? t("Máy đang tính…", "Thinking…") : s.tactical ? 3 - s.steps + t(" lệnh", " orders") : ""}</div>
- <div>${s.tactical && !r && s.steps && !info.ai ? btn(t("Kết thúc lượt", "End turn"), "cmd('end')", "primary") : ""} ${ib("settings", t("Cài đặt", "Settings"), "settings()")} ${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div></header>
+ <div>${s.tactical && !r && s.steps && !info.ai && myTurn() ? btn(t("Kết thúc lượt", "End turn"), "cmd('end')", "primary") : ""} ${ib("settings", t("Cài đặt", "Settings"), "settings()")} ${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div></header>
  <section class="panel left stack"><small>${l >= 0 ? t("Mục tiêu", "Objective") : t("Thông tin", "Overview")}</small>
+ ${room ? roomBadge() : ""}
  ${lesson ? `<h3>${lesson}</h3><div class="row">${btn(t("Gợi ý", "Hint"), "hint()") + btn(t("Làm lại", "Reset"), "study(" + l + ")")}</div>` : ""}
  ${
    a.id
-     ? `<h3>${kinds()[a.k]} · ${coordinate(a.pos)}</h3><p>${info.moves.length} ${t("lệnh hợp lệ", "legal orders")}${s.tactical ? " · " + a.hp + " HP" : ""}</p>
- ${cluster.length > 1 ? cluster.map((u) => btn(kinds()[u.k], "cmd('select " + u.id + "')", info.sel === u.id ? "on" : "")).join("") : ""}
- <div class="hint">${t("Chọn điểm sáng để xem lệnh.", "Select a highlighted point to preview.")}</div>`
+     ? `<h3>${kinds()[a.k]} · ${coordinate(a.pos)}</h3><p>${inspectId ? sides()[a.side] : info.moves.length+" "+t("lệnh hợp lệ", "legal orders")}${s.tactical ? " · " + a.hp + " HP" : ""}</p>
+ ${cluster.length > 1 ? cluster.map((u) => btn(kinds()[u.k], "selectPiece(" + u.id + ")", a.id === u.id ? "on" : "")).join("") : ""}
+ <div class="hint">${inspectId ? "" : t("Chọn điểm sáng để xem lệnh.", "Select a highlighted point to preview.")}</div>`
      : `<p>${r ? t("Dùng mũi tên để xem từng lệnh.", "Use arrows to step through orders.") : t("Chọn quân trên bản đồ để xem nước đi.", "Choose a unit to see its moves.")}</p>`
  }
  <hr><span class="hint">${t("Kéo để xoay · Chuột phải để dịch chuyển · Cuộn để zoom", "Drag to orbit · Right-drag to pan · Scroll to zoom")}</span></section>
@@ -676,7 +695,7 @@ function hud() {
            .slice(0, info.frame)
            .map(
              (m, i) =>
-               `<div>${i + 1}　${m.id ? short()[s.units[m.id].k] + " " + ["→", "×", "⊙", "+"][m.op] + " " + coordinate(m.to) : "—"}</div>`,
+               `<div>${i + 1}　${m.id ? kinds()[s.units[m.id].k] + " " + ["→", "×", "⊙", "+"][m.op] + " " + coordinate(m.to) : "—"}</div>`,
            )
            .reverse()
            .join("") || "—"
@@ -692,6 +711,7 @@ window.delta = (msg) => {
     case "ready":
       ready = true; setTimeout(() => {apply();openReview()}, 0);
       menu();
+      if (invitePending) { invitePending=false; roomLobby(); }
       break;
     case "gallery":
       galleryPage();
@@ -726,6 +746,7 @@ window.delta = (msg) => {
     case "replay":
       animating = false;
       screenName = msg.type;
+      inspectId = 0;
       info = msg;
       state = info.state;
       // Lessons use a board coordinate, including the cell shared by a carrier and passenger.
@@ -780,7 +801,9 @@ canvas.onwheel = (e) => {
 document.onkeydown = (e) => {
   if (e.key === "Escape") {
     if (dialog.innerHTML) {
-      if (!animating && !state?.result) closeModal();
+      if (joining) return;
+      if (room && !room.started) cancelRoom();
+      else if (!animating && !state?.result) closeModal();
     } else if (screenName === "gallery" && animating) cmd("skip");
     else if (screenName === "gallery") home();
     else if (state && !animating) pauseGame();

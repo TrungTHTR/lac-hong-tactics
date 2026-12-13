@@ -1,6 +1,13 @@
 # Lạc Hồng · Ghi chú duyệt VN-07
 
-**Ngày 13/12/2026 · VN-07 chờ duyệt cả 11 quốc gia. VN-06 đã duyệt tại 3666085.**
+**Ngày 13/12/2026 · VN-07 và phòng LAN**
+
+- Chạy StartLAN.bat cho hai người trên mạng riêng, xem [hướng dẫn](README.md#chơi-qua-ip). Người nhận link có thể chiếm ghế Xanh còn trống. Chỉ gửi link cho bạn chơi.
+- Khóa ghế nằm trong sessionStorage. Dùng lại cùng tab sau khi tải lại. Đóng tab hoặc tạo phòng khác có thể làm mất quyền trở lại ghế cũ. Ván đang chơi nằm trong RAM máy chủ.
+- Bản WebGL LAN cho phép Unity tải AssetBundle qua HTTP từ địa chỉ đang mở game. Build xong sẽ khôi phục thiết lập HTTP của Editor. Không có máy chủ công cộng hoặc dịch vụ chuyển tiếp.
+- Bản chụp cũ trong tài liệu mỹ thuật có thể còn ký hiệu viết tắt. Trong bản chơi mới, bấm quân để đọc tên đầy đủ.
+
+### Kiểm tra mỹ thuật
 
 1. Mở [so sánh](QA/World.html) và xem Bộ binh Việt Nam. VN-07 ở trái và VN-06 ở phải trên màn hình rộng. Chọn Tư lệnh, Dân quân và Công binh để so sánh cằm, mắt và nếp da từng vai.
 2. Bật **Cả 11 bộ** rồi dùng các phím mũi tên. Nhìn riêng đường bao của xe, cánh và boong khi thu nhỏ. Sở chỉ huy giữ nguyên để làm mốc.

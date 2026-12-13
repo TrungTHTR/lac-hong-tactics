@@ -66,7 +66,19 @@ public static class Ship
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
         AssetDatabase.SaveAssets();
         Packs();
-        var report = BuildPipeline.BuildPlayer(new[] { "Assets/Delta.unity" }, "Build", BuildTarget.WebGL, BuildOptions.None);
+        // Private LAN WebGL loads the roster from the same HTTP origin as the player.
+        // Restore the editor policy even if the build fails.
+        var policy = PlayerSettings.insecureHttpOption;
+        BuildReport report;
+        try
+        {
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+            report = BuildPipeline.BuildPlayer(new[] { "Assets/Delta.unity" }, "Build", BuildTarget.WebGL, BuildOptions.None);
+        }
+        finally
+        {
+            PlayerSettings.insecureHttpOption = policy;
+        }
         if (report.summary.result != BuildResult.Succeeded)
             throw new Exception(report.summary.result.ToString());
         Debug.Log("SHIP_OK " + report.summary.totalSize);

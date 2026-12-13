@@ -1,5 +1,12 @@
 # Lạc Hồng · VN-07 · 13/12/2026
 
+## Kiểm tra phòng IP và giao diện
+
+- Chạy StartLAN.bat sau khi build rồi dùng `node Tools/rooms.cjs` với Chrome, Edge và Playwright. Script mở hai trình duyệt, kiểm tra link mời, nhập mã, tải lại tab, đầu hàng và đối chiếu trạng thái từng bên sau nước đi. Chạy cả hai bộ luật. Kiểm tra phản hồi khi ghế đã đủ, khóa sai, lệnh sai luật, sai lượt hoặc số thứ tự cũ.
+- Để chỉ định IP, truyền lần lượt URL máy chủ và URL LAN dưới dạng hai đối số, mỗi URL có dấu / cuối. Cùng máy vẫn cần thử trình duyệt khách qua IP LAN vì Unity xử lý HTTP khác với localhost. Cần thử thêm trên hai máy vật lý để kiểm tra tường lửa và đường truyền.
+- Kiểm tra tất cả 38 quân khi chưa chọn không có nhãn chữ. Khi chọn Dân quân ở g5, xác nhận có đúng một tên đầy đủ. Ảnh tự động nằm trong QA/tmp.
+- Kiểm tra luật riêng bằng `dotnet run --project Checks -c Release`.
+
 ## Chân dung và phương tiện
 
 Mở [trang đối chiếu](World.html). Hai bên là cùng góc chụp từ WebGL. Cột trái dùng VN-07, cột phải mặc định là VN-06. So sánh 11 bộ bằng nút **Cả 11 bộ**. Ảnh của Sở chỉ huy giữ tạo hình cũ. Khói, chớp mắt và nhịp quay có thể lệch vài khung giữa hai lần chụp. [Phim](world/film.webm) và [mốc thời gian](world/film.json) có từng phân đoạn theo quốc gia.

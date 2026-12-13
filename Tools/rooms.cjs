@@ -1,0 +1,106 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const url = process.argv[2] || "http://127.0.0.1:8766/";
+const errors = [];
+require("fs").mkdirSync("QA/tmp", {recursive:true});
+async function launch(channel) {
+  const browser = await chromium.launch({channel, args:["--enable-webgl","--enable-unsafe-swiftshader","--disable-background-timer-throttling"]});
+  const page = await browser.newPage({viewport:{width:1440,height:900}});
+  page.on("pageerror", e=>errors.push(e.message));
+  page.on("console", m=>{ if (/Exception|undefined symbol/i.test(m.text())) errors.push(m.text()); });
+  page.setDefaultTimeout(45000);
+  return page;
+}
+const wait = (page, s)=>page.waitForFunction(s);
+const click = (page, name)=>page.getByRole("button",{name,exact:true}).first().click();
+const at = (p, n)=>p.locator('[data-p="'+n+'"]');
+const board = (p,n)=> wait(p, "state && info.frame==="+n+" && !animating");
+const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");};
+(async()=>{
+  const a = await launch("chrome"), b = await launch("msedge");
+  const both = async n => {
+    await Promise.all([board(a,n),board(b,n)]);
+    assert.deepEqual(await a.evaluate(()=>state), await b.evaluate(()=>state));
+  };
+  try {
+    await open(a,url);
+    for (const tactical of [false,true]) {
+      await click(a,"Chơi qua IP");
+      await a.locator("select").first().selectOption(tactical ? "1" : "0");
+      await click(a,"Tạo phòng");
+      const code = await a.locator(".room-number").innerText();
+      console.log("Room created",tactical);
+      const link = (await a.locator(".invite").evaluateAll(items => items.map(i=>i.value)))
+          .find(link=>link.startsWith(process.argv[3] || "http://"));
+      if (process.argv[3]) assert.equal(link,process.argv[3]+"?room="+code);
+      if (!tactical) await open(b,link || url+"?room="+code);
+      else {
+        await click(b,"Chơi qua IP");
+        await b.locator("#room-code").fill(code.toLowerCase());
+      }
+      await click(b,"Vào phòng");
+      await both(0);
+      const request = async(p,fields)=>p.evaluate(async fields=>{
+        try {await api({code:room.code,key:room.key,frame:0,action:"order",...fields}); return 200;}
+        catch(e){return e;}
+      },fields);
+      assert.equal(await request(a,{action:"join"}),409);
+      assert.equal(await request(a,{key:"wrong"}),401);
+      assert.equal(await request(b,{resign:true}),409);
+      assert.equal(await request(a,{move:{id:1,to:131,op:0}}),400);
+      assert.equal(await a.locator("#labels .piece").count(),38);
+      assert.equal(await a.locator("#labels .unit-name").count(),0);
+      assert.equal(await a.locator("#labels .piece").evaluateAll(nodes =>
+        nodes.every(node=>!/[A-Za-z]/.test(node.textContent))),true);
+      await at(b,50).click();
+      assert.equal(await b.evaluate(()=>info.sel),0);
+      await at(a,50).click();
+      await wait(a,"info.sel>0");
+      assert.equal(await a.locator(".unit-name").innerText(),"Dân quân");
+      await a.screenshot({path:"QA/tmp/room-"+(tactical?"tactical":"classic")+".png"});
+      await at(a,61).click();
+      await click(a,"Di chuyển");
+      await both(1);
+      assert.equal(await request(a,{resign:true}),409);
+      if (tactical) {
+        await click(a,"Kết thúc lượt");
+        await both(2);
+      }
+      console.log("Order synchronized");
+      if (!tactical) {
+        await b.reload();
+        await wait(b,"ready && unity");
+        if (!await b.locator("#room-code").count()) await click(b,"Chơi qua IP");
+        await click(b,"Trở lại phòng "+code);
+        await both(1);
+        console.log("Seat restored");
+      }
+      await at(b,79).click();
+      await wait(b,"info.sel>0");
+      await b.evaluate(()=>cmd("play 0"));
+      await both(tactical ? 3 : 2);
+      const active = tactical ? b : a;
+      await click(active,"Menu");
+      await click(active,"Đầu hàng");
+      await click(active,"Xác nhận");
+      for (const p of [a,b]) {
+        await wait(p,"state.result && !room");
+        assert.equal(await p.evaluate(()=>state.result),tactical?1:2);
+        await click(p,"Về menu");
+        await wait(p,"!state && screenName==='menu'");
+      }
+      console.log("Result synchronized");
+    }
+    assert.deepEqual(errors,[]);
+    console.log("Rooms OK");
+  } catch(e) {
+    console.error(errors,e);
+    for(const p of [a,b]) {
+      console.log(await p.evaluate(()=>[screenName,state?.side,info?.sel,info?.frame,animating,document.querySelector("aside").innerText]));
+      await p.screenshot({path:"QA/tmp/room-failure-"+(p===a?"a":"b")+".png"});
+    }
+    process.exitCode=1;
+  } finally {
+    for(const p of [a,b]) await p.context().browser().close();
+  }
+})().catch(e=>{console.error(e); process.exit(1);});

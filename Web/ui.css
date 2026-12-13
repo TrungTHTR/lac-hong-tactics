@@ -571,14 +571,51 @@ body.contrast #labels button {
 }
 body:has(.panel.left) #game {filter:saturate(.83) contrast(1.06) brightness(.93)}
 #dialog:not(:empty) {pointer-events:auto}
-#labels button.join {background:#f6d275;color:#102b38}
-#labels button.join::after {content:" +";font-weight:bold}
 #labels button.dot {background:#0c4649;color:#cbffec;border-color:#adffe9}
-#labels .riders {
-  display:block;
-  margin-top:2px;
-  color:#ffda90;
-  font-size:.86em;
-  letter-spacing:.02em;
-  white-space:nowrap;
+/* The model and its coloured base are the marker. Names never expand hit boxes. */
+#labels button.piece {
+  width:clamp(25px,3.25vh,52px);
+  height:clamp(22px,2.95vh,48px);
+  transform:translate(-50%,-95%);
+  border-radius:50%;
+  padding:0;
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
 }
+#labels button.piece.hit {border:2px solid #ff9073;box-shadow:0 0 8px #f53a22}
+#labels button.piece.join {border:2px solid var(--gold)}
+#labels button.piece.on {z-index:3;color:var(--gold)}
+#labels .unit-name, #labels .riders, #labels sub {
+  position:absolute;
+  pointer-events:none;
+  border-radius:3px;
+  padding:.26em .48em;
+  background:#091822ef;
+  box-shadow:0 2px 6px #06182380;
+}
+#labels .unit-name {
+  top:108%;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--gold);
+  color:#10242c;
+  font-size:1.12em;
+}
+#labels .riders {right:75%;bottom:0;color:#ffda90}
+#labels sub {left:75%;bottom:0;padding:.12em .26em}
+#labels .hp {bottom:-2px;box-shadow:0 1px 2px #000}
+#room-code,.invite {
+  background:#07171f;
+  border:1px solid var(--line);
+  padding:.75em;
+  min-width:0;
+  border-radius:3px;
+  user-select:text;
+}
+#room-code,.room-number {text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-weight:bold}
+.room-number {font-size:2em;user-select:all}
+.row .invite {flex:4;font: .86em Consolas,monospace}
+#seat {border-left:2px solid var(--gold);padding-left:.8em}
+#seat b,.card a {color:var(--gold)}
+@media (max-height:720px) {nav button {padding-block:.49em}}
