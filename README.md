@@ -12,9 +12,16 @@ Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối gi
 - Huy hiệu Anh hùng được giữ đến hết ván. Mở **Phòng trưng bày → ★ Anh hùng** để xem từng mẫu và nút **Thoại** để nghe giọng quốc gia. Tùy chọn đồ họa và âm lượng được lưu trên thiết bị.
 - Bản lưu VN-07 dùng luật bay cũ. Giữ [bản VN-07](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn07-preview-1) để so sánh. Xem [ghi chú và cách tái tạo VN-08](QA/VN08.md).
 
-## Chơi thử Android và Windows
+## Phiên bản và tải bản chơi thử
 
-[Tải bản VN-08 Preview trên GitHub](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn08-preview-1) · [Hướng dẫn build và kiểm thử](Players/README.md)
+| Phiên bản | Android | Windows x64 |
+|---|---|---|
+| [VN-08](Releases/VN-08/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Android-Preview.apk) · 244 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Windows-x64-Preview.zip) · 259 MiB |
+| [VN-07](Releases/VN-07/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Android-Preview.apk) · 222 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Windows-x64-Preview.zip) · 237 MiB |
+
+Đăng nhập GitHub bằng tài khoản có quyền truy cập kho riêng tư để tải game. Thư mục [Releases](Releases/) lưu từng phiên bản bằng Git LFS.
+
+[Hướng dẫn build và kiểm thử](Players/README.md)
 
 - **Android** · Cài `LacHong-Android-Preview.apk` trên Android 10 trở lên. Xoay ngang màn hình, chạm quân rồi chạm điểm đến để đi ngay. Kéo một ngón để xoay, dùng hai ngón để dịch và thu phóng.
 - **Windows x64** · Giải nén toàn bộ `LacHong-Windows-x64-Preview.zip`, giữ thư mục Game bên cạnh LacHong.exe rồi mở game. Cần Edge WebView2 Runtime.
@@ -149,46 +156,3 @@ Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói 
 | Tạo thư mục BuildLocal và BuildLocal.zip cho Windows x64 | `./Tools/package.ps1` |
 
 Các bài kiểm tra trình duyệt cần Playwright. Dừng máy chủ trước khi đóng gói để tránh khóa các tệp thực thi. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Dùng `node Tools/motion-vn.cjs` để chụp và quay bốn nhân vật. Chạy lại với `node Tools/motion-vn.cjs --film-only` để ghi video riêng, tránh khựng hình khi chụp ảnh. Thêm `--fleet` để ghi riêng phương tiện. Cờ `--stills-only` chỉ chụp ảnh. Dùng `node Tools/review-vn.cjs` để chụp 11 mẫu ở hai góc từ phòng trưng bày và `node Tools/review.cjs` để quay video WebM từ canvas, kiểm tra sự kiện và chụp các cảnh tiêu biểu vào QA. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
-
-## Dựng lại bộ mở rộng
-
-Chạy tại thư mục gốc với Blender 5.3 trên PATH. Lệnh đầu ghi lại cả 11 bộ từ khung xương Việt Nam hiện có, cần sao lưu các chỉnh sửa tay trước khi tái tạo. Dùng khoảng nửa mở, ví dụ `-- 1 2` cho Hoa Kỳ. Nếu thêm chỉ số quân, lệnh chỉ dựng các loại đã chỉ định và giữ bảng màu sẵn có. Thêm `--paint` khi muốn cập nhật cả màu da, râu và chất liệu. Để giữ đúng tư thế xuất, dùng các nguồn .blend đã lưu trong ArtSource/vietnam.
-
-```powershell
-blender -b --factory-startup --python-exit-code 1 -P Tools/world_roster.py -- 0 11
-blender -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
-blender -b --factory-startup --python-exit-code 1 -P Tools/check_acting.py -- world
-blender -b --factory-startup --python-exit-code 1 -P Tools/check_fleet.py -- world
-blender -b --factory-startup --python-exit-code 1 -P Tools/world_sheet.py -- usa
-```
-
-Lặp lại lệnh cuối theo tên thư mục quốc gia. Nếu đã cài blender-asset-qa trong `~/.codex/skills`, chạy Blender với `-P Tools/world_qa.py --` để làm mới báo cáo LOD0. Sau khi build Unity, chạy `python Tools/world_audit.py` và `python Tools/audit.py`. Mở máy chủ nội bộ trước khi chạy các lệnh ghi hình Playwright.
-
-```powershell
-node Tools/world-review.cjs
-node Tools/world-review.cjs --film
-node Tools/transport.cjs --world
-node Tools/verify-content.cjs
-node Tools/check-world.cjs
-```
-
-## Tái tạo tài nguyên Việt Nam
-
-Các lệnh sau ghi lại tài nguyên do công cụ tạo. Chạy từ thư mục gốc với Python có numpy và Pillow.
-
-```powershell
-python Tools/atlas.py
-python Tools/sound.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/roster.py -- 0 1 0 2 3 4 5 6 7 8 9 10
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_acting.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_fleet.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/vn_sheet.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/vn_sheet.py -- poses
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_motion.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_gestures.py
-& 'D:/Software/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P Tools/check_cloth.py
-```
-
-Hai số đầu 0 và 1 giới hạn ở Việt Nam. Mười chỉ số tiếp theo lọc bốn nhân vật và sáu phương tiện, giữ nguyên Sở chỉ huy. Chỉ số kết thúc không được tính. Lệnh ghi đè các tệp nguồn và FBX tương ứng. Mẫu Việt Nam dùng [vietnam.py](Tools/vietnam.py), các mô-đun vn_detail, vn_fleet, vn_tailor, vn_motion, vn_performance, vn_finish, vn_surface, atlas DongSon, mặt nạ Weathering và ba mức chi tiết. Mười bộ còn lại dùng Livery.png trong từng thư mục quốc gia. Tools/vn07.py và Tools/vn07_fleet.py xử lý chân dung và hình dáng phương tiện. Chỉ thêm --reference vào Tools/roster.py khi cần dựng lại khung VN-06 rồi tạo lại VN-07. Bảng [24 tư thế](QA/poses.png) và báo cáo [tiếp đất](QA/motion.json) được tạo bởi hai lệnh cuối. Giữ cấu trúc thư mục để Blender đọc `Assets/Resources/DongSon.png` theo đường dẫn tương đối. Khi đổi atlas trong Resources cần chạy build đầy đủ. Nếu đã cài skill blender-asset-qa, có thể chạy Blender với `-P Tools/vn_qa.py` để kiểm tra các lưới LOD0 ở tư thế nghỉ. Tranh nền menu được tạo bằng OpenAI ImageGen. Nhạc và tiếng động do Tools/sound.py tổng hợp. Phần mềm chưa được nghiệm thu để phát hành công khai.
-

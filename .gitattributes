@@ -1,3 +1,5 @@
 Deploy/*.sh text eol=lf
 Deploy/Dockerfile text eol=lf
 .github/workflows/*.yml text eol=lf
+Releases/**/*.apk filter=lfs diff=lfs merge=lfs -text
+Releases/**/*.zip filter=lfs diff=lfs merge=lfs -text
