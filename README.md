@@ -1,6 +1,12 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-06 · Bản duyệt bốn nhân vật và sáu phương tiện Việt Nam**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+**VN-06 · Bản duyệt mở rộng 10 quốc gia**　|　[Thiết kế trò chơi](GDD.md)　|　[Phiếu review và lưu ý](NOTES.md)　|　[Kiểm thử](QA/README.md)
+
+Mở [QA/World.html](QA/World.html) trên máy để đối chiếu hai bộ quân, xem 40 chân dung, 110 ảnh toàn mẫu, bảng lưới và [phim WebGL](QA/world/film.webm). Sau khi chạy **StartGame.bat**, nút **Mở trong game** đưa bạn đến đúng mẫu và tình huống đã chọn. Ví dụ [Bộ binh Hoa Kỳ](http://127.0.0.1:8765/?review=world&nation=1&kind=2) và [Hải quân Trung Quốc](http://127.0.0.1:8765/?review=world&nation=6&kind=10&scene=wingtank).
+
+![Mười chân dung Bộ binh trong Unity WebGL](QA/world/portraits.jpg)
+
+## Bộ gốc Việt Nam
 
 ![Tư lệnh, Bộ binh, Dân quân và Công binh trong sáu tư thế](QA/poses.png)
 
@@ -36,7 +42,7 @@ Trong trận có thể thử nhanh bằng **Huấn luyện** bài 6 và 7. Cõng
 
 ## Xem thử hiệu ứng
 
-Chọn **Phòng trưng bày**, chọn quốc gia và quân, rồi bấm **Xem hoạt cảnh**. Với mười mẫu Việt Nam mới, chọn **Đánh quân người**, **Đánh phương tiện**, **Đánh máy bay** hoặc **Khi bị hạ**. Đây là các cảnh diễn thử, có thể xem cả những cặp quân mà luật không cho phép gặp nhau trong trận. Các mẫu cũ giữ cảnh mặc định. Mỗi lần xem dùng hai mẫu riêng và không ghi vào ván đang lưu. Nhấn Space để bỏ qua. Cài đặt rung màn hình và âm lượng có hiệu lực trong phần xem thử.
+Chọn **Phòng trưng bày**, chọn quốc gia và quân, rồi bấm **Xem hoạt cảnh**. Với nhân vật và phương tiện của cả 11 quốc gia, chọn **Đánh quân người**, **Đánh phương tiện**, **Đánh máy bay** hoặc **Khi bị hạ**. Đây là các cảnh diễn thử, có thể xem cả những cặp quân mà luật không cho phép gặp nhau trong trận. Sở chỉ huy giữ cảnh mặc định. Mỗi lần xem dùng hai mẫu riêng và không ghi vào ván đang lưu. Nhấn Space để bỏ qua. Cài đặt rung màn hình và âm lượng có hiệu lực trong phần xem thử.
 
 Trong trận, sát thương chưa đủ để loại quân chỉ làm quân rung nhẹ. Khi bị loại, bốn loại quân người chuyển sang hoạt cảnh ngã. Các mẫu còn lại có chớp sáng, khói và mảnh lửa. Tắt lưới và dùng con lăn để nhìn sát mặt nước, bờ đá và tre ven bàn.
 
@@ -66,7 +72,29 @@ Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói 
 
 Chạy `./Tools/package.ps1` để đóng gói. Trong cửa sổ khác, cài Playwright bằng `npm install --no-save playwright`, sau đó chạy `node Tools/smoke.cjs chrome` và `node Tools/smoke.cjs msedge` trên máy đã cài hai trình duyệt. Dùng `node Tools/motion-vn.cjs` để chụp và quay bốn nhân vật. Chạy lại với `node Tools/motion-vn.cjs --film-only` để ghi video riêng, tránh khựng hình khi chụp ảnh. Thêm `--fleet` để ghi riêng phương tiện. Cờ `--stills-only` chỉ chụp ảnh. Dùng `node Tools/review-vn.cjs` để chụp 11 mẫu ở hai góc từ phòng trưng bày và `node Tools/review.cjs` để quay video WebM từ canvas, kiểm tra sự kiện và chụp các cảnh tiêu biểu vào QA. Giao diện HTML nằm trong Web. Scene Delta chạy logic C# và render 3D. Cần build Web để dùng đầy đủ giao diện. Không mở trực tiếp index.html qua file://.
 
-## Tái tạo tài nguyên
+## Dựng lại bộ mở rộng
+
+Chạy tại thư mục gốc với Blender 5.3 trên PATH. Lệnh đầu ghi lại mười bộ ngoài Việt Nam, cần sao lưu các chỉnh sửa tay trước khi tái tạo. Dùng khoảng nửa mở, ví dụ `-- 1 2` cho Hoa Kỳ. Nếu thêm chỉ số quân, lệnh chỉ dựng các loại đã chỉ định và giữ bảng màu sẵn có.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 -P Tools/world_roster.py -- 1 11
+blender -b --factory-startup --python-exit-code 1 -P Tools/check_roster.py
+blender -b --factory-startup --python-exit-code 1 -P Tools/check_acting.py -- world
+blender -b --factory-startup --python-exit-code 1 -P Tools/check_fleet.py -- world
+blender -b --factory-startup --python-exit-code 1 -P Tools/world_sheet.py -- usa
+```
+
+Lặp lại lệnh cuối theo tên thư mục quốc gia. Nếu đã cài blender-asset-qa trong `~/.codex/skills`, chạy Blender với `-P Tools/world_qa.py --` để làm mới báo cáo LOD0. Sau khi build Unity, chạy `python Tools/world_audit.py` và `python Tools/audit.py`. Mở máy chủ nội bộ trước khi chạy các lệnh ghi hình Playwright.
+
+```powershell
+node Tools/world-review.cjs
+node Tools/world-review.cjs --film
+node Tools/transport.cjs --world
+node Tools/verify-content.cjs
+node Tools/check-world.cjs
+```
+
+## Tái tạo tài nguyên Việt Nam
 
 Các lệnh sau ghi lại tài nguyên do công cụ tạo. Chạy từ thư mục gốc với Python có numpy và Pillow.
 

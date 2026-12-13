@@ -5,6 +5,7 @@ const assert=require("node:assert/strict")
 ;(async()=>{
  const b=await chromium.launch({channel:"chrome"})
  const errors=[],runs=[]
+ const world=process.argv.includes("--world"),dir=world?"QA/world/":"QA/vn/"
  const p=await b.newPage({viewport:{width:1440,height:900}})
  const wait=expr=>p.waitForFunction(expr,null,{timeout:40000})
  const cell=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1)
@@ -18,11 +19,13 @@ const assert=require("node:assert/strict")
  }
  const shot=async key=>{
    await p.waitForTimeout(280)
-   await p.screenshot({path:"QA/vn/board-"+key+".jpg",type:"jpeg",quality:94})
+   await p.screenshot({path:dir+"board-"+key+".jpg",type:"jpeg",quality:94})
  }
  async function match(key,moves,n){
-   await p.evaluate(()=>{options.speed=3;apply();launch({...fresh(),local:true})})
+   const pair=world?{red:runs.length%5*2+1,blue:runs.length%5*2+2}:{red:0,blue:0}
+   await p.evaluate(pair=>{options.speed=3;apply();launch({...fresh(),local:true,...pair})},pair)
    await wait("info && info.frame===0 && state && !animating && !dialog.innerHTML")
+   assert.deepEqual(await p.evaluate(()=>({red:info.data.red,blue:info.data.blue})),pair)
    let i=0
    for(const [a,z,op,sub] of moves){
      const id=await p.evaluate(([a,sub])=>sub?state.units.find(u=>u.pos===a && u.carrier).id:state.board[a],[cell(a),sub])
@@ -59,7 +62,7 @@ const assert=require("node:assert/strict")
      await wait("info.frame==="+frame)
      await check(frame?n:0)
    }
-   runs.push({key,moves,passengers})
+   runs.push({key,moves,passengers,pair})
    console.log(key,passengers)
    await p.evaluate(()=>home())
    await wait("!state")
@@ -87,7 +90,7 @@ const assert=require("node:assert/strict")
     throw e
  }
  finally{
-   fs.writeFileSync("QA/transport-board.json",JSON.stringify({runs,errors},null,2))
+   fs.writeFileSync((world?dir:"QA/")+"transport-board.json",JSON.stringify({runs,errors},null,2))
    await b.close()
  }
 })().catch(e=>{console.error(e);process.exit(1)})

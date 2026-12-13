@@ -46,6 +46,7 @@ def occlusion(mesh,lod):
         angle=i*2.399963
         u=(i+.5)/count
         directions.append(Vector((sqrt(u)*cos(angle),sqrt(u)*sin(angle),sqrt(1-u))))
+    colors=[]
     for v in mesh.vertices:
         n=v.normal.normalized()
         tangent=n.orthogonal().normalized()
@@ -57,7 +58,8 @@ def occlusion(mesh,lod):
             dist=tree.ray_cast(origin,tangent*d.x+bitangent*d.y+n*d.z,reach)[3]
             if dist is not None:
                 total+=1-dist/reach
-        layer.data[v.index].color=(1,1,1,max(.18,1-1.05*total/count))
+        colors.extend((1,1,1,max(.18,1-1.05*total/count)))
+    layer.data.foreach_set('color',colors)
 
 def glove(s,q,tag):
     # Continuous finger tubes with knuckle bulges, creased joints and tapered ends.

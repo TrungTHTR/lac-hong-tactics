@@ -14,7 +14,7 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         key = path.parent.name + '/' + name
         assert checks[key]['passed'], key
         is_person = name in ('Commander', 'Infantry', 'Militia', 'Engineer')
-        assert checks[key]['actions'] == ((8 if path.parent.name=="vietnam" else 2) if is_person else 1), key
+        assert checks[key]['actions'] == (8 if is_person else 1), key
         for level,count in enumerate(counts):
             assert checks[key]['meshes'][name+'_LOD'+str(level)][0]==count, key
         assert (roster/(key+'.fbx')).is_file() and (root/'ArtSource'/(key+'.blend')).is_file()

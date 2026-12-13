@@ -6,28 +6,28 @@
       29744
     ],
     [
-      1376,
+      2124,
       12530
     ],
     [
-      228,
+      252,
       2900
     ]
   ],
   "effects": 180,
   "audio": 183,
   "bundles": {
-    "china.bundle": 8796277,
-    "france.bundle": 8219684,
-    "germany.bundle": 7632360,
-    "india.bundle": 8214648,
-    "israel.bundle": 8792015,
-    "japan.bundle": 9391316,
-    "south_korea.bundle": 7634491,
-    "soviet_union.bundle": 8799120,
-    "united_kingdom.bundle": 9398632,
-    "usa.bundle": 8207776,
+    "china.bundle": 18141906,
+    "france.bundle": 17997265,
+    "germany.bundle": 18271377,
+    "india.bundle": 17869948,
+    "israel.bundle": 18152098,
+    "japan.bundle": 18108538,
+    "south_korea.bundle": 18259788,
+    "soviet_union.bundle": 17976700,
+    "united_kingdom.bundle": 18187344,
+    "usa.bundle": 18119229,
     "vietnam.bundle": 14997042
   },
-  "coreBytes": 16423544
+  "coreBytes": 16423698
 }

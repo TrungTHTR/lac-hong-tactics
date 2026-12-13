@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**Mốc VN-06 · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
+**VN-06 mở rộng · 13/12/2026 · Bản duyệt mỹ thuật nội bộ**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia chỉ thay đổi tạo hình.
 
@@ -63,7 +63,7 @@ Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình hu
 
 ![Bảng tạo hình mẫu](QA/vietnam-0.png)
 
-Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xước, kính, điểm nhấn đỏ vàng. Bốn nhân vật Việt Nam có Idle, Signal, Travel, Burst, Lob, Fall, Climb và Ride. Khi nghỉ, nhân vật chuyển trọng tâm, xoay đầu và thở. Cả bốn gương mặt có chuyển động mắt, lông mày, gò má, hàm và khóe môi. Kính Công binh được nâng lên trán. Cử chỉ nhận lệnh bắt đầu bằng ánh nhìn, sau đó giơ tay, gật đầu và thả lỏng. Tư lệnh mở bàn tay, Bộ binh khép ngón rõ nhất. Các ngón và đốt có độ trễ riêng. Chu kỳ đi bộ dài một giây. Vai và thân xoay theo nhịp bước. Hai bàn tay theo các điểm bám trên đạo cụ khi đi. Mỗi tư thế ngã được căn độ cao theo điểm thấp nhất của lưới đã biến dạng. Mười bộ nhân vật còn lại giữ Travel và Fall. Các mẫu còn lại dùng Scene. Ba mức hình học theo khoảng cách, mục tiêu tối đa 30.000 tam giác khi cận và 3.000 khi toàn bàn. Phần nền dùng đá rêu, tre, sỏi, đường đất và shader mặt nước. Phe được nhận diện qua đế và nhãn, độc lập màu áo.
+Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xước, kính, điểm nhấn đỏ vàng. Bốn nhân vật của mỗi quốc gia có Idle, Signal, Travel, Burst, Lob, Fall, Climb và Ride. Khi nghỉ, nhân vật chuyển trọng tâm, xoay đầu và thở. Cả bốn gương mặt có chuyển động mắt, lông mày, gò má, hàm và khóe môi. Kính Công binh được nâng lên trán. Cử chỉ nhận lệnh bắt đầu bằng ánh nhìn, sau đó giơ tay, gật đầu và thả lỏng. Tư lệnh mở bàn tay, Bộ binh khép ngón rõ nhất. Các ngón và đốt có độ trễ riêng. Chu kỳ đi bộ dài một giây. Vai và thân xoay theo nhịp bước. Hai bàn tay theo các điểm bám trên đạo cụ khi đi. Mỗi tư thế ngã được căn độ cao theo điểm thấp nhất của lưới đã biến dạng. Các mẫu còn lại dùng Scene. Ba mức hình học theo khoảng cách, mục tiêu tối đa 30.000 tam giác khi cận và 3.000 khi toàn bàn. Phần nền dùng đá rêu, tre, sỏi, đường đất và shader mặt nước. Phe được nhận diện qua đế và nhãn, độc lập màu áo.
 
 **Quyết định camera đã duyệt** — Giữ góc nhìn khi di chuyển hoặc chỉ mất máu. Chỉ tự cắt cận cảnh khi có quân bị loại và người chơi đã bật camera điện ảnh. Phòng trưng bày là ngoại lệ do người chơi chủ động xem. Space bỏ qua hoạt cảnh. Cho phép tắt rung và tăng tốc.
 
@@ -74,13 +74,19 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 
 Unity 6000.3.30f1, URP, WebGL 2. Giao diện HTML điều khiển Unity qua thông điệp. Lõi C# tách khỏi hiển thị và có kiểm thử .NET. Mô hình Blender 5.3 xuất FBX, tài nguyên quốc gia đi theo AssetBundle. Máy chủ nội bộ phục vụ gzip. Mục tiêu 60 FPS tại 1080p trên GTX 1060 và lõi tải ban đầu dưới 40 MB nén. Xem [biên bản QA](QA/README.md) để biết phạm vi đã đo.
 
-Phòng trưng bày có chế độ Chân dung cho bốn nhân vật Việt Nam. Chế độ Bàn tay theo cổ tay, Nhận lệnh phát vòng cử chỉ riêng trong phòng trưng bày. Các chuyển động chuyển tiếp bằng hòa trộn. Vạt áo chuyển theo hông và ngực. Xương vai, nếp khuỷu tay và gấu quần giúp vải co giãn theo tư thế. Bóng tiếp xúc được lưu trong kênh alpha của màu đỉnh. Trong trận, mặc định quan sát toàn bàn và chuyển cận khi có quân bị loại. Mỗi mẫu Việt Nam có hai lớp UV. DongSon chứa bảng vật liệu và bốn vùng màu da riêng. Weathering điều khiển màu lớp sơn, độ gồ và vết tróc trong shader Brocade. Các lớp bề mặt này chỉ ảnh hưởng đồ họa.
+Phòng trưng bày có chế độ Chân dung cho 44 nhân vật. Chế độ Bàn tay theo cổ tay, Nhận lệnh phát vòng cử chỉ riêng trong phòng trưng bày. Các chuyển động chuyển tiếp bằng hòa trộn. Vạt áo chuyển theo hông và ngực. Xương vai, nếp khuỷu tay và gấu quần giúp vải co giãn theo tư thế. Bóng tiếp xúc được lưu trong kênh alpha của màu đỉnh. Trong trận, mặc định quan sát toàn bàn và chuyển cận khi có quân bị loại. Mỗi mẫu có hai lớp UV. DongSon chứa bảng vật liệu và bốn vùng màu da riêng. Weathering điều khiển màu lớp sơn, độ gồ và vết tróc trong shader Brocade. Các lớp bề mặt này chỉ ảnh hưởng đồ họa.
 
 VN-06 nâng cấp bốn nhân vật và sáu phương tiện Việt Nam. Sở chỉ huy giữ tạo hình cũ. Đạo cụ súng trường hư cấu màu gỗ và kim loại dùng chung hai điểm bám động. Nhân vật có thể thả một tay khi nhận lệnh hoặc ném rồi trở lại tư thế nghỉ. Tóc là các lọn lưới thuôn dưới vành mũ. Nếp vải biến dạng theo xương khuỷu tay và cổ chân.
 
-Các phương tiện Việt Nam chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
+Các phương tiện chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
 
-Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười quốc gia khác giữ bộ tạo hình trước đó. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
+Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Mười bộ quân mở rộng đang chờ duyệt mỹ thuật. Chơi trực tuyến, tài khoản, xếp hạng và chiến dịch ở ngoài phạm vi bản này.
+
+## Mười bộ quân mở rộng
+
+Mỗi bộ có 4 nhân vật, 6 phương tiện và 1 Sở chỉ huy. Mỗi mẫu có nguồn Blender và FBX riêng. Mọi bộ dùng chung khung xương và nhịp diễn theo loại quân VN-06 để giữ điểm tiếp xúc, thời gian báo hiệu và hiệu ứng tương ứng. Diện mạo nhân vật hư cấu được phối theo từng bộ bằng cách thay đổi đường hàm, gò má, sống mũi, chân mày, tóc, dáng mũ, viền áo, phụ kiện và đạo cụ. Xe thay đổi tỷ lệ thân, tấm ốp và hành lý. Máy bay thay đổi hình cánh. Tàu thay đổi độ mở boong và cụm trang trí hai bên.
+
+Mỗi gói bổ sung một bảng vật liệu Livery.png 2048 × 2048, họa tiết vải, màu sơn và phù hiệu cách điệu. Hình khối không mô phỏng một khí tài lịch sử cụ thể. Khi ghép, tách quân hoặc tua lại, hành khách giữ diện mạo cùng phe. Điểm số, địa hình, máu, tầm đi và sát thương không phụ thuộc quốc gia.
 
 ## Diễn hoạt khi ăn quân ở VN-06
 

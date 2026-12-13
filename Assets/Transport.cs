@@ -163,7 +163,7 @@ namespace Game.Presentation
             {
                 if(!u.Alive || u.carrier==0 || !engines[u.carrier].body ||
                     !Transport(S.units[u.carrier].k)) continue;
-                views[u.id]=Piece(0,u.k,null,TokenSize(u.k),u.id);
+                views[u.id]=Piece(u.side==0 ? game.data.red : game.data.blue,u.k,null,TokenSize(u.k),u.id);
                 Stow(u.carrier,u.id,u.k);
             }
         }
@@ -266,7 +266,7 @@ namespace Game.Presentation
             foreach(var sub in cargo)
             {
                 id++;
-                views[id]=Piece(0,sub,null,TokenSize(sub),id);
+                views[id]=Piece(galleryNation,sub,null,TokenSize(sub),id);
                 var start=model.transform.right*(Place(galleryKind,sub).x>0 ? 1.57f : -1.57f)+model.transform.forward*.39f;
                 if(sub==Kind.Plane) start.y=1.02f;
                 yield return Transfer(0,id,sub,start,false,true);

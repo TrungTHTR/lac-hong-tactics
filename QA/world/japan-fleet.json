@@ -1,0 +1,61 @@
+{
+  "Tank": {
+    "sockets": [
+      "Vapor0",
+      "Vapor1"
+    ],
+    "channel": "Root",
+    "frames": 145,
+    "delta": 0.004,
+    "loopError": 0.0
+  },
+  "Artillery": {
+    "sockets": [
+      "Vapor0",
+      "Vapor1"
+    ],
+    "channel": "Root",
+    "frames": 145,
+    "delta": 0.004,
+    "loopError": 0.0
+  },
+  "Guard": {
+    "sockets": [
+      "Vapor0",
+      "Vapor1"
+    ],
+    "channel": "Sweep",
+    "frames": 145,
+    "delta": 2.0,
+    "loopError": 2e-07
+  },
+  "Missile": {
+    "sockets": [
+      "Vapor0",
+      "Vapor1"
+    ],
+    "channel": "Lift",
+    "frames": 145,
+    "delta": 0.455582,
+    "loopError": 0.0
+  },
+  "Plane": {
+    "sockets": [
+      "Vapor0",
+      "Vapor1"
+    ],
+    "channel": "Root",
+    "frames": 145,
+    "delta": 0.209614,
+    "loopError": 0.0
+  },
+  "Navy": {
+    "sockets": [
+      "Vapor0"
+    ],
+    "channel": "Root",
+    "frames": 145,
+    "delta": 0.095963,
+    "loopError": 0.0
+  }
+}

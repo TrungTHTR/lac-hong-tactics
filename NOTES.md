@@ -1,6 +1,21 @@
-# Lạc Hồng · Ghi chú duyệt mẫu VN-06
+# Lạc Hồng · Ghi chú duyệt VN-06 mở rộng
 
-**Trạng thái ngày 13/12/2026 — chờ chủ dự án duyệt.** Chỉ bộ Việt Nam dùng tạo hình mới. Chưa áp dụng sang Hoa Kỳ, Liên Xô, Anh, Đức, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ hoặc Israel.
+**Ngày 13/12/2026 · Đã duyệt bản gốc Việt Nam. Mười bộ mở rộng chờ duyệt.**
+
+Trong [bảng so sánh](QA/World.html), chọn hai quốc gia, đổi giữa chân dung và toàn thân rồi dùng phím mũi tên để duyệt 11 loại quân. Đối chiếu cả dáng mũ, ve áo, phù hiệu, đạo cụ và dáng thân xe khi thu nhỏ. Cờ, trang phục và phương tiện là tạo hình hư cấu dành cho trò chơi. Các bộ vẫn có cùng cấu trúc khuôn mặt, họ thân xe và nhịp chuyển động VN-06.
+
+| Quốc gia | Bộ phối | Cận cảnh | Toàn bàn | Góc nhìn và lưới |
+|---|---|---|---|---|
+| Hoa Kỳ | Mesa | [LOD0](QA/world/usa-0.jpg) | [LOD2](QA/world/usa-2.jpg) | [Góc nhìn](QA/world/usa-views.jpg) |
+| Liên Xô | Taiga | [LOD0](QA/world/soviet_union-0.jpg) | [LOD2](QA/world/soviet_union-2.jpg) | [Góc nhìn](QA/world/soviet_union-views.jpg) |
+| Anh | Heather | [LOD0](QA/world/united_kingdom-0.jpg) | [LOD2](QA/world/united_kingdom-2.jpg) | [Góc nhìn](QA/world/united_kingdom-views.jpg) |
+| Đức | Basalt | [LOD0](QA/world/germany-0.jpg) | [LOD2](QA/world/germany-2.jpg) | [Góc nhìn](QA/world/germany-views.jpg) |
+| Pháp | Mistral | [LOD0](QA/world/france-0.jpg) | [LOD2](QA/world/france-2.jpg) | [Góc nhìn](QA/world/france-views.jpg) |
+| Trung Quốc | Jade | [LOD0](QA/world/china-0.jpg) | [LOD2](QA/world/china-2.jpg) | [Góc nhìn](QA/world/china-views.jpg) |
+| Nhật Bản | Kiri | [LOD0](QA/world/japan-0.jpg) | [LOD2](QA/world/japan-2.jpg) | [Góc nhìn](QA/world/japan-views.jpg) |
+| Hàn Quốc | Han | [LOD0](QA/world/south_korea-0.jpg) | [LOD2](QA/world/south_korea-2.jpg) | [Góc nhìn](QA/world/south_korea-views.jpg) |
+| Ấn Độ | Monsoon | [LOD0](QA/world/india-0.jpg) | [LOD2](QA/world/india-2.jpg) | [Góc nhìn](QA/world/india-views.jpg) |
+| Israel | Negev | [LOD0](QA/world/israel-0.jpg) | [LOD2](QA/world/israel-2.jpg) | [Góc nhìn](QA/world/israel-views.jpg) |
 
 ## Duyệt VN-06
 
@@ -53,13 +68,13 @@ Mở [trang đối chiếu VN-05 và VN-06](QA/Review.html) từ thư mục đã
 - **Mẫu và góc nhìn** — ghi tên quân, góc gần hoặc toàn bàn và trình duyệt.
 - **Giữ lại** — chi tiết, tỷ lệ hoặc phối màu phù hợp.
 - **Chỉnh tiếp** — chi tiết muốn thay và ảnh minh họa nếu có.
-- **Quyết định** — duyệt, sửa rồi xem lại, hoặc chỉ duyệt một số mẫu. Ghi riêng quyết định mở rộng sang các quốc gia khác.
+- **Quyết định** — duyệt, sửa rồi xem lại, hoặc chỉ duyệt một số mẫu. Khi góp ý hãy ghi quốc gia, quân, góc nhìn và mốc giây nếu có.
 
 ## Giới hạn và lưu ý sản xuất
 
 - Mẫu thiết kế riêng theo hướng bán hiện thực cách điệu. Mặt được dựng theo đường cắt đầu, có độ nổi của mũi, gò má, hốc mắt và hàm. Cử động mặt gồm chớp mi, đảo mắt, chuyển chân mày, gò má, hàm và hai khóe môi. Bốn mẫu có chung cấu trúc khuôn mặt. Cử động miệng chỉ gợi lời đáp, chưa đồng bộ lời thoại. Vải có nếp dựng sẵn và biến dạng theo xương, chưa mô phỏng vật lý. Bốn xe mặt đất dùng chung họ thân xe. Nhân vật dùng chung khung chuyển động, có chỉnh vị trí vai và khuỷu cho tỷ lệ mới.
 - Các ô màu, vải và vân vật liệu dùng chung trong DongSon.png. Mặt nạ Weathering.png tạo dấu mòn theo lớp UV thứ hai, không có bản đồ vết xước được vẽ tay cho từng xe. UV chồng có chủ đích để giữ một vật liệu mỗi mẫu. Không dùng trực tiếp bộ UV này để bake riêng toàn thân. Cần mở UV mới nếu muốn thêm vết xước theo từng mảng hoặc tạo bản đồ chi tiết riêng cho từng quân.
 - Kết quả [kiểm tra Blender](QA/vietnam-models.json) dành cho LOD0 ở tư thế nghỉ. Vẫn có cảnh báo UV chồng, mặt đa giác, mặt khuất và độ cao gốc của một số mẫu. Unity căn lại theo biên lưới. Kiểm tra từng khung khi chạy và ngã vẫn cần người xem.
-- Khi sửa hình học, thay đổi Tools/vietnam.py và tái tạo duy nhất Việt Nam. Sao lưu mọi sửa tay trước khi chạy script. Đừng ghi đè kho Flutter hay các bộ khác. Giữ tương thích tên quân, tên LOD, xương và clip khi đổi FBX.
+- Chỉnh riêng các bộ mới trong Tools/world_style.py. Giữ ArtSource/vietnam làm mẫu tham chiếu. Sao lưu mọi sửa tay trước khi chạy script. Đừng ghi đè kho Flutter hay các bộ khác. Giữ tương thích tên quân, tên LOD, xương và clip khi đổi FBX.
 - Lưu tiến độ tại trình duyệt theo địa chỉ truy cập. Xuất JSON trước khi đổi trình duyệt hoặc xóa dữ liệu. Khi đang chạy bản cũ ở cổng 8765, dừng máy chủ cũ trước khi chạy bản mới. Không cần tài khoản game.
 - Tên hiển thị là Lạc Hồng, tên kỹ thuật Unity là Lac Hong, tên kho là lac-hong-tactics. Đường dẫn làm việc cũ được giữ để tránh thay đổi các lối tắt và máy chủ đang dùng.

@@ -471,6 +471,7 @@ class Sculpt:
         if self.kind>=5:
             import vn_fleet
             vn_fleet.vents(self)
+        if hasattr(self,'tailor'):self.tailor()
         mesh=bpy.data.meshes.new(name)
         mesh.from_pydata(self.v,[],self.f)
         mesh.update()

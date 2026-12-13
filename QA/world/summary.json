@@ -1,0 +1,92 @@
+{
+  "china": {
+    "models": 11,
+    "totalTriangles": [
+      232518,
+      75774,
+      16568
+    ],
+    "warnings": 49
+  },
+  "france": {
+    "models": 11,
+    "totalTriangles": [
+      231462,
+      75038,
+      16440
+    ],
+    "warnings": 45
+  },
+  "germany": {
+    "models": 11,
+    "totalTriangles": [
+      233702,
+      76574,
+      16728
+    ],
+    "warnings": 49
+  },
+  "india": {
+    "models": 11,
+    "totalTriangles": [
+      230534,
+      74366,
+      16344
+    ],
+    "warnings": 44
+  },
+  "israel": {
+    "models": 11,
+    "totalTriangles": [
+      232518,
+      75774,
+      16568
+    ],
+    "warnings": 48
+  },
+  "japan": {
+    "models": 11,
+    "totalTriangles": [
+      231718,
+      75166,
+      16504
+    ],
+    "warnings": 45
+  },
+  "south_korea": {
+    "models": 11,
+    "totalTriangles": [
+      233702,
+      76574,
+      16728
+    ],
+    "warnings": 49
+  },
+  "soviet_union": {
+    "models": 11,
+    "totalTriangles": [
+      230662,
+      74430,
+      16376
+    ],
+    "warnings": 45
+  },
+  "united_kingdom": {
+    "models": 11,
+    "totalTriangles": [
+      232646,
+      75838,
+      16600
+    ],
+    "warnings": 49
+  },
+  "usa": {
+    "models": 11,
+    "totalTriangles": [
+      231462,
+      75038,
+      16440
+    ],
+    "warnings": 49
+  }
+}

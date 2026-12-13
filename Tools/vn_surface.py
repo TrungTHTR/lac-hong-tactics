@@ -26,7 +26,7 @@ def noise(rng,res,cells):
     x=grid[:,i]*(1-p)+grid[:,j]*p
     return x[i,:]*(1-p[:,None])+x[j,:]*p[:,None]
 
-def generate(path,colors):
+def generate(path,colors,design=None):
     rng=np.random.default_rng(1001076)
     n=256
     image=np.zeros((8*n,8*n,3),np.float32)
@@ -112,6 +112,10 @@ def generate(path,colors):
         face+=pores[:,:,None]-(jaw*(.104 if role in (0,2) else .047))[:,:,None]
         face-=np.clip((z-1.69)*6,0,.35)[:,:,None]
         image[1024:,512*role:512*(role+1)]=face
+    if design:
+        design(image)
+        write_texture(path,image)
+        return
     write_texture(path,image)
     # Packed material breakup. Red is oxide, green is height, blue is exposed edges.
     n=512

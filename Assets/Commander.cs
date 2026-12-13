@@ -116,6 +116,7 @@ namespace Game.Presentation
             field.cover.SetActive(false);
             Emit("ready");
         }
+        readonly Dictionary<int,Material[]> fabrics = new Dictionary<int,Material[]>();
         IEnumerator Load(int n)
         {
             if (packs.ContainsKey(n))
@@ -130,7 +131,22 @@ namespace Game.Presentation
                 {
                     var pack = DownloadHandlerAssetBundle.GetContent(req);
                     if (pack)
-                        packs[n] = pack;
+                    {
+                        if(n==0) packs[n]=pack;
+                        else
+                        {
+                            var atlas=pack.LoadAsset<Texture2D>("Livery");
+                            if(atlas)
+                            {
+                                fabrics[n]=new[] {
+                                    new Material(field.vietnam){mainTexture=atlas},
+                                    new Material(field.uniform){mainTexture=atlas}
+                                };
+                                packs[n]=pack;
+                            }
+                            else pack.Unload(true);
+                        }
+                    }
                 }
                 if (!packs.ContainsKey(n))
                     Emit("error", nations[n] + " " + req.error);
@@ -141,6 +157,11 @@ namespace Game.Presentation
             foreach (var key in packs.Keys.ToArray())
             if (key != a && key != b)
             {
+                if(fabrics.TryGetValue(key,out var mats))
+                {
+                    foreach(var mat in mats) Destroy(mat);
+                    fabrics.Remove(key);
+                }
                 packs[key].Unload(true);
                 packs.Remove(key);
             }
@@ -198,7 +219,7 @@ namespace Game.Presentation
             var ext = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterial = n == 0 ? (Person(k) ? field.uniform : field.vietnam) : field.skin;
+                r.sharedMaterial = n == 0 ? (Person(k) ? field.uniform : field.vietnam) : fabrics[n][Person(k)?1:0];
                 ext.Encapsulate(r.bounds);
             }
             float scale = size / Mathf.Max(.001f, Mathf.Max(ext.size.x, ext.size.z, ext.size.y));
@@ -212,7 +233,7 @@ namespace Game.Presentation
             }
             engines[id]=default;
             carryFx[id]=castFx[id]=null;
-            if (n==0 && Person(k))
+            if (Person(k))
             {
                 foreach (var joint in obj.GetComponentsInChildren<Transform>(true))
                 {
@@ -220,7 +241,7 @@ namespace Game.Presentation
                     if (joint.name=="CastFx") castFx[id]=joint;
                 }
             }
-            if (n==0 && (int)k>=5)
+            if ((int)k>=5)
             {
                 var engine=new Engine {body=root.transform,size=size,kind=k};
                 foreach (var joint in obj.GetComponentsInChildren<Transform>(true))
@@ -267,7 +288,7 @@ namespace Game.Presentation
             field.studio.SetActive(true);
             model = Piece(n, (Kind)k, null, 2, 0);
             ResetStudio();
-            if (!engines[0].body) Run(model, n == 0 && Person(galleryKind) ? "Idle" : "Travel");
+            if (!engines[0].body) Run(model, Person(galleryKind) ? "Idle" : "Travel");
             Emit("gallery");
         }
         void ResetStudio()
@@ -439,7 +460,7 @@ namespace Game.Presentation
             bool firing = galleryKind == Kind.Plane || galleryKind == Kind.Missile || galleryKind == Kind.Guard;
             Kind actor = firing ? galleryKind : Kind.Plane;
             Kind target = firing ? (actor == Kind.Guard ? Kind.Plane : Kind.Tank) : galleryKind;
-            if (galleryNation==0 && galleryKind!=Kind.Base)
+            if (galleryKind!=Kind.Base)
             {
                 if(choice=="fall") { actor=Kind.Plane; target=galleryKind; }
                 else
@@ -760,7 +781,7 @@ namespace Game.Presentation
                 }
                 if (cmd == "demo" && mode == 2 && !busy)
                 {
-                    if(galleryNation==0 && Transport(galleryKind) &&
+                    if(Transport(galleryKind) &&
                        (arg=="troop" || galleryKind!=Kind.Tank && arg=="armor" ||
                         galleryKind==Kind.Plane && arg=="lift" ||
                         galleryKind==Kind.Navy && (arg=="wing" || arg=="wingtank" || arg=="wingtroop")))
@@ -781,7 +802,7 @@ namespace Game.Presentation
                 if (mode == 2 && !busy)
                 {
                     if (bankTime>=0 && (cmd=="drag" || cmd=="inspect" || cmd=="zoom")) ResetStudio();
-                    if (cmd=="fly" && galleryNation==0 && galleryKind==Kind.Plane)
+                    if (cmd=="fly" && galleryKind==Kind.Plane)
                     {
                         ResetStudio();
                         revolving=false;
@@ -790,7 +811,7 @@ namespace Game.Presentation
                     }
                     if (cmd == "reset") ResetStudio();
                     if (cmd == "spin") revolving = !revolving;
-                    bool portrait = galleryNation == 0 && Person(galleryKind);
+                    bool portrait = Person(galleryKind);
                     if (portrait && cmd == "idle")
                     {
                         if (handFocus) ResetStudio();
@@ -949,9 +970,7 @@ namespace Game.Presentation
                         0, studioPitch, studioDistance);
                     return;
                 }
-                float portrait = galleryNation == 0
-                    ? Mathf.Lerp(1.73f, 1.46f, Mathf.InverseLerp(.78f, 1.7f, studioDistance))
-                    : 1.46f;
+                float portrait = Mathf.Lerp(1.73f, 1.46f, Mathf.InverseLerp(.78f, 1.7f, studioDistance));
                 float center = Person(galleryKind) ? Mathf.Lerp(portrait, .93f, Mathf.InverseLerp(1.7f, 3.8f, studioDistance)) :
                     galleryKind == Kind.Plane ? .29f : galleryKind == Kind.Base ? .88f : .46f;
                 if(decks[0]) center=galleryKind==Kind.Plane ?  .66f : .54f;

@@ -2,7 +2,8 @@ const { chromium } = require("playwright"),
   fs = require("fs");
 (async () => {
   const channel = process.argv[2] || "chrome",
-    prefix = "QA/" + channel;
+    world = process.argv.includes("--world"),
+    prefix = (world ? "QA/tmp/" : "QA/") + channel;
   const browser = await chromium.launch({
     channel,
     headless: true,
@@ -46,11 +47,16 @@ const { chromium } = require("playwright"),
     await wait("ready && unity!=null");
     timings.menu = Date.now()-started; await snap("menu");
     await click("Chơi mới");
+    if(world){
+      await p.locator("select").nth(2).selectOption("6");
+      await p.locator("select").nth(3).selectOption("9");
+    }
     await snap("setup");
     await click("Bắt đầu trận");
     await wait(
       "state && !info.ai && state.units.filter(u=>u.hp>0).length===38",
     );
+    if(world)await wait("info.data.red===6 && info.data.blue===9");
     timings.board = Date.now()-started; await snap("start");
     await p.locator('[data-p="50"]').click();
     await wait("info.sel>0");
@@ -114,6 +120,7 @@ const { chromium } = require("playwright"),
     await click("Chơi mới");
     await click("Hai người");
     await p.locator("select").nth(0).selectOption("1");
+    if(world)await p.locator("select").nth(1).selectOption("7");
     await p.locator("select").nth(2).selectOption("1");
     await click("Bắt đầu trận");
     await wait("state && state.tactical && info.data.blue===1");
@@ -131,7 +138,7 @@ const { chromium } = require("playwright"),
     await snap("failure");
   } finally {
     fs.writeFileSync(
-      prefix + ".json",
+      (world ? "QA/world/"+channel : prefix) + ".json",
       JSON.stringify({ measurements, errors, requests }, null, 1),
     );
     console.log(errors.slice(0, 6));

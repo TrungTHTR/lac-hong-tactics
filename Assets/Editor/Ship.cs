@@ -17,8 +17,7 @@ public class RosterImport : AssetPostprocessor
         var m = (ModelImporter)assetImporter;
         m.animationType = ModelImporterAnimationType.Legacy;
         m.importAnimation = true;
-        if (assetPath.StartsWith("Assets/Roster/vietnam/") &&
-            new[] { "Commander", "Infantry", "Militia", "Engineer" }.Contains(Path.GetFileNameWithoutExtension(assetPath)))
+        if (new[] { "Commander", "Infantry", "Militia", "Engineer" }.Contains(Path.GetFileNameWithoutExtension(assetPath)))
         {
             // Keep sub-centimetre movements of the eyelids, lips and fingertips.
             m.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
@@ -74,13 +73,28 @@ public static class Ship
     }
     public static void Packs()
     {
+        // Record what Unity actually imported, independently of Blender's FBX checks.
+        var rows=new System.Collections.Generic.List<string>();
+        foreach(var path in Directory.GetFiles("Assets/Roster","*.fbx",SearchOption.AllDirectories).OrderBy(p=>p))
+        {
+            var file=path.Replace('\\','/');
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(file);
+            var tracks=AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>()
+                .Where(c=>!c.name.StartsWith("__preview__")).Select(c=>c.name.Split('|').Last()).OrderBy(c=>c);
+            var anchors=prefab.GetComponentsInChildren<Transform>(true)
+                .Where(t=>t.name.EndsWith("Fx") || t.name.StartsWith("Vapor")).Select(t=>t.name);
+            rows.Add(file+";"+string.Join(",",tracks)+";"+string.Join(",",anchors)+";"+
+                prefab.GetComponentsInChildren<Renderer>(true).Length);
+        }
+        Directory.CreateDirectory("QA/world");
+        File.WriteAllLines("QA/world/unity.csv", rows);
         Directory.CreateDirectory("Build/Packs");
         var packs = Directory.GetDirectories("Assets/Roster").Select(d => new AssetBundleBuild
         {
             assetBundleName = Path.GetFileName(d) + ".bundle",
-            assetNames = Directory.GetFiles(d, "*.fbx").Select(p => p.Replace('\\', '/')).ToArray()
+            assetNames = Directory.GetFiles(d, "*.fbx").Concat(Directory.GetFiles(d,"Livery.png")).Select(p => p.Replace('\\', '/')).ToArray()
         }).ToArray();
-        if (packs.Length != 11 || packs.Any(p => p.assetNames.Length != 11))
+        if (packs.Length != 11 || packs.Any(p => p.assetNames.Length != (p.assetBundleName=="vietnam.bundle" ? 11 : 12)))
             throw new Exception("Roster incomplete");
         if (!BuildPipeline.BuildAssetBundles("Build/Packs", packs, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL))
             throw new Exception("Packs");

@@ -258,7 +258,7 @@ sys.path.insert(0,str(root/'Tools'))
 import vietnam
 if int(args[0])==0:
  vietnam.atlas(root/'Assets/Resources/DongSon.png')
-for country in range(int(args[0]),int(args[1])):
+for country in range(int(args[0]),min(1,int(args[1]))):
  folder=dest/nations[country];folder.mkdir(parents=True,exist_ok=True);src=art/nations[country];src.mkdir(parents=True,exist_ok=True)
  report=[]
  for kind,name in enumerate(names):
@@ -307,3 +307,8 @@ for country in range(int(args[0]),int(args[1])):
  existing=dict(json.loads((src/'metrics.json').read_text())) if (src/'metrics.json').exists() else {}
  existing.update(dict(report))
  (src/'metrics.json').write_text(json.dumps([[k,existing[k]] for k in names if k in existing]))
+# Keep the public batch command. Expand from the approved source after any VN refresh.
+if int(args[1])>1:
+ import runpy
+ sys.argv[sys.argv.index('--')+1]=str(max(1,int(args[0])))
+ runpy.run_path(str(root/'Tools/world_roster.py'),run_name='__main__')
