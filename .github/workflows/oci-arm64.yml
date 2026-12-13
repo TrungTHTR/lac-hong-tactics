@@ -1,0 +1,69 @@
+name: Lac Hong - Oracle ARM64
+on:
+  push:
+    branches: [codex/unity-tactical-game]
+    paths:
+      - 'Assets/Domain/**'
+      - 'Rooms/**'
+      - 'Web/**'
+      - 'Deploy/**'
+      - '.github/workflows/oci-arm64.yml'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy verified image to the private Oracle host
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: lac-hong-oracle
+  cancel-in-progress: false
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      DEPLOY: ${{ github.ref == 'refs/heads/codex/unity-tactical-game' && (inputs.deploy || (github.event_name == 'push' && vars.OCI_AUTO_DEPLOY == 'true')) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Assets/Domain
+            Rooms
+            Web
+            Deploy
+      - name: Verify WebGL player and packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(uname -m)" = aarch64
+          gh release download webgl-vn07-1 -p unity-webgl.zip -D Deploy
+          python3 Deploy/runtime.py unpack
+      - name: Build and test Docker ARM64 with durable SQLite
+        run: |
+          bash -n Deploy/activate.sh
+          bash -n Deploy/push.sh
+          VERSION="$GITHUB_SHA" MAGICDNS=lac-hong.test.ts.net docker compose -f Deploy/compose.yaml config -q
+          docker build --platform linux/arm64 -f Deploy/Dockerfile -t "lac-hong:$GITHUB_SHA" .
+          python3 Deploy/test_rooms.py "lac-hong:$GITHUB_SHA"
+          cd Deploy
+          bash activate.sh "$GITHUB_SHA" lac-hong.test.ts.net
+      - name: Join private tailnet
+        if: env.DEPLOY == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Deploy tested image to Oracle Singapore
+        if: env.DEPLOY == 'true'
+        env:
+          MAGICDNS: ${{ vars.OCI_MAGICDNS }}
+          SSH_USER: ${{ vars.OCI_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.OCI_SSH_KNOWN_HOSTS }}
+        run: bash Deploy/push.sh

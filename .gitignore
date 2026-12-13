@@ -22,3 +22,8 @@ __pycache__/
 
 /Rooms/bin/
 /Rooms/obj/
+*.sqlite3
+*.sqlite3-*
+/Deploy/runtime/
+/Deploy/*.zip
+/Deploy/.env

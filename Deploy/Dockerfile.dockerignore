@@ -1,0 +1,16 @@
+**
+!Rooms/
+Rooms/*
+!Rooms/*.cs
+!Rooms/Rooms.csproj
+!Rooms/packages.lock.json
+!Assets/
+Assets/*
+!Assets/Domain/
+!Assets/Domain/*.cs
+!Web/
+!Web/**
+!Deploy/
+Deploy/*
+!Deploy/runtime/
+!Deploy/runtime/**

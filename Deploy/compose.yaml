@@ -1,0 +1,24 @@
+name: lac-hong
+services:
+  rooms:
+    image: lac-hong:${VERSION:?Set VERSION to the tested commit}
+    platform: linux/arm64
+    restart: unless-stopped
+    # Linux only. Kestrel listens on 127.0.0.1 for the host's Tailscale Serve.
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    environment:
+      LACHONG_MAGICDNS: ${MAGICDNS:?Set the full ts.net machine name}
+    volumes:
+      - rooms:/data
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  rooms:
+    name: lac-hong-rooms

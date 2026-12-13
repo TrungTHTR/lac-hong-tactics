@@ -13,6 +13,11 @@ if (!File.Exists(Path.Combine(root, "index.html")))
     throw new FileNotFoundException("Start Rooms from the game directory with a WebGL build.");
 var vpn = args.Contains("--vpn");
 var lan = !vpn && args.Contains("--lan");
+var dns = Environment.GetEnvironmentVariable("LACHONG_MAGICDNS");
+if (dns != null && (lan || vpn || !dns.EndsWith(".ts.net", StringComparison.Ordinal) ||
+    Uri.CheckHostName(dns) != UriHostNameType.Dns || dns.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-' && c != '.')))
+    throw new ArgumentException("Expected a MagicDNS FQDN and loopback-only mode");
+var origin = dns == null ? null : "https://" + dns;
 string login = null;
 static bool Private(IPAddress ip) => ip != null && ip.GetAddressBytes() is
     [10,..] or [192,168,..] or [172,>=16 and <=31,..] or [100,>=64 and <=127,..];
@@ -22,6 +27,7 @@ var addresses = NetworkInterface.GetAllNetworkInterfaces()
     .Where(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && Private(ip))
     .Distinct().ToArray();
 var links = addresses.Select(ip => $"http://{ip}:8766/").ToArray();
+if (origin != null) links = new[] { origin + "/" };
 var builder = WebApplication.CreateBuilder();
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.WebHost.ConfigureKestrel(k => {
@@ -37,9 +43,12 @@ foreach (var url in links) Console.WriteLine("LAN / VPN   " + url);
 app.Use(async (ctx, next) => {
     var req = ctx.Request;
     var remote = ctx.Connection.RemoteIpAddress;
+    bool localHost = req.Host.Host == "localhost" || IPAddress.TryParse(req.Host.Host, out _);
+    var expectedOrigin = origin ?? "http://" + req.Host;
     if (remote == null || !(IPAddress.IsLoopback(remote) || Private(remote)) ||
-        !(req.Host.Host == "localhost" || IPAddress.TryParse(req.Host.Host, out _)) ||
-        (req.Headers.Origin.Count > 0 && req.Headers.Origin.ToString() != "http://" + req.Host)) {
+        (dns == null ? !localHost : !IPAddress.IsLoopback(remote) ||
+            (req.Host.Value != dns && req.Host.Value != "127.0.0.1:8766")) ||
+        (req.Headers.Origin.Count > 0 && req.Headers.Origin.ToString() != expectedOrigin)) {
         ctx.Response.StatusCode = 403;
         return;
     }
@@ -102,33 +111,47 @@ if (vpn) {
     app.Lifetime.ApplicationStarted.Register(() => { proc.Start(); proc.BeginOutputReadLine(); });
     app.Lifetime.ApplicationStopping.Register(() => { if (!proc.HasExited) proc.StandardInput.Close(); });
 }
-var rooms = new Dictionary<string, Room>();
+using var store = new RoomStore(Environment.GetEnvironmentVariable("LACHONG_DATA") ??
+    Path.Combine(Directory.GetParent(root).FullName, "RoomsData"));
+var rooms = store.Load();
+bool failed = false;
+app.MapGet("/healthz", IResult () => {
+    lock (rooms) return !failed && store.Healthy() && File.Exists(Path.Combine(root,"index.html"))
+        ? Results.Ok(new { status="ok" }) : Results.StatusCode(503);
+});
 app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
     lock (rooms) {
+        if (failed) return Results.StatusCode(503);
         var inviteUrls = Volatile.Read(ref links);
         if (vpn && inviteUrls.Length == 0) return Results.StatusCode(503);
         var now = DateTime.UtcNow;
-        foreach (var old in rooms.Where(p => now - p.Value.Seen.Max() > TimeSpan.FromMinutes(30)).ToArray())
+        foreach (var old in rooms.Where(p => now - p.Value.LastActive > RoomStore.Lifetime).ToArray()) {
+            store.Delete(old.Key);
             rooms.Remove(old.Key);
+        }
         var code = q.Code ?? "";
+        var key = q.Key;
         int side = 0;
         Room room;
         if (q.Action == "create") {
             if (rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
                 return Results.BadRequest();
             do { code = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)); } while (rooms.ContainsKey(code));
-            room = rooms[code] = new Room(q);
-            room.Keys[0] = Room.Key();
+            room = rooms[code] = new Room(new Record {local=true, tactics=q.Tactics, red=q.Red, blue=q.Blue});
+            key = Room.Key();
+            room.Keys[0] = Room.Hash(key);
         } else {
             if (!rooms.TryGetValue(code, out room)) return Results.NotFound();
             if (q.Action == "join") {
                 if (room.Keys[1] != null) return Results.Conflict();
                 side = 1;
-                room.Keys[1] = Room.Key();
+                key = Room.Key();
+                room.Keys[1] = Room.Hash(key);
             } else {
-                side = Array.IndexOf(room.Keys, q.Key);
+                side = Array.IndexOf(room.Keys, Room.Hash(key ?? ""));
                 if (string.IsNullOrEmpty(q.Key) || side < 0) return Results.Unauthorized();
                 if (q.Action == "cancel" && room.Keys[1] == null) {
+                    store.Delete(code);
                     rooms.Remove(code);
                     return Results.Ok();
                 }
@@ -149,11 +172,20 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
             }
         }
         room.Seen[side] = now;
+        try {
+            store.Save(code, room, now, q.Action != "sync");
+        } catch (Exception e) {
+            // Do not let other requests see a change that SQLite did not acknowledge.
+            failed = true;
+            app.Logger.LogError(e, "Room persistence failed. Restart required.");
+            app.Lifetime.StopApplication();
+            return Results.StatusCode(503);
+        }
         var data = room.Game.data;
         bool snapshot = q.Frame < 0 || q.Frame > data.moves.Count || q.Action is "join" or "create";
         Move? move = !snapshot && q.Frame < data.moves.Count ? data.moves[q.Frame] : null;
         return Results.Json(new {
-            code, side, key = room.Keys[side], paired = room.Keys[1] != null,
+            code, side, key, paired = room.Keys[1] != null,
             online = now - room.Seen[1-side] < TimeSpan.FromSeconds(20),
             links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? inviteUrls : null,
             record = snapshot ? new Record { local=true, tactics=data.tactics, red=data.red, blue=data.blue,
@@ -166,9 +198,12 @@ app.Run();
 
 record Request(string Action, string Code, string Key, int Frame, int Red, int Blue,
                bool Tactics, Move? Move, bool Resign);
-sealed class Room(Request config) {
+sealed class Room(Record record) {
     public readonly string[] Keys = new string[2];
     public readonly DateTime[] Seen = new DateTime[2];
-    public readonly Match Game = new(new Record {local=true, tactics=config.Tactics, red=config.Red, blue=config.Blue});
+    public readonly Match Game = new(record);
+    public DateTime Saved;
+    public DateTime LastActive => Seen.Max() > Saved ? Seen.Max() : Saved;
+    public static string Hash(string key) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)));
     public static string Key() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
 }

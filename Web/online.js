@@ -26,7 +26,7 @@ async function api(body) {
   return response.json();
 }
 function roomLobby() {
-  if (location.port !== "8766") {
+  if (location.port !== "8766" && location.protocol !== "https:") {
     const url = new URL("/", location.href);
     url.port = "8766";
     return modal(t("Chơi qua IP", "Play over IP"),
@@ -63,7 +63,7 @@ async function enterRoom(action) {
     schedule(room, 450);
   } catch (e) {
     if (action === "sync" && [401,404].includes(e)) exitRoom(true);
-    if (e === 503) return modal("VPN",
+    if (e === 503 && location.protocol === "http:") return modal("VPN",
       `<p>${t("Máy chủ đang chờ kết nối Tailscale. Đăng nhập trên máy chủ, sau đó thử lại.", "Waiting for Tailscale. Sign in on the host, then retry.")}</p>
       <a href="http://127.0.0.1:8766/vpn" target="_blank" rel="noopener noreferrer">${t("Đăng nhập Tailscale","Sign in to Tailscale")}</a>
       ${btn(t("Thử lại","Retry"), "roomLobby()")}`, "narrow");
@@ -78,7 +78,7 @@ function waitingRoom(data) {
   modal(t("Đang chờ quân Xanh", "Waiting for Blue"),
     `<small>${modeName(data.record.tactics)} · ${countries()[data.record.red]} / ${countries()[data.record.blue]}</small>
      <div class="room-number">${data.code}</div>
-     <p>${t("Gửi mã cùng địa chỉ thuộc mạng LAN hoặc VPN chung. Người mở link chọn Vào phòng.", "Share the code and a link on your shared LAN or VPN. Your guest should select Join room.")}</p>
+     <p>${t("Gửi link cho người cùng mạng riêng. Người nhận mở link rồi chọn Vào phòng.", "Share the link on your private network. Your guest should select Join room.")}</p>
      ${links.map((url,i)=>`<div class="row"><input readonly class="invite" id="ip${i}" value="${url}?room=${data.code}" onclick="this.select()">${btn(t("Sao chép","Copy"),"copyInvite("+i+")")}</div>`).join("") ||
        t("Chưa thấy IP riêng. Chạy StartLAN.bat và kiểm tra mạng.", "No private address. Run StartLAN.bat and check the network.")}
      ${btn(t("Hủy phòng","Cancel room"), "cancelRoom()")}`, "", "cancelRoom()");
