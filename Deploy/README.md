@@ -70,7 +70,7 @@ Sau deploy, xác minh từ thiết bị khác trong tailnet.
 
 ## 5. Cập nhật tài nguyên Unity
 
-Trình duyệt dùng HTML, JS, CSS và âm thanh từ `Web/` theo commit hiện tại. Unity player và 11 AssetBundle đến từ [bản đóng gói riêng tư](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/webgl-vn10-1). Sửa C# phía Unity, luật dùng chung, shader hoặc tài nguyên cần build lại WebGL để tránh lệch giữa người chơi và máy chủ.
+Trình duyệt dùng HTML, JS, CSS và âm thanh từ `Web/` theo commit hiện tại. Unity player và 11 AssetBundle đến từ [bản đóng gói riêng tư](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/webgl-vn11-1). Sửa C# phía Unity, luật dùng chung, shader hoặc tài nguyên cần build lại WebGL để tránh lệch giữa người chơi và máy chủ.
 
 1. Chạy `./Tools/build.ps1` trên máy có Unity và kiểm tra game.
 2. Từ thư mục gốc, chạy `python Deploy/runtime.py pack`, sau đó `python Deploy/runtime.py unpack`. Mã kiểm tra nằm tại `Deploy/unity-webgl.sha256`.

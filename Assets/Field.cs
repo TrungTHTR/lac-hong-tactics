@@ -81,6 +81,10 @@ namespace Game.Presentation
             uniform = new Material(vietnam);
             uniform.SetFloat("_Vehicle", 0);
             world = new GameObject("Delta");
+            for(int i=0;i<2;i++) {
+                bridges[i]=new GameObject("Crossing");
+                bridges[i].transform.SetParent(world.transform,false);
+            }
             lines = new GameObject("Grid");
             cover = new GameObject("Cover");
             studio = new GameObject("Studio");
@@ -123,11 +127,11 @@ namespace Game.Presentation
                     for (int j = -1; j <= 1; j += 2)
                         Box(world, x + j * .132f, .014f, q * 7, .039f, .008f, 13.2f, "ad9565");
                     for (int j = 0; j < 7; j++)
-                        Box(world, x, .023f, q * (.035f + j * .075f), .79f, .043f, .067f, j % 2 == 0 ? "936740" : "ad8156");
+                        Box(bridges[i], x, .023f, q * (.035f + j * .075f), .79f, .043f, .067f, j % 2 == 0 ? "936740" : "ad8156");
                     for (int j = -1; j <= 1; j += 2)
                     {
-                        Box(world, x + j * .37f, .104f, q * .25f, .044f, .058f, .5f, "67442e");
-                        Box(world, x + j * .37f, .08f, q * .34f, .073f, .29f, .081f, "523e2a");
+                        Box(bridges[i], x + j * .37f, .104f, q * .25f, .044f, .058f, .5f, "67442e");
+                        Box(bridges[i], x + j * .37f, .08f, q * .34f, .073f, .29f, .081f, "523e2a");
                     }
                 }
             }
@@ -143,7 +147,9 @@ namespace Game.Presentation
                 for (int j = 0; j < c; j++)
                     Box(cover, v.x + .33f, .093f + j * .083f, v.z, .125f, .09f, .56f, "675e41", 2);
             }
+            foreach(var bridge in bridges) bridge.transform.SetParent(null);
             Batch(world);
+            foreach(var bridge in bridges) { Batch(bridge); bridge.transform.SetParent(world.transform,false); }
             new DeltaLandscape(this);
             Batch(lines);
             Batch(cover);

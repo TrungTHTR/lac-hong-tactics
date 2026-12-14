@@ -137,7 +137,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
             if ((q.Advanced && !q.Tactics) || (q.Minimal && q.Tactics) || rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
                 return Results.BadRequest();
             do { code = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)); } while (rooms.ContainsKey(code));
-            room = rooms[code] = new Room(new Record {version=3, advanced=q.Advanced, seed=q.Advanced ? RandomNumberGenerator.GetInt32(1,int.MaxValue) : 0, local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
+            room = rooms[code] = new Room(new Record {version=q.Advanced?4:3, advanced=q.Advanced, seed=q.Advanced ? RandomNumberGenerator.GetInt32(1,int.MaxValue) : 0, local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
             key = Room.Key();
             room.Keys[0] = Room.Hash(key);
         } else {
@@ -189,9 +189,9 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
         if(privateBoard && q.Frame>=0 && q.Frame==data.moves.Count-1) {
             var last=data.moves[q.Frame];
             var prev=room.Game.frames[q.Frame];
-            if(last.id>0 && (prev.side==side || (!prev.Concealed(prev.units[last.id]) &&
-                !room.Game.S.Concealed(room.Game.S.units[last.id]))) &&
-                !(last.op==Order.Move && prev.board[last.to]!=0)) visible=last;
+            if(last.id>0 && (prev.side==side || (!prev.HiddenFrom(side,prev.units[last.id]) && prev.Visible(side,last.to) &&
+                !room.Game.S.HiddenFrom(side,room.Game.S.units[last.id]))) &&
+                !(last.op==Order.Move && prev.board[last.to]!=0)) visible=Game.Rules.BoardRules.Resolve(prev,last);
         }
         Move? move = !snapshot && q.Frame < data.moves.Count ? data.moves[q.Frame] : null;
         return Results.Json(new {

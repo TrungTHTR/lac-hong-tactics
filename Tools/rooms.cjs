@@ -55,11 +55,14 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       assert.equal(await request(a,{key:"wrong"}),401);
       assert.equal(await request(b,{resign:true}),409);
       assert.equal(await request(a,{move:{id:1,to:131,op:0}}),400);
-      assert.equal(await a.locator("#labels .piece").count(),mode===2?26:38);
+      if(mode===3) {
+        assert(await a.evaluate(()=>state.frontier && state.perspective===1 && state.board[127]===0));
+        assert(await b.evaluate(()=>state.frontier && state.perspective===2 && state.board[6]===0));
+      } else assert.equal(await a.locator("#labels .piece").count(),mode===2?26:38);
       assert.equal(await a.locator("#labels .unit-name").count(),0);
       assert.equal(await a.locator("#labels .piece").evaluateAll(nodes =>
         nodes.every(node=>!/[A-Za-z]/.test(node.textContent))),true);
-      await at(b,50).click();
+      if(mode!==3) await at(b,50).click();
       assert.equal(await b.evaluate(()=>info.sel),0);
       await at(a,50).click();
       await wait(a,"info.sel>0");

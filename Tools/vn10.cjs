@@ -13,9 +13,8 @@ const channel=process.argv[2]||'chrome';
  try {
   await p.goto('http://127.0.0.1:8765/');
   await wait('ready&&unity');
-  await click('Chơi mới'); await click('Hai người');
-  await p.locator('select').first().selectOption('3');
-  await click('Bắt đầu trận');
+  // Replay VN-10 rules from an existing version 3 record.
+  await go("launch({...fresh(),version:3,tactics:true,advanced:true,seed:42,local:true})");
   await wait('state?.advanced && !animating');
   await click("Sẵn sàng"); await p.waitForTimeout(650);
   assert(await go('state.modern && info.data.version===3 && state.seed>0 && state.tiles.length===132 && state.units.filter(u=>u.k===1&&u.hp===12).length===4'));

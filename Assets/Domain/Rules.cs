@@ -11,13 +11,13 @@ namespace Game.Rules
     }
     public sealed class BoardRules : IRuleSet
     {
-        readonly bool tactics, minimal, legacy, modern; readonly int seed;
-        public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false, bool modern=false, int seed=0)
+        readonly bool tactics, minimal, legacy, modern, frontier; readonly int seed;
+        public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false, bool modern=false, int seed=0, bool frontier=false)
         {
             if (minimal && tactical) throw new ArgumentException("Choose one ruleset");
             tactics = tactical;
             this.minimal = minimal;
-            this.legacy = legacy; this.modern=modern; this.seed=seed;
+            this.legacy = legacy; this.modern=modern; this.seed=seed; this.frontier=frontier;
         }
         public State Start()
         {
@@ -33,7 +33,7 @@ namespace Game.Rules
                 if (k >= 0)
                     s.Add((Kind)k, side, x + 11 * (side == 0 ? y : 11 - y));
             }
-            if(s.advanced) { s.tiles=Battlefield.Generate(s,seed); s.Climate(); }
+            if(s.advanced) { s.tiles=Battlefield.Generate(s,seed); s.Climate(); if(frontier) s.InitFrontier(); }
             return s;
         }
         static bool Cargo(Kind host, Kind sub)
@@ -143,6 +143,11 @@ namespace Game.Rules
                     bool waterStart=Water(a.pos) || Water(prev) || a.pos/11+prev/11==11;
                     if(swim && n==2 && (!water && !waterStart || s.board[p]!=0)) break;
                     if(k==Navy && ground==Ground.Reef) break;
+                    if(k!=Plane && !swim && (ground==Ground.Gap || ground==Ground.Scaffold)) {
+                        walk=false;
+                        if(k==Artillery || k==Missile) continue;
+                        break;
+                    }
                     if(k!=Plane && k!=Navy && ground==Ground.Peak) {
                         walk=false;
                         if(k==Artillery || k==Missile) continue;
@@ -239,7 +244,10 @@ namespace Game.Rules
                 return moves;
             foreach (Unit a in s.units)
             if (a.Alive && a.side == s.side && !s.Used(a.id) && a.k != Base)
+            {
                 Generate(s, a, moves);
+                if(s.frontier) s.Works(a,moves);
+            }
             if (!s.tactical)
             {
                 int j = 0;
@@ -271,9 +279,33 @@ namespace Game.Rules
                     } else s.units[j].hp = 0;
                 }
         }
+        // Resolve a declared order against the authoritative board only after selection.
+        public static Move Resolve(State s,Move m)
+        {
+            if(s.frontier && m.id>0 && m.op<Order.Intercept && s.units[m.id].k==Plane && FallCell(s,m)>=0)
+                return new Move(m.id,m.to,Order.Intercept);
+            return m;
+        }
+        static int Obstruction(State s, Move m)
+        {
+            if(!s.frontier || m.op==Order.Stay || m.op>=Order.Intercept) return -1;
+            var u=s.units[m.id];
+            int from=u.pos;
+            int step=Math.Sign(m.to%11-from%11)+11*Math.Sign(m.to/11-from/11);
+            if(step==0) return -1;
+            for(int p=from+step;;p+=step) {
+                if(u.k!=Plane || p==m.to) {
+                    if(s.board[p]!=0 && (p!=m.to || m.op==Order.Move)) return p;
+                    if(u.k!=Plane && u.k!=Infantry && (s.tiles[p]==Ground.Gap || s.tiles[p]==Ground.Scaffold)) return p;
+                }
+                if(p==m.to) break;
+            }
+            return -1;
+        }
         public State Preview(State original, Move m)
         {
             State s = original.Copy();
+            m=Resolve(original,m);
             s.check = false;
             if (m.op != Order.End)
             {
@@ -293,7 +325,17 @@ namespace Game.Rules
                     if (s.units[j].carrier == i)
                         s.used |= 1L << j;
                 }
-                if(s.advanced && t!=0 && s.units[t].side!=a.side && s.Concealed(s.units[t])) {
+                int obstacle=Obstruction(s,m);
+                if(s.frontier && m.op>=Order.Sandbags) {
+                    s.Change(m); advance=false;
+                    if(s.Tile(a.pos)==Ground.Grove) s.units[i].exposed=true;
+                }
+                else if(obstacle>=0) {
+                    advance=false;
+                    s.contact=obstacle+1;
+                    if(s.board[obstacle]>0) s.units[s.board[obstacle]].exposed=true;
+                }
+                else if(s.advanced && t!=0 && s.units[t].side!=a.side && s.Concealed(s.units[t])) {
                     // A move into an unobserved occupied grove reveals the occupant.
                     advance=false;
                     s.units[t].exposed=true;
@@ -330,12 +372,20 @@ namespace Game.Rules
             if (!s.tactical || s.steps >= 3 || m.op == Order.End)
             {
                 s.side = 1 - s.side;
-                s.turn++;
+                s.turn++; s.contact=0;
                 s.Climate();
                 if(s.advanced) for(int i=1;i<s.units.Length;i++)
                     if(s.units[i].side==s.side) s.units[i].exposed=false;
                 s.steps = 0;
                 s.used = 0;
+            }
+            if(s.frontier) {
+                s.phase=((s.turn-1)/2)%4; s.night=s.phase>=2;
+                if(s.perspective!=0) {
+                    if(original.Commander(1-original.side)!=0 && s.Commander(1-original.side)==0)
+                        s.result=original.side==0 ? Result.Red : Result.Blue;
+                    return s;
+                }
             }
             if (s.Commander(0) == 0)
                 s.result = s.Commander(1) == 0 ? Result.Draw : Result.Blue;
@@ -348,6 +398,7 @@ namespace Game.Rules
             if (!Legal(s).Exists(a => a.Same(m)))
                 throw new ArgumentException("Illegal move");
             State n = Preview(s, m);
+            n.Observe();
             n.result = Outcome(n);
             // Marks are presentation state. They never affect search or threefold repetition.
             int enemy = s.Commander(1 - s.side);

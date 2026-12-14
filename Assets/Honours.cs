@@ -63,8 +63,11 @@ namespace Game.Presentation
             var g=views[m.id];
             FlightTrim(g,false);
             int p=BoardRules.FallCell(before,m);
+            if(p<0) p=m.to;
             var end=Pos(p);
-            var source=Pos(before.units[BoardRules.Circle(before,p,before.side)].pos);
+            int defender=BoardRules.Circle(before,p,before.side);
+            bool known=defender>0 && !Hidden(before,before.units[defender]);
+            var source=known ? Pos(before.units[defender].pos) : end;
             var dir=(end-start).normalized;
             // Avoid intersecting a surviving token at the impact point.
             if(before.board[p]!=0) end-=dir*.42f;
@@ -88,7 +91,7 @@ namespace Game.Presentation
                 effects.StartFrame(options.quality);
                 effects.Wake(pos,dir,Kind.Plane,t);
                 if(t>=.14f && !fired){ fired=true; Sound(Kind.Missile,2); }
-                if(t<.43f) effects.Launch(source+Vector3.up*.35f,pos,Kind.Missile,(t-.14f)/.29f);
+                if(known && t<.43f) effects.Launch(source+Vector3.up*.35f,pos,Kind.Missile,(t-.14f)/.29f);
                 else
                 {
                     if(!hit){ hit=true; Sound(Kind.Plane,3); }

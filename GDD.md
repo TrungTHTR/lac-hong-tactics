@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-10 · 14/12/2026 · Bản thử nghiệm nội bộ · WebGL, LAN và VPN riêng**
+**VN-11 · 14/12/2026 · Bản thử nghiệm nội bộ · Android, Windows và WebGL**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -50,6 +50,48 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 | Hải quân | 2 | 10 | 5 | Thân thuôn, boong nhiều tầng và lan can |
 
 Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa tính điểm chiếm căn cứ.
+
+### VN-11 · Chiến thuật nâng cao · Bản ghi phiên bản 4
+
+Áp dụng mặc định cho ván Chiến thuật nâng cao mới với AI, hai người cùng máy và phòng IP. Vẫn dùng tối đa ba quân khác nhau mỗi lượt, cùng vị trí Sở chỉ huy và điều kiện thắng của VN-10. Ván cũ và ba bộ luật còn lại giữ hành vi trước đây.
+
+#### Quan sát theo phe
+
+Một vòng gồm một lượt Đỏ và một lượt Xanh. Ánh sáng lần lượt là bình minh, ban ngày, hoàng hôn và đêm khuya rồi lặp lại. Hai vòng cuối giảm một ô tầm nhìn, tối thiểu một ô. Hai phe chịu cùng điều kiện. Mưa và bão vẫn giảm tầm bay riêng. Nhạc nền ban đêm có thêm tiếng côn trùng.
+
+Tầm nhìn tính bằng khoảng cách lớn hơn trong hai độ lệch hàng và cột. Mỗi phe thấy hợp các vùng của quân mình trên bàn. Quân đang được cõng không tạo vùng riêng.
+
+| Quân | Ngày | Đêm |
+|---|---:|---:|
+| Không quân, Hải quân | 4 | 3 |
+| Tư lệnh, Sở chỉ huy, Bộ binh, Xe tăng, Phòng không | 3 | 2 |
+| Dân quân, Công binh, Pháo binh, Tên lửa | 2 | 1 |
+
+Địa hình gốc công khai. Ngoài tầm nhìn, ô giữ loại địa hình và độ bền lần cuối quan sát. Cả hai đầu cầu là một công trình. Quân địch mất dấu để lại dấu hỏi trên ô cũ tối đa hai lượt phe, xóa khi quan sát lại ô hoặc thấy lại quân. Quy tắc ẩn trong rừng của VN-10 vẫn áp dụng. Dấu cũ chỉ cung cấp thông tin, không khóa ô.
+
+Chỉ vẽ vùng cấm của quân đã phát hiện. Đường bay qua sương nhận cảnh báo chung về rủi ro. Máy chủ xử lý lệnh trên bàn đầy đủ và gửi trạng thái theo ghế, kể cả khi vào lại phòng. Xem lại cho phép đổi góc nhìn. Nhật ký đầy đủ chỉ có ở Toàn bàn. Bản lưu và replay đã kết thúc chứa dữ liệu để dựng lại mọi góc nhìn.
+
+#### Xây, sửa và phá
+
+Chọn quân, mở **Công trình**, chọn một trong tám ô kề rồi chọn lệnh. Mỗi thao tác tiêu tốn một lệnh của quân đó. Công binh xây trên đất trống hoặc đống đổ nát chưa có quân. Tối đa bốn vị trí do mỗi phe xây, tính cả nền dở dang và miễn tính cầu. Công trình bảo vệ quân của cả hai bên, không chặn di chuyển.
+
+| Địa hình | Độ bền tối đa | Khi hết độ bền |
+|---|---:|---|
+| Bao cát, nền công sự, rừng | 4 | Đất trống |
+| Hố | 5 | Đất trống |
+| Tường | 6 | Đổ nát |
+| Đồi, đá ngầm | 8 | Đất trống hoặc biển theo ô gốc |
+| Công sự hoàn chỉnh | 8 | Đổ nát |
+| Núi | 12 | Đồi có 8 điểm độ bền |
+| Cầu, giàn giáo | 10, 4 | Đứt cầu |
+
+Bao cát hoàn thành trong một lệnh và giảm 1 sát thương. Công sự cần dựng nền rồi hoàn thiện bằng lệnh tiếp theo của Công binh cùng phe, giảm 2 sát thương khi hoàn tất. Công binh sửa bao cát, công sự hoàn chỉnh, cầu hoặc tường thêm 2 điểm tới giới hạn. Cầu gãy chặn lối qua cầu đến khi dựng giàn giáo và hoàn thiện. Bộ binh vẫn được bơi theo luật của bộ quân.
+
+Quân trên bàn trừ Tư lệnh và Sở chỉ huy có thể dùng một lệnh riêng để phá địa hình kề theo sức mạnh quân. Không trừ máu quân trên ô. Nước, đất nền và đổ nát không có độ bền. Sở chỉ huy là quân và tiếp tục dùng quy tắc 12 HP của VN-10.
+
+#### AI và kiểm chứng
+
+AI tính trên phần bàn quan sát được, ưu tiên mục tiêu đã thấy, tìm lại liên lạc và khám phá vùng khuất. AI giảm điểm cho bố trí từng gặp dù ánh sáng hay thời tiết đã đổi. Khi ván kéo dài và mất dấu Tư lệnh, AI tăng mức khám phá để bớt đi vòng. Quy tắc phân xử hòa giữ nguyên. [Kết quả kiểm thử và giới hạn mẫu](QA/VN11.md).
 
 ### VN-10 · Bản ghi phiên bản 3
 

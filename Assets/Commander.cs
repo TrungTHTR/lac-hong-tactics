@@ -87,8 +87,9 @@ namespace Game.Presentation
         Renderer[][] lods = new Renderer[39][];
         List<GameObject> markers = new List<GameObject>();
         State S => game.frames[frame];
-        int Viewer => mode==3 ? -1 : remote || !game.data.local ? game.data.human : S.side;
-        bool Hidden(State s, Unit u) => Viewer>=0 && s.result==0 && u.side!=Viewer && s.Concealed(u);
+        int replaySide=-1;
+        int Viewer => mode==3 ? replaySide : remote || !game.data.local ? game.data.human : S.side;
+        bool Hidden(State s, Unit u) => Viewer>=0 && s.HiddenFrom(Viewer,u);
         [Serializable] class Seat { public Record record; public State view; public int count; public Move order; }
         bool remote;
         int serverFrame;
@@ -203,13 +204,14 @@ namespace Game.Presentation
                 yield break;
             }
             game = next;
+            replaySide=-1;
             mode = replay ? 3 : 1;
             frame = replay ? 0 : game.frames.Count - 1;
             SetSeat(seat);
             field.world.SetActive(true);
             field.studio.SetActive(false);
             field.cover.SetActive(S.tactical && !S.advanced);
-            field.Landscape(S);
+            field.Landscape(S.View(Viewer));
             pause = busy = false;
             selected = 0;
             ResetCam();
@@ -339,8 +341,11 @@ namespace Game.Presentation
         }
         void Draw()
         {
-            field.Weather(S);
+            field.Refresh(S.View(Viewer));
             UnloadModels();
+            if(remote) for(int id=1;id<views.Length;id++) if(views[id] && !S.units[id].Alive) {
+                Destroy(views[id]);views[id]=null;
+            }
             foreach (var u in S.units)
             {
                 if (!u.Alive || u.carrier != 0 || Hidden(S,u))
@@ -377,6 +382,7 @@ namespace Game.Presentation
             choices = game.rules.Legal(S).FindAll(m => m.id == selected);
             foreach (var m in choices)
             {
+                if(m.op>=Order.Sandbags) continue;
                 string col = m.op == Order.Move ? "9afce0" : m.op == Order.Join ? "efca5a" : "ff643b";
                 markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(m.to) + Vector3.up * .009f, new Vector3(m.op == Order.Move ? .265f : .895f, .011f, m.op == Order.Move ? .265f : .895f), col));
             }
@@ -384,18 +390,19 @@ namespace Game.Presentation
         }
         void Notify()
         {
+            var observed=S.View(Viewer);
             int[] d = new int[choices.Count], l = new int[d.Length];
             for (int j = 0; j < d.Length; j++)
             {
                 var m = choices[j];
-                var t = S.board[m.to];
-                var n = game.rules.Preview(S, m);
-                d[j] = S.units[t].hp - n.units[t].hp;
+                var t = observed.board[m.to];
+                var n = game.rules.Preview(observed, m);
+                d[j] = m.op>=Order.Sandbags ? n.durability[m.to] : observed.units[t].hp - n.units[t].hp;
                 l[j] = n.units[m.id].Alive ? 0 : 1;
             }
-            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = Viewer<0 ? S : S.View(Viewer), data = game.data, moves = choices.ToArray(), damage = d, loss = l,
+            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = observed, data = game.data, moves = choices.ToArray(), damage = d, loss = l,
                 checks = game.frames.Take(frame+1).Select((s,i)=>s.check ? i : -1).Where(i=>i>=1).ToArray(),
-                promotions = S.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
+                promotions = observed.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
                 frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, source = S.units[goal.id].pos }));
         }
         void Choose(int id)
@@ -695,6 +702,38 @@ namespace Game.Presentation
             if (g.activeSelf && !engines[id].body) Pose(g,stride?"Idle":"Travel",0);
         }
 
+        IEnumerator SiteWork(Move m)
+        {
+            int token=epoch;
+            var actor=views[m.id];
+            var site=Pos(m.to);
+            bool breaking=m.op==Order.Demolish;
+            if(!actor) yield break;
+            var start=actor.transform.rotation;
+            var direction=site-actor.transform.position;
+            direction.y=0;
+            Sound(S.units[m.id].k,breaking?2:1);
+            bool changed=false;
+            for(float t=0;t<1&&!skip;) {
+                if(token!=epoch) yield break;
+                if(pause) {yield return null;continue;}
+                t=Mathf.Min(1,t+Time.deltaTime*options.speed/1.12f);
+                float work=Mathf.Sin(t*Mathf.PI);
+                actor.transform.rotation=Quaternion.Slerp(start,Quaternion.LookRotation(direction),Mathf.Clamp01(work*4))*
+                    Quaternion.Euler(work*(9+6*Mathf.Sin(15*t)),0,0);
+                if(Person(S.units[m.id].k)) Pose(actor,"Signal",t);
+                if(!changed && t>.52f) { changed=true;field.Refresh(S.View(Viewer)); }
+                effects.StartFrame(options.quality);
+                if(t>.24f) {
+                    effects.Impact(site,(t-.24f)/.76f,false,false,State.Span(m.to));
+                    if(breaking) effects.Debris(site,Kind.Base,(t-.24f)/.76f);
+                }
+                if(options.fx) effects.Show();
+                yield return null;
+            }
+            effects.Hide();
+            if(actor) actor.transform.rotation=start;
+        }
         IEnumerator Act(Move m, Seat seat=null)
         {
             busy = true;
@@ -710,6 +749,7 @@ namespace Game.Presentation
             selected = 0;
             choices.Clear();
             var before = S;
+            int observer=Viewer;
             if(seat==null) game.Play(m);
             else { game.frames.Add(seat.view); serverFrame=seat.count; }
             frame++;
@@ -718,8 +758,16 @@ namespace Game.Presentation
             Emit("animate");
             if (seat==null && game.data.lesson < 0)
                 Dispatch(JsonUtility.ToJson(new Info { type = "save", data = game.data }));
-            if (m.op != Order.End && !Hidden(before,before.units[m.id]) && !Hidden(S,S.units[m.id]) &&
-                !(S.advanced && m.op==Order.Move && before.board[m.to]!=0))
+            m=Game.Rules.BoardRules.Resolve(before,m);
+            bool shown=m.op!=Order.End && !before.HiddenFrom(observer,before.units[m.id]) &&
+                !S.HiddenFrom(observer,S.units[m.id]);
+            if(shown && m.op>=Order.Sandbags && before.Visible(observer,m.to)) {
+                yield return SiteWork(m);
+                if(epoch!=token) yield break;
+            }
+            else if (shown && m.op<Order.Sandbags && !(S.advanced && m.op==Order.Move && before.board[m.to]!=0) &&
+                !(S.frontier && m.op==Order.Move && S.units[m.id].pos!=m.to) &&
+                !(S.frontier && before.side!=observer && !before.Visible(observer,m.to)))
             {
                 var a = before.units[m.id];
                 int victim = before.board[m.to];
@@ -750,6 +798,7 @@ namespace Game.Presentation
                     else
                     {
                     int counter = hit && !S.units[a.id].Alive ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
+                    if(counter>0 && before.HiddenFrom(observer,before.units[counter])) counter=0;
                     yield return Sequence(a.id, a.k, start, Pos(m.to), S.units[a.id].pos == m.to,
                         hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false);
                     }
@@ -768,7 +817,7 @@ namespace Game.Presentation
             int lv = game.data.level;
             var search = new Search(game.rules, game.data.moves.Count * 17 + 83);
             foreach (var f in game.frames)
-                search.Seen.Add(f.View(S.side).Key());
+                if(S.frontier) search.Routes.Add(f.View(S.side).PositionKey()); else search.Seen.Add(f.View(S.side).Key());
             float stamp = Time.realtimeSinceStartup;
             foreach (var _ in search.Think(S, lv, new[] { 500, 1000, 2550 }[lv]))
             {
@@ -958,6 +1007,10 @@ namespace Game.Presentation
                     field.distance = Mathf.Clamp(field.distance + F(0), 4, 28);
                     return;
                 }
+                if(cmd=="pov" && mode==3 && S.frontier) {
+                    replaySide=Mathf.Clamp(int.Parse(arg),-1,1);
+                    Draw(); Notify(); return;
+                }
                 if (cmd == "seek" && mode == 3)
                 {
                     frame = Mathf.Clamp(int.Parse(arg), 0, game.frames.Count - 1);
@@ -973,7 +1026,7 @@ namespace Game.Presentation
                         int cell = field.Pick(F(0), F(1));
                         if (cell >= 0 && choices.Exists(m => m.to == cell))
                             Emit("target", cell.ToString());
-                        else if(cell>=0 && S.board[cell]!=0) Emit("pick",S.board[cell].ToString());
+                        else if(cell>=0 && S.View(Viewer).board[cell]!=0) Emit("pick",S.board[cell].ToString());
                         else Choose(0);
                         break;
                     case "select":

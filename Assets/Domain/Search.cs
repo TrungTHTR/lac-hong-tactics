@@ -12,7 +12,7 @@ namespace Game.AI
             get;
         }
     }
-    public class Search : IAiOpponent
+    public partial class Search : IAiOpponent
     {
         readonly IRuleSet rules;
         readonly Random rng;
@@ -54,6 +54,7 @@ namespace Game.AI
         public Move Quick(State s, List<Move> ms, int noise = 16)
         {
             s=s.View(s.side);
+            if(s.frontier) { Routes.Add(s.PositionKey()); return Ranked(s,ms,Math.Max(9,noise))[0].move; }
             int top = int.MinValue;
             Move best = ms[0];
             foreach (var m in ms)
@@ -139,6 +140,7 @@ namespace Game.AI
         public IEnumerable<int> Think(State s, int level, int milliseconds)
         {
             s=s.View(s.side);
+            if(s.frontier) { foreach(int step in Plan(s,level,milliseconds)) yield return step; yield break; }
             root = s.side;
             var moves = rules.Legal(s);
             if (moves.Count == 0)

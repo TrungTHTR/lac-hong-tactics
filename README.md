@@ -1,10 +1,24 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-10 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử](QA/README.md)
+**VN-10 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-11](QA/VN11.md)
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
-## Có gì mới trong VN-10
+## Có gì mới trong VN-11
+
+Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy hoặc hai người cùng thiết bị. Bản web còn hỗ trợ phòng riêng qua IP. Ván đang chơi từ VN-10 giữ luật cũ.
+
+- Mở bảng dự báo để theo dõi chu kỳ **hai vòng ngày, hai vòng đêm**. Ban đêm tầm nhìn giảm một ô. Bạn vẫn nhìn thấy các ô kề, kể cả đường chéo.
+- Sương mù giữ địa hình đã biết và ẩn thay đổi của đối thủ. Dấu **?** ghi vị trí cuối trong một vòng. Khi bay vào vùng chưa quan sát, bạn chỉ nhận cảnh báo chung.
+- Chọn **Công binh → Công trình → ô đất trống liền kề** để đặt bao cát hoặc dựng công sự hai bước. Mỗi phe có thể giữ bốn công trình. Cầu bị phá có thể xây lại.
+- Chọn **Công trình → Phá địa hình** trên ô kề có độ bền để mở đường. Lệnh này chỉ tác động lên địa hình. Mục tiêu chính vẫn là hạ Tư lệnh.
+- AI dùng thông tin theo phe và hạn chế đi lặp. Mở **Xem lại** để chuyển giữa Toàn bàn, Đỏ và Xanh.
+
+[Xem cách thử và kết quả tự đấu](QA/VN11.md)
+
+![Bước sang vòng đêm trong Chiến thuật nâng cao](QA/vn11-night.jpg)
+
+## Điểm nổi bật của VN-10
 
 - Chọn **Chơi mới → Chiến thuật nâng cao** để đấu máy hoặc chơi hai người. Trên trình duyệt, **Chơi qua IP** cũng có lựa chọn này. Cả hai chế độ Chiến thuật đều thắng khi hạ Tư lệnh. Hai Sở chỉ huy mỗi phe vẫn ở vị trí cũ.
 - Bản đồ bất đối xứng thay đổi mỗi trận. Chạm **dự báo** để xem địa hình và các ô đặc biệt. Đồi dừng bước, núi chặn đường bộ, đá ngầm chặn tàu. Tầm bay giảm từ 4 xuống 3 khi mưa và 2 khi bão. Hai phe cùng chịu thời tiết trong một vòng.

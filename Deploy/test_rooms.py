@@ -117,7 +117,7 @@ def test():
         call("sync", {**red, "key":"bad"}, 401)
         restored = call("sync", blue)
         record = restored["record"]
-        assert record["version"]==3
+        assert record["version"]==(4 if mode==3 else 3)
         if mode==3:
             assert record["advanced"] and record["seed"]==red["record"]["seed"]
             assert record["moves"]==[] and restored["view"]["tiles"]==red["view"]["tiles"]
@@ -132,6 +132,30 @@ def test():
     start()
     for red, blue, move in seats:
         assert call("sync", red)["record"]["resign"] == 1
+    # Endpoint snapshots must not expose an unseen construction or its order.
+    for _ in range(100):
+        red=call("create",tactics=True,advanced=True)
+        v=red["view"]
+        assert v["frontier"] and v["perspective"]==1 and not v["board"][127]
+        dst=next((p for p in (36,37,41,42,43) if v["tiles"][p]==0 and not v["board"][p]),None)
+        if dst is None:
+            call("cancel",red)
+            continue
+        blue=call("join",code=red["code"])
+        eng=16 if dst in (36,48,37) else 18
+        # d5 / j5 engineers only work in adjacent cells.
+        if max(abs(dst%11-v["units"][eng]["pos"]%11),abs(dst//11-4))!=1:
+            raise AssertionError((dst,eng,v["units"][eng]))
+        cmd=dict(id=eng,to=dst,op=6)
+        a=call("order",red,frame=0,move=cmd)
+        b=call("sync",blue,frame=0)
+        assert a["view"]["tiles"][dst]==4 and b["view"]["tiles"][dst]==0
+        assert not b["visible"] and not b["view"]["durability"][dst]
+        call("order",red,frame=1,resign=True)
+        print("Masked construction passed")
+        break
+    else:
+        raise AssertionError("No available building site")
     # Exercise real hidden contact across network and reconnect, not just the rules view.
     for _ in range(120):
         red = call("create", tactics=True, advanced=True)

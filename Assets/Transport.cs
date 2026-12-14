@@ -194,7 +194,7 @@ namespace Game.Presentation
         {
             foreach(var u in S.units)
             {
-                if(!u.Alive || u.carrier==0 || !engines[u.carrier].body ||
+                if(!u.Alive || Hidden(S,u) || u.carrier==0 || !engines[u.carrier].body ||
                     !Transport(S.units[u.carrier].k)) continue;
                 views[u.id]=Piece(u.side==0 ? game.data.red : game.data.blue,u.k,null,TokenSize(u.k),u.id);
                 Stow(u.carrier,u.id,u.k);

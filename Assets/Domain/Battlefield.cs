@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Game.Core
 {
-    public enum Ground { Plain, Hill, Peak, Pit, Bags, Wall, Grove, Reef }
+    public enum Ground { Plain, Hill, Peak, Pit, Bags, Wall, Grove, Reef, Fort, Foundation, Rubble, Bridge, Gap, Scaffold }
 
     // Generated once per match. No Unity or system RNG in the replay protocol.
     public static class Battlefield
@@ -20,7 +20,7 @@ namespace Game.Core
             uint roll = Mix((uint)seed ^ (uint)round * 2654435761u) % 10;
             return roll < 5 ? 0 : roll < 7 ? 1 : roll < 9 ? 2 : 3;
         }
-        public static int Cover(Ground g) => g==Ground.Pit || g==Ground.Wall ? 2 :
+        public static int Cover(Ground g) => g==Ground.Fort || g==Ground.Pit || g==Ground.Wall ? 2 :
             g==Ground.Hill || g==Ground.Bags ? 1 : 0;
         static bool Connected(Ground[] tiles, bool sea)
         {
@@ -104,7 +104,9 @@ namespace Game.Core
         }
         public State View(int team)
         {
-            if(!advanced || result!=Result.Playing) return this;
+            if(!advanced || team<0) return this;
+            if(frontier) return Project(team);
+            if(result!=Result.Playing) return this;
             State copy=Copy();
             foreach(var u in units) if(u.side!=team && Concealed(u)) {
                 copy.board[u.pos]=0;

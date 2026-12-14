@@ -25,6 +25,8 @@ class Tests
     static void Main()
     {
         VN10.Run();
+        FrontierTests.Positions();
+        if(int.TryParse(Environment.GetEnvironmentVariable("VN11_SERIES"),out int count)){FrontierTests.Series(count);return;}
         Positions.Run();
         if (Environment.GetEnvironmentVariable("POSITIONS_ONLY")=="1") return;
         for (int i = 0; i < 20; i++)

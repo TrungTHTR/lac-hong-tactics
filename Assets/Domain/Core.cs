@@ -8,7 +8,7 @@ namespace Game.Core
     }
     public enum Order
     {
-        Move, Capture, Stay, Join, End, Intercept
+        Move, Capture, Stay, Join, End, Intercept, Sandbags, Fortify, Repair, Demolish, Rebuild
     }
     public enum Result
     {
@@ -94,6 +94,7 @@ namespace Game.Core
                     foreach(var u in units) if(u.Alive && u.exposed) h=(h^(uint)u.id)*1099511628211UL;
                     h ^= (uint)seed + ((ulong)(weather+4*forecast)<<41);
                 }
+                if(frontier) h ^= PositionKey() ^ ((ulong)phase<<56) ^ (uint)contact;
                 return h ^ (ulong)used;
             }
         }
