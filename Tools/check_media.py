@@ -14,8 +14,8 @@ def check():
     report={}
     for group,files in [
         ("voice",[web/f"voices/{n}-{k}-{i}.ogg" for n,k,i,_,_ in lines()]),
-        ("score",[web/f"audio/{stem}.ogg" for stem in ("lobby","opening","match","honour","check","victory","defeat","fireflies")])]:
-        assert len(files)==(363 if group=="voice" else 8)
+        ("score",[web/f"audio/{stem}.ogg" for stem in ("lobby","opening","match","honour","check","victory","defeat","fireflies","monsoon")])]:
+        assert len(files)==(363 if group=="voice" else 9)
         hashes=set()
         durations=[]
         levels=[]; peaks=[]

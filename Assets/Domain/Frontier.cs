@@ -19,7 +19,8 @@ namespace Game.Core
                 int r=s.Radius(u);
                 for(int y=Math.Max(0,u.pos/11-r);y<=Math.Min(11,u.pos/11+r);y++)
                 for(int x=Math.Max(0,u.pos%11-r);x<=Math.Min(10,u.pos%11+r);x++)
-                    sight[11*y+x]=true;
+                    if(!s.monsoon || u.k!=Kind.Plane || s.Tile(11*y+x)!=Ground.Grove)
+                        sight[11*y+x]=true;
             }
             if(s.contact>0 && s.side==team) sight[s.contact-1]=true;
             for(int p=60;p<=62;p+=2) if(sight[p] || sight[p+11]) {
@@ -48,7 +49,7 @@ namespace Game.Core
         public bool[] sight;
         [NonSerialized] Observation[] intel;
         static readonly int[] vision={3,3,3,2,2,3,2,3,2,4,4};
-        public int Radius(Unit u) => Math.Max(1,vision[(int)u.k]-(night?1:0));
+        public int Radius(Unit u) => Math.Max(1,vision[(int)u.k]+(monsoon && FieldUnit(u) && Tile(u.pos)==Ground.Hill ? 1 : 0)-(night?1:0));
         public static int Strength(Ground g)
         {
             switch(g) {
@@ -65,6 +66,7 @@ namespace Game.Core
         public void InitFrontier()
         {
             frontier=true;
+            if(monsoon && surface==null) Forecast();
             durability=new int[132]; builders=new int[132];
             for(int p=0;p<132;p++){
                 if(Span(p)) tiles[p]=Ground.Bridge;
@@ -96,6 +98,10 @@ namespace Game.Core
                 int p=obs.remembered[u.id]-1;
                 if(p>=0) s.ghosts[p]=(int)u.k+1;
             }
+            if(s.monsoon && s.reaction!=0) {
+                if(!s.units[s.reaction].Alive) s.reaction=0;
+                if(s.units[s.reacted].id==0) {s.reacted=s.reaction=s.reactionDamage=0;}
+            }
             return s;
         }
         public static int Distance(int p,int q) => Math.Max(Math.Abs(p/11-q/11),Math.Abs(p%11-q%11));
@@ -109,11 +115,16 @@ namespace Game.Core
         {
             if(u.carrier!=0 || u.k==Kind.Commander || u.k==Kind.Base) return;
             bool engineer=u.k==Kind.Engineer;
+            if(monsoon && u.k==Kind.Missile) {
+                for(int p=0;p<132;p++)
+                    if(Tile(p)==Ground.Grove && Distance(u.pos,p)>1 && InArc(u,p))
+                        list.Add(new Move(u.id,p,Order.Demolish));
+            }
             int built=engineer?Built(u.side):0;
             for(int p=0;p<132;p++) {
                 if(Distance(u.pos,p)!=1 || !Visible(u.side,p)) continue;
                 var g=tiles[p];
-                if(durability[p]>0 && g!=Ground.Plain) list.Add(new Move(u.id,p,Order.Demolish));
+                if(durability[p]>0 && g!=Ground.Plain && !(monsoon && u.k==Kind.Plane && g==Ground.Grove)) list.Add(new Move(u.id,p,Order.Demolish));
                 if(!engineer) continue;
                 if((g==Ground.Plain || g==Ground.Rubble) && !Stats.Water(p) && board[p]==0 && built<4) {
                     list.Add(new Move(u.id,p,Order.Sandbags));

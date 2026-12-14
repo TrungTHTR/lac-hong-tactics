@@ -8,7 +8,7 @@ using static UnityEngine.Vector3;
 namespace Game.Presentation
 {
     // Transient ribbons, mist and sparks share one camera-facing mesh and one draw call.
-    internal sealed class ActionFX
+    internal sealed partial class ActionFX
     {
         readonly List<Vector3> verts=new List<Vector3>(1400);
         readonly List<Color> colors=new List<Color>(1400);

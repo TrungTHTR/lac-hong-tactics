@@ -8,7 +8,7 @@ namespace Game.Core
     }
     public enum Order
     {
-        Move, Capture, Stay, Join, End, Intercept, Sandbags, Fortify, Repair, Demolish, Rebuild
+        Move, Capture, Stay, Join, End, Intercept, Sandbags, Fortify, Repair, Demolish, Rebuild, Watch
     }
     public enum Result
     {
@@ -18,7 +18,7 @@ namespace Game.Core
     public struct Unit
     {
         public Kind k; public int id, side, pos, hp, carrier;
-        public bool hero, checking, exposed; public int capacity;
+        public bool hero, checking, exposed, watching; public int capacity;
         public bool Alive => hp > 0;
         public int Max => capacity>0 ? capacity : Stats.Health[(int)k];
         public int Power => Stats.Damage[(int)k];
@@ -95,6 +95,10 @@ namespace Game.Core
                     h ^= (uint)seed + ((ulong)(weather+4*forecast)<<41);
                 }
                 if(frontier) h ^= PositionKey() ^ ((ulong)phase<<56) ^ (uint)contact;
+                if(monsoon) {
+                    foreach(var u in units) if(u.Alive && u.watching) h=(h^(uint)(100+u.id))*1099511628211UL;
+                    foreach(int wet in surface) h=(h^(uint)wet)*1099511628211UL;
+                }
                 return h ^ (ulong)used;
             }
         }

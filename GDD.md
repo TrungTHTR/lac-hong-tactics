@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-11 · 14/12/2026 · Bản thử nghiệm nội bộ · Android, Windows và WebGL**
+**VN-12 · 14/12/2026 · Bản thử nghiệm nội bộ · Android, Windows và WebGL**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -50,6 +50,40 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 | Hải quân | 2 | 10 | 5 | Thân thuôn, boong nhiều tầng và lan can |
 
 Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa tính điểm chiếm căn cứ.
+
+### VN-12 · Chiến thuật nâng cao · Bản ghi phiên bản 5
+
+Chỉ ván nâng cao mới chọn bộ luật 5. AI, hai người và phòng IP dùng chung bộ sinh lệnh. Giữ điều kiện hạ Tư lệnh, giới hạn ba lệnh, sương mù và công trình của VN-11. Khi hai phần mô tả khác nhau, áp dụng phần của phiên bản ván đang chơi. Phiên bản 1–4 vẫn được đọc. Người chơi chỉ mở replay toàn bàn cho ván nâng cao phiên bản 4–5 đã kết thúc.
+
+#### Tầm đi, đánh và nhìn
+
+Quân chiến đấu mặt đất gồm Bộ binh, Dân quân, Công binh, Xe tăng, Pháo binh, Phòng không và Tên lửa. Thưởng tầm giữ nguyên các hướng đi đặc trưng. Phần đánh ngoài khả năng di chuyển dùng lệnh tại chỗ. Ví dụ, Xe tăng trên đồi đi 2, đánh 3, thấy 4 vào ban ngày. Dưới hào, Xe tăng đi 1, đánh 3, thấy 3. Không cộng tầm cho Tư lệnh, Sở chỉ huy, Không quân hay Hải quân.
+
+| Địa hình | Chi phí trên bộ | Tầm đánh | Tầm nhìn | Giảm sát thương |
+|---|---|---:|---:|---:|
+| Đồi | Thêm 1 khi đi vào hoặc đi qua | +1 | +1 | 1 |
+| Hào, tên cũ là hố | Thêm 1 khi rời, vào hoặc đi qua | +1 | 0 | 2 |
+| Bùn, ngập nông | Thêm 1 khi rời, vào hoặc đi qua | 0 | 0 | 0 |
+
+Mỗi loại chi phí tính một lần trên đường đi. Bùn và ngập nông cùng nhóm. Giới hạn tối thiểu một bước vẫn phải tuân thủ vật cản, vị trí quân, biển và cầu. Ô ngập nông không trở thành đường cho tàu. Quyền bơi của Bộ binh vẫn riêng. Bảng chỉ số thể hiện mức xuất phát, các điểm chọn thể hiện mức thực tế theo hướng.
+
+#### Cảnh giới
+
+Một quân chiến đấu mặt đất đang ở trên bàn và còn quyền hành động có thể dùng một lệnh để cảnh giới, kể cả khi không có địch trong tầm. Vùng vàng dùng hướng đánh, giới hạn tầm nhìn của chính quân và trạng thái quan sát. Dấu ◎ đánh dấu quân đang chờ. Quân được cõng không tự kích hoạt.
+
+Khi một quân đối phương di chuyển hoặc tiến vào ô sau khi bắt và dừng trong vùng, một quân cảnh giới đủ điều kiện tự phản ứng. Không phản ứng khi chỉ đi ngang, nhập nhóm hay vẫn đang ẩn. Nếu chồng vùng, chọn quân đủ điều kiện có ID nhỏ nhất. Mỗi lần dừng chỉ kích hoạt một quân. Trừ sức mạnh sau che chắn, tối thiểu một HP và tối đa số HP còn lại. Kiểm tra quân bị loại, nhóm được cõng và kết quả ngay trong lệnh gây phản ứng. Cảnh giới đã dùng hoặc đến đầu lượt của phe đặt sẽ hết hiệu lực. Dự báo chỉ dựa vào quân đã quan sát được. AI cũng dùng góc nhìn theo phe để đánh giá rủi ro và chọn Cảnh giới.
+
+#### Đường bay và tán rừng
+
+Máy bay vượt quân hai phe, đồi, hào và tán rừng. Núi chặn cả đường bay lẫn ô đích. Duy trì vùng cấm của các bản trước. Ô rừng không phải nơi đáp. Máy bay không cung cấp tầm nhìn vào rừng, không làm lộ quân ẩn ở ô cây kề và không thể đánh quân trong cây dù quân khác đã phát hiện. Lệnh phá rừng của Tên lửa áp dụng cả ô trống và ô có quân, trừ độ bền và cập nhật tầm nhìn. HP quân trên ô không đổi.
+
+#### Chu kỳ môi trường
+
+Mã bản đồ và số vòng quyết định thời tiết cho cả hai phe. Vòng ngày đêm giữ như VN-11. Quang, mây, sương cho tầm bay 4 ô, mưa 3 và bão 2. Sương thời tiết là hiệu ứng hình ảnh, độc lập với sương mù chiến trường. Hệ thống dự báo công khai cả vòng hiện tại và vòng tới.
+
+Mưa tạo bùn, bão có thể thêm ngập nông gần sông. Một phần bùn có thể còn một vòng sau mưa. Các vùng ẩm phân bố đối xứng theo hàng trên đất trống và phế tích. Không thay thế loại địa hình gốc. Hiển thị trường độ ẩm theo địa hình đã biết để tránh lộ công trình. Hiệu ứng chuyển khoảng 3,6 giây, có phân cấp theo thiết lập đồ họa. Tắt hiệu ứng không thay đổi luật.
+
+[Xem kiểm thử VN-12](QA/VN12.md)
 
 ### VN-11 · Chiến thuật nâng cao · Bản ghi phiên bản 4
 

@@ -1,10 +1,10 @@
 "use strict";
 let working=false, nightSounds=null, lastFog="";
-const available=m=>(m.op>=6)===working;
+const available=m=>m.op!==11 && !watchPreview && (m.op>=6)===working;
 const phaseName=s=>t("☀ Bình minh|☀ Ban ngày|☾ Hoàng hôn|☾ Đêm khuya","☀ Dawn|☀ Day|☾ Dusk|☾ Midnight").split("|")[s.phase];
 function frontierRules(){
- return t(" VN-11 có hai vòng ngày và hai vòng đêm. Tầm nhìn giảm một ô ban đêm, luôn thấy tám ô kề. Thời tiết chỉ giảm tầm bay. Vị trí địch mất dấu được đánh ? trong một vòng. Trong sương mù chỉ hiện địa hình đã biết. Vùng cấm chưa phát hiện vẫn có hiệu lực. Chọn quân rồi bật Công trình, chọn ô kề và lệnh. Công binh dựng bao cát trong một lệnh, công sự hoặc cầu trong hai lượt và sửa 2 HP. Mỗi phe giữ tối đa bốn công trình xây thêm, cả hai phe dùng được. Phá địa hình tốn một lệnh, không gây sát thương cho quân. Núi thành đồi. Cầu gãy cần sửa hai giai đoạn. Bộ binh vẫn bơi được.",
- " VN-11 alternates two day and two night rounds. Night costs one vision cell, always revealing adjacent cells. Weather affects flight only. A ? marks last contact for one round. Fog preserves last observed terrain. Unseen air zones remain dangerous. Select a unit, Field works, a neighbouring cell and an order. Engineers place sandbags in one turn, forts or bridges in two and restore 2 HP per repair. Four additional sites per team, usable by either side. Clearing terrain costs one order and never harms occupants. Peaks become hills. A broken bridge needs two stages. Infantry may still swim.");
+ return t(" VN-11 có hai vòng ngày và hai vòng đêm. Tầm nhìn giảm một ô ban đêm, luôn thấy tám ô kề. Vị trí địch mất dấu được đánh ? trong một vòng. Trong sương mù chỉ hiện địa hình đã biết. Vùng cấm chưa phát hiện vẫn có hiệu lực. Chọn quân rồi bật Công trình, chọn ô kề và lệnh. Công binh dựng bao cát trong một lệnh, công sự hoặc cầu trong hai lượt và sửa 2 HP. Mỗi phe giữ tối đa bốn công trình xây thêm, cả hai phe dùng được. Phá địa hình tốn một lệnh, không gây sát thương cho quân. Núi thành đồi. Cầu gãy cần sửa hai giai đoạn. Bộ binh vẫn bơi được.",
+ " VN-11 alternates two day and two night rounds. Night costs one vision cell, always revealing adjacent cells. A ? marks last contact for one round. Fog preserves last observed terrain. Unseen air zones remain dangerous. Select a unit, Field works, a neighbouring cell and an order. Engineers place sandbags in one turn, forts or bridges in two and restore 2 HP per repair. Four additional sites per team, usable by either side. Clearing terrain costs one order and never harms occupants. Peaks become hills. A broken bridge needs two stages. Infantry may still swim.");
 }
 function workLabel(op,p,i){
  let stage="";
@@ -23,6 +23,7 @@ function flightRisk(p){
 }
 function frontierControls(s,u,replay){
  if(replay) return '<div class="views">'+[-1,0,1].map(i=>btn(i<0?t("Toàn bàn","All"):sides()[i],"cmd('pov "+i+"')",s.perspective===i+1?"on":"")).join("")+'</div>';
+ if(s.monsoon && u.id)return monsoonControls(s,u);
  if(!u.id)return '<small class="observe">'+t("Sương mù · ? vị trí cũ","Fog · ? last contact")+'</small>';
  const range=Math.max(1,[3,3,3,2,2,3,2,3,2,4,4][u.k]-(s.night?1:0));
  let text='<small>'+t("Tầm nhìn ","Sight ")+range+'</small>';
@@ -35,6 +36,7 @@ function frontierControls(s,u,replay){
  return text;
 }
 function setMist(s){
+ updateRain(s);
  document.body.classList.toggle("night",!!s?.night);
  if(s?.night){
    if(!nightSounds){nightSounds=new Audio("audio/fireflies.ogg");nightSounds.loop=true;}

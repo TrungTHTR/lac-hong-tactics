@@ -23,7 +23,7 @@ const channel=process.argv[2]||'chrome';
   await wait("ready&&unity");
   await click('Chơi mới'); await click('Hai người');
   await p.locator('select').first().selectOption('3');
-  await go("config.seed=42");
+  await go("config.seed=42;config.version=4");
   await click('Bắt đầu trận');await wait('state?.frontier');await click('Sẵn sàng');
   assert(await go("info.data.version===4&&state.board[127]===0&&state.board[6]===1&&state.sight.length===132&&state.perspective===1"));
   await shot('dawn');

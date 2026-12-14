@@ -32,7 +32,7 @@ namespace Game.Presentation
         [Serializable]
         class Info
         {
-            public string type, reason; public State state; public Record data; public Move[] moves; public int[] damage, loss, checks, promotions;
+            public string type, reason; public State state; public Record data; public Move[] moves; public int[] damage, loss, checks, promotions, area, returnDamage, reach, stride, sightRadius;
             public int frame, sel, goal, source, k, eventId; public bool ai;
         }
         [Serializable]
@@ -67,9 +67,11 @@ namespace Game.Presentation
         void LateUpdate()
         {
             if (atmosphere == null) return;
+            field.ShiftSky(vaporClock,pause ? 0 : Time.deltaTime,options.fx,options.quality);
             if (!options.fx || loading || mode == 0) { atmosphere.Hide(); return; }
             if (!pause) vaporClock += Time.deltaTime;
             atmosphere.StartFrame(options.quality);
+            if(mode!=2) field.SkyFX(atmosphere,vaporClock,options.quality);
             for (int i=0; i<engines.Length; i++)
             {
                 var unit=engines[i];
@@ -391,16 +393,28 @@ namespace Game.Presentation
         void Notify()
         {
             var observed=S.View(Viewer);
-            int[] d = new int[choices.Count], l = new int[d.Length];
+            int[] d = new int[choices.Count], l = new int[d.Length], reaction=new int[d.Length];
+            int[] radius=null, stride=null, reach=null, area=null;
+            if(observed.monsoon) {
+                radius=new int[39];stride=new int[39];reach=new int[39];
+                foreach(var u in observed.units) if(u.Alive) {
+                    radius[u.id]=observed.Radius(u);
+                    reach[u.id]=observed.Reach(u);
+                    int distance=u.k==Kind.Plane ? observed.Flight : Game.Rules.BoardRules.Ranges[(int)u.k];
+                    stride[u.id]=distance==0 ? 0 : Math.Max(1,distance-State.Penalty(observed.Cost(u,u.pos,true)));
+                }
+                area=observed.WatchArea(observed.units[selected]);
+            }
             for (int j = 0; j < d.Length; j++)
             {
                 var m = choices[j];
                 var t = observed.board[m.to];
                 var n = game.rules.Preview(observed, m);
-                d[j] = m.op>=Order.Sandbags ? n.durability[m.to] : observed.units[t].hp - n.units[t].hp;
+                reaction[j]=n.reactionDamage;
+                d[j] = m.op==Order.Watch ? 0 : m.op>=Order.Sandbags ? n.durability[m.to] : observed.units[t].hp - n.units[t].hp;
                 l[j] = n.units[m.id].Alive ? 0 : 1;
             }
-            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = observed, data = game.data, moves = choices.ToArray(), damage = d, loss = l,
+            Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = observed, data = game.data, moves = choices.ToArray(), damage = d, loss = l, area=area, returnDamage=reaction, reach=reach, stride=stride, sightRadius=radius,
                 checks = game.frames.Take(frame+1).Select((s,i)=>s.check ? i : -1).Where(i=>i>=1).ToArray(),
                 promotions = observed.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
                 frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, source = S.units[goal.id].pos }));
@@ -535,7 +549,8 @@ namespace Game.Presentation
             if (stride) g.GetComponentInChildren<Animation>().Stop();
             if (hit && human && removed) other.GetComponentInChildren<Animation>()?.Stop();
             Vector3 dir = (to - from).normalized;
-            Vector3 rise = Vector3.up * (jet ? .65f : 0);
+            bool soaring=jet && !demo && S.monsoon && advance;
+            Vector3 rise = Vector3.up * (soaring ? 1.45f : jet ? .65f : 0);
             Vector3 launch = from + rise + dir * .19f;
             Vector3 end = to + Vector3.up * (human ? .44f : .25f);
             var orientation = Quaternion.LookRotation(dir);
@@ -571,6 +586,8 @@ namespace Game.Presentation
                 else
                     g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
                 g.transform.rotation = Quaternion.Slerp(initial,orientation,Ease(time,0,.175f)) * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
+                if(soaring && hit && time>.77f)
+                    g.transform.position+=Vector3.up*(.64f*Mathf.Sin(travel*Mathf.PI));
                 if(river)
                 {
                     float dip=swim && !bridge ? 3.7f*Mathf.Sin(Mathf.PI*progress) : Mathf.Clamp01(1-Mathf.Abs(g.transform.position.z)*1.8f);
@@ -629,6 +646,7 @@ namespace Game.Presentation
                     field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,(cinematic ? 16+14*approach : 26+4*approach),w), Mathf.Lerp(field.distance,dist,w));
                 }
                 effects.StartFrame(options.quality);
+                if(soaring) effects.Flight(g.transform.position,-dir,Mathf.Sin(time*Mathf.PI));
                 if (river) effects.Crossing(g.transform.position,dir,time,bridge);
                 if (!fired && (!hit || time >= (acting ? (toss ? .278f : .255f) : .18f)))
                 {
@@ -761,7 +779,10 @@ namespace Game.Presentation
             m=Game.Rules.BoardRules.Resolve(before,m);
             bool shown=m.op!=Order.End && !before.HiddenFrom(observer,before.units[m.id]) &&
                 !S.HiddenFrom(observer,S.units[m.id]);
-            if(shown && m.op>=Order.Sandbags && before.Visible(observer,m.to)) {
+            if(shown && m.op==Order.Watch) {
+                Sound(before.units[m.id].k,0);
+            }
+            else if(shown && m.op>=Order.Sandbags && before.Visible(observer,m.to)) {
                 yield return SiteWork(m);
                 if(epoch!=token) yield break;
             }
@@ -804,6 +825,16 @@ namespace Game.Presentation
                     }
                     if (epoch != token) yield break;
                     if(leave) { Destroy(g); views[m.id]=null; }
+                }
+            }
+            if(S.monsoon && S.reacted!=0 && S.reaction!=0 && !skip) {
+                var v=S.View(observer);
+                int w=v.reaction, j=v.reacted;
+                if(w!=0 && j!=0 && before.units[w].Alive && views[w] && views[j] &&
+                    !before.HiddenFrom(observer,before.units[w]) && shown) {
+                    yield return Sequence(w,v.units[w].k,Pos(v.units[w].pos),Pos(S.units[j].pos),false,
+                        j,before.units[j].k,!S.units[j].Alive,0,false);
+                    if(epoch!=token) yield break;
                 }
             }
             Draw();

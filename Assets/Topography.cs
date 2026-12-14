@@ -17,6 +17,8 @@ namespace Game.Presentation
         }
         public void Weather(State s)
         {
+            SetClimate(s);
+            if(s!=null && s.monsoon) return;
             var sun=RenderSettings.sun;
             if(!sun) return;
             int sky=s==null ? 0 : s.weather;

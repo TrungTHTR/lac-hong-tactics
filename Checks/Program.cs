@@ -26,6 +26,8 @@ class Tests
     {
         VN10.Run();
         FrontierTests.Positions();
+        MonsoonTests.Run();
+        if(int.TryParse(Environment.GetEnvironmentVariable("VN12_SERIES"),out int v12)){FrontierTests.Series(v12,5);return;}
         if(int.TryParse(Environment.GetEnvironmentVariable("VN11_SERIES"),out int count)){FrontierTests.Series(count);return;}
         Positions.Run();
         if (Environment.GetEnvironmentVariable("POSITIONS_ONLY")=="1") return;

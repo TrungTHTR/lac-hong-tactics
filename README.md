@@ -1,10 +1,23 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-11 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-11](QA/VN11.md)
+**VN-11 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
-## Có gì mới trong VN-11
+## Có gì mới trong VN-12
+
+Chọn **Chơi mới → Chiến thuật nâng cao** để bắt đầu ván VN-12 với AI hoặc hai người cùng máy. Trên web, bạn có thể tạo phòng riêng qua IP. Các bản lưu từ VN-11 trở về trước tiếp tục dùng luật gốc.
+
+- **Cảnh giới** tiêu tốn một trong ba lệnh. Chọn quân chiến đấu mặt đất, chạm **Cảnh giới** để xem vùng vàng rồi nhấn **Cảnh giới · 1 lệnh**. Quân có thể phản ứng một lần trước lượt kế tiếp của mình.
+- **Đồi và hào** tăng một ô tầm đánh của quân chiến đấu mặt đất. Đồi còn tăng một ô tầm nhìn. Đi qua đồi hoặc hào và rời hào tốn thêm một ô di chuyển. Bảng quân cho biết tầm đi, đánh, nhìn. Điểm sáng trên bản đồ tính cả chi phí dọc đường.
+- **Không quân** bay qua quân khác và tán cây. Núi chắn đường bay. Quân trong rừng được che khỏi máy bay ngay cả khi đồng đội thấy họ. Tên lửa có thể phá một ô rừng trống hoặc có quân mà không trừ HP của quân.
+- **Dự báo** liệt kê ô bùn, ngập nông của vòng hiện tại và vòng kế. Mưa, bão, sương, mây và nắng thay đổi ánh sáng, âm thanh hoặc hiệu ứng trên bản đồ. Bùn và ngập nông làm chậm quân trên bộ.
+
+[Xem hướng dẫn, ảnh và báo cáo kiểm thử VN-12](QA/VN12.md)
+
+![Vùng cảnh giới trong Chiến thuật nâng cao](QA/vn12-watch.jpg)
+
+## Điểm nổi bật của VN-11
 
 Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy hoặc hai người cùng thiết bị. Bản web còn hỗ trợ phòng riêng qua IP. Ván đang chơi từ VN-10 giữ luật cũ.
 

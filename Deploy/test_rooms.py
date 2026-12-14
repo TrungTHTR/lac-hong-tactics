@@ -117,7 +117,7 @@ def test():
         call("sync", {**red, "key":"bad"}, 401)
         restored = call("sync", blue)
         record = restored["record"]
-        assert record["version"]==(4 if mode==3 else 3)
+        assert record["version"]==(5 if mode==3 else 3)
         if mode==3:
             assert record["advanced"] and record["seed"]==red["record"]["seed"]
             assert record["moves"]==[] and restored["view"]["tiles"]==red["view"]["tiles"]
@@ -132,6 +132,26 @@ def test():
     start()
     for red, blue, move in seats:
         assert call("sync", red)["record"]["resign"] == 1
+    red=call("create",tactics=True,advanced=True)
+    blue=call("join",code=red["code"])
+    first=red["view"]
+    assert first["monsoon"] and len(first["surface"])==len(first["outlook"])==132
+    watch=dict(id=16,to=47,op=11)
+    watched=call("order",red,frame=0,move=watch)
+    assert watched["view"]["units"][16]["watching"] and watched["view"]["steps"]==1
+    call("order",red,400,frame=1,move=watch)
+    stop()
+    start()
+    assert call("sync",red)["view"]["units"][16]["watching"]
+    end=dict(id=0,to=-1,op=4)
+    call("order",red,frame=1,move=end)
+    call("order",blue,frame=2,move=dict(id=35,to=80,op=11))
+    call("order",blue,frame=3,move=end)
+    next_round=call("sync",red)["view"]
+    assert not next_round["units"][16]["watching"]
+    assert next_round["surface"]==first["outlook"] and next_round["weather"]==first["forecast"]
+    assert call("order",red,frame=4,resign=True)["record"]["moves"][0]==watch
+    print("VN-12 watch, expiry, seeded surface and SQLite restore passed")
     # Endpoint snapshots must not expose an unseen construction or its order.
     for _ in range(100):
         red=call("create",tactics=True,advanced=True)

@@ -58,8 +58,8 @@ const short = () =>
   ).split(" ");
 const names = () =>
   t(
-    "Di chuyển|Tiến vào|Bắn tại chỗ|Cõng quân|Kết thúc lượt|Rơi trong vùng cấm|Đắp bao cát|Xây công sự|Sửa chữa|Phá địa hình|Khôi phục cầu",
-    "Move|Advance|Stay|Embark|End turn|Downed|Sandbags|Build fort|Repair|Clear terrain|Restore bridge",
+    "Di chuyển|Tiến vào|Bắn tại chỗ|Cõng quân|Kết thúc lượt|Rơi trong vùng cấm|Đắp bao cát|Xây công sự|Sửa chữa|Phá địa hình|Khôi phục cầu|Cảnh giới",
+    "Move|Advance|Stay|Embark|End turn|Downed|Sandbags|Build fort|Repair|Clear terrain|Restore bridge|Overwatch",
   ).split("|");
 const modeName = (b,minimal=false,advanced=false) => advanced ? t("Chiến thuật nâng cao","Advanced tactics") : minimal ? t("Tối giản","Minimal") :
   b ? t("Chiến thuật", "Tactical") : t("Cổ điển", "Classic");
@@ -174,6 +174,7 @@ function volume() {
   if (speech) speech.volume=silent || !options.voiceOn ? 0 : options.voice;
   for (const a of playing) a.volume=silent || !options.sfxOn ? 0 : options.sfx;
   if (music) music.volume = silent || !options.musicOn ? 0 : options.music * (speech && !speech.paused && options.voiceOn ? .26 : 1);
+  if (rainBed) rainBed.volume=silent||!options.sfxOn?0:options.sfx*.42;
   if (nightSounds) nightSounds.volume=silent||!options.sfxOn?0:options.sfx*.34;
   if (amb) amb.volume = silent || !options.sfxOn ? 0 : options.sfx * (speech && !speech.paused && options.voiceOn ? .12 : .37);
 }
@@ -271,7 +272,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 11</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 12</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -295,7 +296,7 @@ const fresh = () => ({
 let config = fresh(),
   gallery = { nation: 0, kind: 0 };
 const ruleNames=()=>[modeName(false),modeName(true),modeName(false,true),modeName(true,false,true)];
-function setRule(i){config.minimal=i===2;config.tactics=i===1 || i===3;config.advanced=i===3;config.version=i===3?4:3;config.seed=0}
+function setRule(i){config.minimal=i===2;config.tactics=i===1 || i===3;config.advanced=i===3;config.version=i===3?5:3;config.seed=0}
 function setup() {
   modal(
     t("Chơi mới", "New game"),
@@ -311,7 +312,7 @@ function setup() {
 }
 function launch(data, replay = false) {
   if(data.advanced && !data.seed && !replay && !data.moves.length)
-    data={...data,version:4,seed:1+Math.floor(Math.random()*2147483646)};
+    data={...data,version:5,seed:1+Math.floor(Math.random()*2147483646)};
   animating = false;
   turn = -1;
   lastFrame = -1;
@@ -479,7 +480,7 @@ function historyPage(save = false) {
               ? "mem[" + i + "]"
               : "mem.history[" + (i - 4) + "]";
         return `<div class="split"><div><small>${title}</small><br>${o ? fileTitle(o) : t("Trống", "Empty")}</div><div class="controls2">
-   ${save && i > 0 ? btn(t("Lưu", "Save"), "manualSave(" + i + ")") : o ? (!o.finished ? btn(t("Mở", "Open"), "launch(" + key + ".data)") : "") + (o.finished||o.data.version!==4 ? ib("history", t("Xem lại", "Replay"), "launch(" + key + ".data,true)") : "") + ib("save", t("Xuất", "Export"), "exportSave(" + key + ".data)") : ""}
+   ${save && i > 0 ? btn(t("Lưu", "Save"), "manualSave(" + i + ")") : o ? (!o.finished ? btn(t("Mở", "Open"), "launch(" + key + ".data)") : "") + (o.finished||o.data.version<4 ? ib("history", t("Xem lại", "Replay"), "launch(" + key + ".data,true)") : "") + ib("save", t("Xuất", "Export"), "exportSave(" + key + ".data)") : ""}
    </div></div>`;
       })
       .join("") +
@@ -515,7 +516,7 @@ async function importSave(file) {
     if (!file || file.size > 650000) throw 0;
     let d = JSON.parse(await file.text());
     if (
-      ![1,2,3,4].includes(d.version) ||
+      ![1,2,3,4,5].includes(d.version) ||
       d.lesson !== -1 ||
       !Array.isArray(d.moves) ||
       d.moves.length > 4000 ||
@@ -634,7 +635,7 @@ function hint() {
 }
 let inspectId = 0;
 function selectPiece(id, chosen=false) {
-  working=false;
+  working=false;watchPreview=false;flightEnd=-1;
   const u = state.units[id];
   if(animating || !u?.hp) return;
   if(!chosen && !u.carrier && screenName==="board" && myTurn() && !info.ai && u.side===state.side){
@@ -697,6 +698,8 @@ function mark() {
     if(hit && working) text='<span class="toolmark">◆</span>';
     if(hit && !working && info.sel && state.units[info.sel].k===9 && flightRisk(p) && !hazard)
        text+='<span class="unknown">?</span>';
+    if(u.watching) text+='<span class="watch-badge">◎</span>';
+    if(hit && !working && info.returnDamage?.[index]) text+='<span class="response">◎ −'+info.returnDamage[index]+'</span>';
     if(concealed(u,state)) text+='<span class="canopy">♣</span>';
     if(u.hero) text+='<span class="medal '+(u.checking?"active":"")+'">★</span>';
     if(hazard) text+='<span class="risk">×</span>';
@@ -720,6 +723,7 @@ function mark() {
       labels.insertAdjacentHTML("beforeend",'<span class="axis" data-axis="'+(11*y)+'" data-inner="'+(11*y+1)+'">'+(y+1)+"</span>");
     }
   }
+  if(state.monsoon) monsoonLabels();
   preview = [...labels.children];
   project(points);
 }
@@ -728,6 +732,7 @@ window.project = (arr) => {
   points = Array.from(arr);
   projectMist();
   projectZones();
+  projectOrders();
   for (const el of preview) {
     if (el.dataset.axis !== undefined) {
       const p=2*Number(el.dataset.axis),q=2*Number(el.dataset.inner);
@@ -838,7 +843,7 @@ window.delta = (msg) => {
       break;
     case "board":
     case "replay":
-      working=false;
+      working=false;watchPreview=false;flightEnd=-1;
       const previousTurn=turn;
       animating = false;
       screenName = msg.type;

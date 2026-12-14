@@ -28,9 +28,13 @@ namespace Game.AI
         {
             if(m.op==Order.End) return -38;
             var u=s.units[m.id]; int t=s.board[m.to]; var b=s.units[t];
-            if(after.result!=0) return 50000;
+            if(after.result!=0) return after.result==Result.Draw?0:(int)after.result==u.side+1?50000:-50000;
             int value=0;
-            if(m.op>=Order.Sandbags) {
+            if(m.op==Order.Watch) {
+                value=-48;
+                foreach(var other in s.units) if(other.Alive && other.side!=u.side && other.carrier==0 &&
+                    State.Distance(u.pos,other.pos)<=s.Reach(u)+1) {value=s.steps==2?15:2; break;}
+            } else if(m.op>=Order.Sandbags) {
                 int near=Dist(s.units[s.Commander(u.side)].pos,m.to);
                 if(m.op==Order.Demolish) {
                     var tile=s.Tile(m.to);
@@ -49,6 +53,11 @@ namespace Game.AI
                 if(m.op==Order.Join) value+=u.k==Kind.Commander && b.k==Kind.Base ? 3 : -14;
                 if(after.units[m.id].pos!=u.pos) {
                     int p=m.to;
+                    if(s.monsoon) {
+                        value-=after.reactionDamage*21;
+                        if(State.FieldUnit(u) && (s.Tile(p)==Ground.Hill || s.Tile(p)==Ground.Pit)) value+=6;
+                        if(s.Cost(u,p,true)==4) value-=4;
+                    }
                     if(u.k==Kind.Commander) value-=35;
                     else value+=14*(Dist(u.pos,goal)-Dist(p,goal));
                     value+=5*(s.Shield(p)-s.Shield(u.pos));

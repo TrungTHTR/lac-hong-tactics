@@ -693,3 +693,23 @@ body[data-rain="3"]::after {opacity:.29;animation-duration:.34s}
 #labels .piece{animation:sighting .26s ease-out}
 @keyframes sighting{from{opacity:.55}to{opacity:1}}
 @media(max-height:520px){.touch .panel.left{overflow:auto}.touch .forecast{padding:4px 6px;line-height:1.2}.touch #orders.works{max-width:95vw;gap:4px;font-size:11px}}
+
+#ordersMap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-width:2}
+.vitals,.field-actions{display:flex;gap:4px;flex-shrink:0}
+.vitals span{flex:1;text-align:center;color:#aac8d4;font-size:.82em;background:#122f3c;padding:.28em 0;border-bottom:1px solid #406174}
+.vitals b{display:block;font-size:1.25em;color:#fff}
+.field-actions button,.touch .field-actions button{flex:1;padding:.48em .2em;white-space:normal;font-size:.83em}
+.watch-badge,.response{position:absolute;left:50%;top:-1.65em;transform:translateX(-50%);background:#17232d;color:#ffd479;border:1px solid #e6bf73;border-radius:6px;font-size:12px;line-height:1.32;padding:0 3px;white-space:nowrap}
+.response{top:100%}
+.touch .panel.left:has(.vitals){gap:5px;overflow:auto}
+.touch .panel.left:has(.vitals) button.forecast{padding:4px 6px;font-size:12px}
+@media(max-width:750px){.touch .field-actions{flex-wrap:wrap}.touch .field-actions button{min-width:62px}}
+
+#skyVeil {position:fixed;inset:-120px;pointer-events:none;opacity:0;transition:opacity 3.6s}
+body[data-sky="2"] #skyVeil,body[data-sky="3"] #skyVeil {
+ opacity:.13;background-image:linear-gradient(104deg,transparent 47%,#e9faff 49%,transparent 52%),linear-gradient(104deg,transparent 48%,#d6efff 49%,transparent 51%);
+ background-size:43px 47px,79px 83px;mask-image:repeating-linear-gradient(0deg,#000 0 10px,transparent 12px 34px);animation:shower .55s linear infinite}
+body[data-sky="3"] #skyVeil{opacity:.23;animation-duration:.35s}
+body[data-sky="4"] #skyVeil{opacity:.33;background:radial-gradient(ellipse at 24% 30%,#c5e1ecaa,transparent 52%),radial-gradient(ellipse at 76% 60%,#d2e5e9a8,transparent 49%);animation:veil 12s ease-in-out infinite alternate}
+@keyframes veil{to{transform:translate(7%,2%)}}
+@media(prefers-reduced-motion:reduce){body[data-sky] #skyVeil{animation:none;transition:none}}

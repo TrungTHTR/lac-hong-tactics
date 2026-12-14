@@ -18,18 +18,18 @@ Shader "Delta/Tide"
      o.clip=TransformWorldToHClip(o.world);
      return o;
    }
-   float _QuietWater;
+   float _QuietWater, _Squall, _Moonlight;
    half4 frag(Vary i):SV_Target
    {
      float2 p=i.world.xz;
-     float t=_Time.y*(1-_QuietWater);
+     float t=_Time.y*(1-_QuietWater)*(1+.52*_Squall);
      float sea=-3.19-p.x;
      float bank=max(sea,.24-abs(p.y));
      float drift=sin(.97*p.x+.66*p.y+.7*t)+.48*cos(3*p.y+.55*t);
      float a=sin(5*p.x-2*t+sin(4*p.y+t)+drift);
      float b=sin(19*p.y+5*p.x+1.8*t+2*a+drift*1.7);
      float c=sin(38*p.y-6*p.x+3*t+2*b);
-     float ripple=.53*a+.31*b+.16*c;
+     float ripple=(.53*a+.31*b+.16*c)*(1+.36*_Squall);
      float depth=saturate(bank*.74+.12*ripple);
      float3 color=lerp(float3(.067,.345,.286),float3(.011,.098,.156),depth);
      float3 view=normalize(_WorldSpaceCameraPos-i.world);
@@ -42,6 +42,7 @@ Shader "Delta/Tide"
      float wave=.5+.5*sin(26*edge+3*t+1.2*a);
      float foam=(1-smoothstep(.01,.42,edge)) * smoothstep(.5,1, wave+.22*c);
      color+=float3(.6,.94,1)*(.42*glint+.26*crest+.58*foam);
+     color=lerp(color,color*float3(.47,.59,.84)+float3(.25,.43,.76)*glint,_Moonlight);
      float haze=smoothstep(15,46,length(i.world.xz-_WorldSpaceCameraPos.xz));
      float3 horizon=float3(.69,.81,.85);
      #if !defined(UNITY_COLORSPACE_GAMMA)

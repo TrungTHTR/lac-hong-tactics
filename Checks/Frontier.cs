@@ -64,12 +64,12 @@ static class FrontierTests
         Assert(!rules.Apply(s,m).units[e].Alive,"actual loss");
         Console.WriteLine("Frontier positions passed");
     }
-    public static void Series(int count){
+    public static void Series(int count,int version=4){
         int[] results=new int[4];
         long total=0,revisits=0,quiet=0,slowest=0;
         object gate=new object();
         Parallel.For(0,count,new ParallelOptions{MaxDegreeOfParallelism=4},n=>{
-            var record=new Record{advanced=true,version=4,tactics=true,seed=n+1};
+            var record=new Record{advanced=true,version=version,tactics=true,seed=n+1};
             var game=new Match(record);
             Search[] ais={new Search(game.rules,23*n+1),new Search(game.rules,23*n+2)};
             var seen=new HashSet<ulong>();
@@ -82,8 +82,8 @@ static class FrontierTests
                 var moves=game.rules.Legal(s);
                 var watch=Stopwatch.StartNew();
                 Move action;
-                if(Environment.GetEnvironmentVariable("VN11_DEEP")=="1" || j<60 && j%4==n%4) {
-                    foreach(var _ in ai.Think(s,Environment.GetEnvironmentVariable("VN11_DEEP")=="1"?2:1,Environment.GetEnvironmentVariable("VN11_DEEP")=="1"?2550:150)){}
+                if(Environment.GetEnvironmentVariable(version==5?"VN12_DEEP":"VN11_DEEP")=="1" || j<60 && j%4==n%4) {
+                    foreach(var _ in ai.Think(s,Environment.GetEnvironmentVariable(version==5?"VN12_DEEP":"VN11_DEEP")=="1"?2:1,Environment.GetEnvironmentVariable(version==5?"VN12_DEEP":"VN11_DEEP")=="1"?2550:150)){}
                     action=ai.Best;
                 } else action=ai.Quick(s,moves,j<45?24:1);
                 peak=Math.Max(peak,watch.ElapsedMilliseconds);

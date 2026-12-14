@@ -8,7 +8,7 @@ namespace Game.Core
     // Generated once per match. No Unity or system RNG in the replay protocol.
     public static class Battlefield
     {
-        static uint Mix(uint x)
+        internal static uint Mix(uint x)
         {
             unchecked {
                 x ^= x >> 16; x *= 0x7feb352d; x ^= x >> 15;
@@ -89,6 +89,7 @@ namespace Game.Core
         public void Climate()
         {
             if (!advanced) return;
+            if(monsoon) { Forecast(); return; }
             weather=Battlefield.Weather(seed,(turn-1)/2);
             forecast=Battlefield.Weather(seed,(turn-1)/2+1);
         }
@@ -98,7 +99,7 @@ namespace Game.Core
                 (u.k!=Kind.Infantry && u.k!=Kind.Militia && u.k!=Kind.Engineer)) return false;
             foreach(var v in units) if(v.Alive) {
                 if(v.carrier==u.id) return false;
-                if(v.side!=u.side && Math.Abs(u.pos%11-v.pos%11)<=1 && Math.Abs(u.pos/11-v.pos/11)<=1) return false;
+                if(v.side!=u.side && (!monsoon || (v.k!=Kind.Plane && v.carrier==0)) && Math.Abs(u.pos%11-v.pos%11)<=1 && Math.Abs(u.pos/11-v.pos/11)<=1) return false;
             }
             return true;
         }
