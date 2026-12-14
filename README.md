@@ -1,6 +1,6 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-11 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+**VN-12 · Bản thử nghiệm nội bộ** · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
@@ -54,7 +54,8 @@ Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy ho�
 
 | Phiên bản | Android | Windows x64 |
 |---|---|---|
-| [VN-11](Releases/VN-11/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn11-preview-1/LacHong-Android-Preview.apk) · 246 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn11-preview-1/LacHong-Windows-x64-Preview.zip) · 261 MiB |
+| [VN-12](Releases/VN-12/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn12-preview-1/LacHong-Android-Preview.apk) · 246 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn12-preview-1/LacHong-Windows-x64-Preview.zip) · 262 MiB |
+| [VN-11](Releases/VN-11/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn11-preview-1/LacHong-Android-Preview.apk) · 246 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn11-preview-1/LacHong-Windows-x64-Preview.zip) · 261 MiB |
 | [VN-10](Releases/VN-10/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn10-preview-1/LacHong-Android-Preview.apk) · 246 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn10-preview-1/LacHong-Windows-x64-Preview.zip) · 261 MiB |
 | [VN-08](Releases/VN-08/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Android-Preview.apk) · 244 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn08-preview-1/LacHong-Windows-x64-Preview.zip) · 259 MiB |
 | [VN-07](Releases/VN-07/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Android-Preview.apk) · 222 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn07-preview-1/LacHong-Windows-x64-Preview.zip) · 237 MiB |
