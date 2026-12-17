@@ -1,4 +1,4 @@
-"""Versioned private previews, called after both players finish building."""
+"""Versioned previews, called after both players finish building."""
 import hashlib
 import json
 import re
@@ -61,13 +61,14 @@ def render(text):
     return re.sub(r"\*\*VN-\d+ · Bản thử nghiệm", f"**VN-{versions()[0]:02} · Bản thử nghiệm", text, count=1)
 
 
-def preflight(n, resume=False):
+def preflight(n, resume=False, public_preview=False):
     check(output("git","branch","--show-current") == BRANCH, f"Use {BRANCH}")
     check(not output("git","status","--porcelain"), "Commit changes before publishing or use --local.")
     check(output("git","remote","get-url","--push","origin") in
           (f"https://github.com/{REPO}.git", f"git@github.com:{REPO}.git"), "Unexpected origin")
-    check(output("gh","repo","view",REPO,"--json","visibility","--jq",".visibility") == "PRIVATE",
-          "Expected private GitHub repository")
+    visibility = "PUBLIC" if public_preview else "PRIVATE"
+    check(output("gh","repo","view",REPO,"--json","visibility","--jq",".visibility") == visibility,
+          f"Expected {visibility} GitHub repository. Use --public-preview for public releases.")
     output("git","lfs","version")
     if not resume:
         check(n > max(versions(), default=0), "Version already archived. Use --local to rebuild.")
@@ -108,7 +109,7 @@ def publish(n):
     if tag(n) not in json.loads(output(*gh,"list",*opts,"--limit","100","--json","tagName","--jq","map(.tagName)")):
         run(*gh,"create",tag(n),*opts,"--target",sha,"--draft","--prerelease",
             "--title",f"Lạc Hồng · VN-{n:02} · Android và Windows Preview",
-            "--notes","Bản thử nội bộ. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
+            "--notes","Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
     def view():
         data = json.loads(output(*gh,"view",tag(n),*opts,"--json","assets,targetCommitish,isDraft,isPrerelease"))
         check(data["targetCommitish"] == sha and data["isPrerelease"], "Unexpected release target")

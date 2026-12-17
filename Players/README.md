@@ -1,10 +1,10 @@
 # Lạc Hồng · Bản chơi thử ngoại tuyến
 
-VN-12 giữ mã gói của VN-11. Mã phiên bản Android là 12 (0.12.0-preview). Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-12](../QA/VN12.md).
+VN-13 giữ mã gói của VN-12. Mã phiên bản Android là 13 (0.13.0-preview). Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13](../QA/VN13/README.md).
 
 ## Tự động lưu và phát hành
 
-Sau khi dựng WebGL và commit mã nguồn trên `codex/unity-tactical-game`, chạy `python Players/build.py --version VN-13` cho bản tiếp theo. Thay VN-13 bằng số phiên bản mới. Yêu cầu Git LFS và GitHub CLI đã đăng nhập. Lệnh đặt mã Android và nhãn menu trong gói, dựng cả hai nền tảng, kiểm tra CRC, lưu vào Releases, cập nhật bảng README, commit và push lên kho riêng tư. GitHub Release thử nghiệm chỉ mở sau khi hai tệp khớp SHA-256. Nếu lỗi mạng sau commit, chạy lại với cùng phiên bản và thêm `--resume`.
+Sau khi dựng WebGL và commit mã nguồn trên `codex/unity-tactical-game`, chạy `python Players/build.py --version VN-14 --public-preview` cho bản tiếp theo. Thay VN-14 bằng số phiên bản mới. Yêu cầu Git LFS và GitHub CLI đã đăng nhập. Lệnh đặt mã Android và nhãn menu trong gói, dựng cả hai nền tảng, kiểm tra CRC, lưu vào Releases, cập nhật bảng README, commit và push lên GitHub. Dùng `--public-preview` cho kho công khai, bỏ tùy chọn này khi kho riêng tư. GitHub Release thử nghiệm chỉ mở sau khi hai tệp khớp SHA-256. Nếu lỗi mạng sau commit, chạy lại với cùng phiên bản và thêm `--resume`.
 
 Nếu bỏ --version, chương trình dùng versionCode trong manifest và chỉ tự phát hành khi số này mới hơn mọi bản đã lưu. Dùng `--local` hoặc chọn riêng một nền tảng để tránh push. Không sửa tệp trong thư mục Releases đã phát hành.
 

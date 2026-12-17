@@ -122,6 +122,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("platform", nargs="?", choices=["android","windows","both"], default="both")
 parser.add_argument("--version", help="VN-09")
 parser.add_argument("--local", action="store_true")
+parser.add_argument("--public-preview", action="store_true", help="Publish to the public Lạc Hồng repository")
 parser.add_argument("--resume", action="store_true")
 args = parser.parse_args()
 template = Path("Players/Android/AndroidManifest.xml").read_text(encoding="utf8")
@@ -134,7 +135,7 @@ publish = args.platform == "both" and not args.local and (args.version or versio
 if args.resume and not (publish and args.version):
     parser.error("Use --resume --version VN-09")
 if publish:
-    release.preflight(version,args.resume)
+    release.preflight(version,args.resume,args.public_preview)
 if not args.resume:
     prepare()
     if args.platform != "windows": android()

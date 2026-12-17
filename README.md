@@ -1,6 +1,6 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-13 · Bản thử WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+**VN-13 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
 
@@ -10,7 +10,7 @@ Chọn **Không quân → ô có quân địch → Bắn tại chỗ** khi có n
 
 - **Xem thử** trong Phòng trưng bày bằng cách chọn Việt Nam, Không quân và hoạt cảnh **Bắn tại chỗ · Thả bom**. Xe tăng bắn thẳng, Pháo binh bắn theo đường cong, Tên lửa có vệt phụt và Phòng không phát sóng xanh. Nhân vật bắn từng loạt khi giao tranh với quân người.
 - **Đồ họa Vừa và Cao** dùng 11 mẫu Việt Nam mới với chuyển động và vật liệu chi tiết hơn. Mức Thấp giữ mẫu cũ. [Video chiến đấu](QA/VN13/sortie.mp4) · [Bảng 11 mẫu](QA/VN13/lineup.png) · [So sánh hình ảnh và hiệu năng](QA/VN13/README.md)
-- **Chơi VN-13** bằng cách [dựng WebGL từ mã nguồn](#phát-triển-từ-mã-nguồn) rồi chạy `StartGame.bat`. Bản APK và ZIP Windows mới nhất bên dưới vẫn là VN-12.
+- **[Tải bản chơi thử Android và Windows x64](#phiên-bản-và-tải-bản-chơi-thử)** để chơi ngoại tuyến. Với WebGL, [dựng từ mã nguồn](#phát-triển-từ-mã-nguồn) rồi chạy `StartGame.bat`.
 
 [![Không quân thả bom trong Unity WebGL](QA/VN13/sortie.jpg)](QA/VN13/sortie.mp4)
 
