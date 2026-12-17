@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-12 · 14/12/2026 · Bản thử nghiệm nội bộ · Android, Windows và WebGL**
+**VN-13 · 18/12/2026 · Bản thử WebGL · Android và Windows đang ở VN-12**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -50,6 +50,15 @@ Bàn có 11 cột a–k, 12 hàng 1–12. Hai cột a, b là biển. Cột c và
 | Hải quân | 2 | 10 | 5 | Thân thuôn, boong nhiều tầng và lan can |
 
 Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình huống đổi quân được xử lý tập trung tại [Rules.cs](Assets/Domain/Rules.cs). Chỉ số và tọa độ che chắn tại [Core.cs](Assets/Domain/Core.cs). [Bài luật](https://www.cotulenh.vn/kien-thuc/luat-choi-co-tu-lenh) và [hướng dẫn](https://www.cotulenh.vn/guide) là nguồn tham khảo của dự án. Luật chiến thuật là biến thể riêng. Chưa tính điểm chiếm căn cứ.
+
+### VN-13 · Không kích rồi quay về
+
+**Bắn tại chỗ** của Không quân là một lượt bay khứ hồi, tính một lệnh. Trên bàn cờ, máy bay giữ ô xuất phát và không chiếm ô đích ngay cả khi hạ mục tiêu. Lệnh **Tiến vào** vẫn có thể chiếm ô sau khi hạ quân theo luật hiện hành.
+
+1. Duyệt các ô trên đường thẳng hoặc chéo từ ô kế tiếp tới cả ô đích. Giữ giới hạn thời tiết, núi và tán cây của từng phiên bản. Trong luật hiện hành, Phòng không độc lập có vòng cấm bán kính 1 ô, Tên lửa độc lập có vòng cấm bán kính 2 ô.
+2. Gặp vùng cấm thì máy bay rơi ở ô đầu tiên lọt vào vùng. Mục tiêu không mất máu. Đường đã biết nguy hiểm hiện dấu ×. Khi có sương mù, bản xem trước chỉ dùng dữ liệu bên ra lệnh thấy được. Trạng thái thật quyết định đánh chặn. Nguồn phòng thủ chưa lộ không hiện đường bắn từ vị trí bí mật.
+3. Khi qua được vùng cấm, máy bay thả bom và gây sát thương một lần. Luật phản kích ở ô được bảo vệ vẫn áp dụng, chẳng hạn khi Hải quân bảo vệ ô bên cạnh. Máy bay bị phản kích sau khi thả bom vẫn gây sát thương. Máy bay sống sót quay đầu và đáp về ô cũ.
+4. Vòng lượn là chuyển động trình diễn. Lượt về đi theo tuyến cũ, không sinh thêm ô đi, lượt cảnh giới hoặc sát thương. Tua nhanh, bỏ qua hoạt cảnh và tắt hiệu ứng giữ nguyên kết quả. Dùng lại lệnh và phiên bản bản ghi hiện có.
 
 ### VN-12 · Chiến thuật nâng cao · Bản ghi phiên bản 5
 
@@ -167,6 +176,21 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 - Người bị loại khụy gối và ngã ngửa, không máu me. Phương tiện bị loại có lửa, bụi, tia sáng và khói. Khi mất máu nhưng vẫn sống, quân phản ứng tại chỗ.
 - Nhạc menu, nhạc trận và âm thanh nền có âm lượng riêng theo nhóm. Âm chọn, đi, hành động, trúng đòn và rời bàn có ba biến thể cho mỗi loại quân.
 
+### VN-13 · Hình ảnh giao tranh
+
+[Video kiểm tra trong Unity WebGL](QA/VN13/sortie.mp4) · [Bộ Việt Nam và các mức đồ họa](QA/VN13/README.md)
+
+| Quân | Dấu hiệu nhận biết khi ra lệnh |
+|---|---|
+| Không quân | Cất cánh, nhả bom dưới thân, nghiêng cánh quay đầu. Khi bị chặn, thân máy bay xoáy xuống và bốc khói. |
+| Nhân vật | Loạt ba viên có đầu sáng, vệt ngắn. Giữ động tác ném lựu đạn khi đánh phương tiện trên mẫu hỗ trợ. |
+| Xe tăng | Đạn ngắn màu đồng đi gần thẳng, thân xe giật lùi. |
+| Pháo binh | Đạn vỏ sẫm, mũi sáng theo đường vòng cung cao, khói tan dọc quỹ đạo. |
+| Tên lửa | Thân sáng, mũi đỏ, cánh đuôi, lửa phụt và vệt khói. |
+| Phòng không | Ba vòng sóng xanh lan theo hướng bắn. Đây là tín hiệu hình ảnh, không gây sát thương diện rộng. |
+
+Trong trận, giữ góc nhìn toàn bàn trừ khi có quân bị loại và người chơi bật camera điện ảnh. Phòng trưng bày dùng góc cận để duyệt chi tiết. Hệ thống ghép đường đạn, vòng sóng và khói trên cùng lưới hiệu ứng động. Mức Thấp giảm số cạnh và số hạt. Vừa và Cao dùng bộ mẫu Việt Nam VN-13, các quốc gia còn lại giữ nguyên bộ mẫu hiện có.
+
 ### Nhận diện quân trên bàn
 
 Tên đầy đủ xuất hiện khi chọn quân, kể cả khi xem quân đối phương. Bàn cờ mặc định dùng màu đế và hình dáng để phân biệt. Nhật ký ghi tên đầy đủ. Nhóm quân có số hành khách và danh sách thành viên trong bảng thông tin.
@@ -224,7 +248,7 @@ VN-06 nâng cấp bốn nhân vật và sáu phương tiện Việt Nam. Sở ch
 
 Các phương tiện chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
 
-Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-07 đang chờ duyệt mỹ thuật cho 11 bộ quân. Ghép trận công khai, tài khoản game, xếp hạng và chiến dịch nằm ngoài phạm vi bản này.
+Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-13 đang chờ duyệt bộ Việt Nam trước khi mở rộng sang 10 quốc gia khác. Ghép trận công khai, tài khoản game, xếp hạng và chiến dịch nằm ngoài phạm vi bản này.
 
 ## VN-07 · Phân biệt bằng đường nét
 

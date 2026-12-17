@@ -1,0 +1,36 @@
+{
+  "models": [],
+  "fps": [],
+  "errors": [],
+  "gpu": [
+    1280,
+    720,
+    "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 (0x00001C20) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  ],
+  "seed": 3219,
+  "duration": 63.85404161453247,
+  "scenes": [
+    "Thung lũng   /   Cao",
+    "Bộ binh   /   Hành quân",
+    "Tư lệnh   /   Chân dung",
+    "Tư lệnh",
+    "Bộ binh   /   Chân dung",
+    "Bộ binh",
+    "Dân quân   /   Chân dung",
+    "Dân quân",
+    "Công binh   /   Chân dung",
+    "Công binh",
+    "Xe tăng   /   Chất liệu",
+    "Xe tăng   /   Đón quân",
+    "Pháo binh",
+    "Phòng không",
+    "Tên lửa",
+    "Không quân",
+    "Hải quân",
+    "Sở chỉ huy",
+    "Công binh   /   Vượt sông",
+    "Hải quân   /   Tiếp nhận máy bay",
+    "Không quân   /   Hiệu ứng trong trận",
+    "Mưa bão   /   Cao"
+  ]
+}

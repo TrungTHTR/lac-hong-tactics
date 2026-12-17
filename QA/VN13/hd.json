@@ -1,0 +1,48 @@
+{
+  "models": [],
+  "fps": [
+    {
+      "label": "board",
+      "quality": 1,
+      "scale": 0.85,
+      "n": 856,
+      "ms": 6014,
+      "fps": 142.2,
+      "p95ms": 7
+    },
+    {
+      "label": "river",
+      "quality": 1,
+      "scale": 0.85,
+      "n": 547,
+      "ms": 6007,
+      "fps": 90.9,
+      "p95ms": 14
+    },
+    {
+      "label": "board",
+      "quality": 2,
+      "scale": 1,
+      "n": 860,
+      "ms": 6000,
+      "fps": 143.2,
+      "p95ms": 7
+    },
+    {
+      "label": "river",
+      "quality": 2,
+      "scale": 1,
+      "n": 412,
+      "ms": 6000,
+      "fps": 68.5,
+      "p95ms": 20.9
+    }
+  ],
+  "errors": [],
+  "gpu": [
+    1920,
+    1080,
+    "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 (0x00001C20) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  ],
+  "seed": 22191
+}

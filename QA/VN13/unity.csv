@@ -1,0 +1,11 @@
+Assets/Highlands/RainArtillery.fbx;Scene;Vapor0,Vapor1;3
+Assets/Highlands/RainBase.fbx;Scene;;3
+Assets/Highlands/RainCommander.fbx;Burst,Climb,Fall,Idle,Lob,Ride,Signal,Travel;CarryFx,CastFx;3
+Assets/Highlands/RainEngineer.fbx;Burst,Climb,Fall,Idle,Lob,Ride,Signal,Travel;CarryFx,CastFx;3
+Assets/Highlands/RainGuard.fbx;Scene;Vapor0,Vapor1;3
+Assets/Highlands/RainInfantry.fbx;Burst,Climb,Fall,Idle,Lob,Ride,Signal,Travel;CarryFx,CastFx;3
+Assets/Highlands/RainMilitia.fbx;Burst,Climb,Fall,Idle,Lob,Ride,Signal,Travel;CarryFx,CastFx;3
+Assets/Highlands/RainMissile.fbx;Scene;Vapor0,Vapor1;3
+Assets/Highlands/RainNavy.fbx;Scene;Vapor0;3
+Assets/Highlands/RainPlane.fbx;Scene;Vapor0,Vapor1;3
+Assets/Highlands/RainTank.fbx;Scene;Vapor0,Vapor1;3

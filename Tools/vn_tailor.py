@@ -44,12 +44,14 @@ def face(s):
           -.0021*g(.018+.45*(1.63-z),1.616,.003,.016)
           +.0028*g(.006,1.608,.017,.004)+.0025*g(0,1.602,.013,.003)
           -.0016*g(0,1.605,.02,.0015)-.0032*g(.013,1.593,.017,.004))
+    fitted = getattr(s,'portrait_profile',None)
+    if fitted:section,relief=fitted(role,section)
     def front(x,z):
         w,a,b=section(z)
         f=max(0,1-(x/w)**2)**.37
         return (a+b)/2 - ((b-a)/2+relief(x,z))*f
     rings=[]
-    rows=(50,27,12)[s.lod]
+    rows=(56 if fitted else 50,27,12)[s.lod]
     steps=(64,36,16)[s.lod]
     for j in range(rows+1):
         u=j/rows
@@ -93,22 +95,25 @@ def face(s):
             peak=np.maximum(0,1-x*x)**.76
             X=.033*q+x*.0149
             Z=1.669+.00135*x*q+.00038*peak
-            ridge(X,Z,.00412*peak+.00025,.0004,21,.0033)
+            if fitted:
+                Z=1.669+.00115*x*q+.0008*peak
+                ridge(X,Z,.00515*peak+.00026,.00058,21,.0039)
+            else:ridge(X,Z,.00412*peak+.00025,.0004,21,.0033)
             s.anchor="Gaze"
-            eye=front(.032,1.669)
+            eye=front(.032,1.669)-(.00082 if fitted else 0)
             s.ball((.032*q,eye-.00365,1.6696),(.0113,.0037,.0103),16,10)
             if s.near:
                 s.ball((.032*q,eye-.00515,1.6696),(.0088,.0015,.0087),28,8)
                 s.ball((.032*q,eye-.00594,1.6696),(.0054,.0011,.0056),0,7)
             s.anchor="Blink"
-            ridge(X+x*.00085,Z+.00352*peak,.00029+.00082*peak,.00412,16)
+            ridge(X+x*.00085,Z+(.00468 if fitted else .00352)*peak,.00029+.00082*peak,.00412,16)
             if s.near:
-                ridge(X+x*.00142,Z+.0055*peak,.00049+.0019*peak,.00313,17,.00285)
+                ridge(X+x*.00142,Z+(.0066 if fitted else .0055)*peak,.00049+.0019*peak,.00313,17,.00285)
             if s.near:
                 s.anchor="Gaze"
                 s.ball((.032*q-.0017,eye-.0065,1.6713),(.0019,.0011,.0018),31,6)
                 s.anchor="Blink"
-                ridge(X-x*.00045,Z-.00384*peak-.0004,.00038+.00113*peak,.00232,18)
+                ridge(X-x*.00045,Z-(.0046 if fitted else .00384)*peak-.0004,.00038+.00113*peak,.00232,18)
             s.anchor='Brow'+('L' if q<0 else 'R')
             ridge(.035*q+x*.022,1.684+.0024*np.cos(x*2)+q*(.0024+.00045*role)*x,.00038+(.0024-.00018*role)*peak-.00027*x*q,.00092,16,.00195)
             if s.near:
@@ -236,7 +241,7 @@ def leg(s,q,tag,coat,plate):
         (.501,.135,.15,x,-.017),(.545,.149,.157,x,-.012),(.616,.157,.18,x,-.002),
         (.715,.178,.205,q*.101,0),(.819,.185,.225,q*.094,0),
         (.91,.171,.193,q*.088,.009),(.954,.148,.15,q*.083,.017)],coat,83,1.24*q,.009)
-    if s.mid:
+    if s.mid and not getattr(s,"portrait_profile",None):
         s.solid((q*.182,.01,.732),(.063,.139,.149),plate,cut=.31)
         s.solid((q*.216,.011,.774),(.027,.12,.042),13,cut=.29)
         s.solid((q*.101,.0,.644),(.19,.22,.028),8,rounds=16)
@@ -244,7 +249,7 @@ def leg(s,q,tag,coat,plate):
             for i in (-1,1):
                 s.solid((.212*q,.01+i*.039,.727),(.021,.022,.081),13)
     s.anchor='Leg'+tag
-    if s.kind!=0:
+    if s.kind!=0 and not getattr(s,'portrait_profile',None):
         s.solid((x,-.087,.504),(.131,.073,.139),2,cut=.48,bevel=.34)
         if s.mid:s.solid((x,-.116,.511),(.102,.024,.091),plate,cut=.43,bevel=.22)
     s.anchor='Foot'+tag

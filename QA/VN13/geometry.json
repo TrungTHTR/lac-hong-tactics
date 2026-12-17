@@ -1,0 +1,433 @@
+{
+  "Artillery": {
+    "triangles": [
+      28176,
+      6884,
+      1296
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Artillery_LOD0: ~91.68% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Artillery_LOD0: 988 n-gons",
+      "hidden back-to-back faces: Artillery_LOD0 (57 pairs) - delete to save tris",
+      "asset lowest point z=0.0035 (not resting on ground plane z=0)"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0",
+        "Vapor1"
+      ],
+      "channel": "Root",
+      "frames": 145,
+      "delta": 0.012,
+      "loopError": 0.0
+    }
+  },
+  "Base": {
+    "triangles": [
+      6760,
+      3888,
+      416
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        25.0
+      ]
+    },
+    "warnings": [
+      "Base_LOD0: ~97.87% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Base_LOD0: 338 n-gons",
+      "hidden back-to-back faces: Base_LOD0 (11 pairs) - delete to save tris"
+    ],
+    "errors": []
+  },
+  "Commander": {
+    "triangles": [
+      26536,
+      10860,
+      2236
+    ],
+    "animation": {
+      "Burst": [
+        1.0,
+        49.0
+      ],
+      "Climb": [
+        1.0,
+        41.0
+      ],
+      "Fall": [
+        1.0,
+        31.0
+      ],
+      "Idle": [
+        1.0,
+        97.0
+      ],
+      "Lob": [
+        1.0,
+        49.0
+      ],
+      "Ride": [
+        1.0,
+        73.0
+      ],
+      "Signal": [
+        1.0,
+        97.0
+      ],
+      "Travel": [
+        1.0,
+        25.0
+      ]
+    },
+    "warnings": [
+      "Commander_LOD0: ~33.31% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Commander_LOD0: duplicate verts=8 loose verts=0",
+      "Commander_LOD0: 280 n-gons"
+    ],
+    "errors": [],
+    "frames": 462,
+    "maxGroundErrorMM": 0.0,
+    "maxPalmSlipMM": 0.0,
+    "contactsM": {
+      "FootL": 0.0014,
+      "FootR": 0.0018,
+      "Body": 0.0006,
+      "GloveL": 0.0016,
+      "GloveR": 0.0017
+    }
+  },
+  "Engineer": {
+    "triangles": [
+      27880,
+      12188,
+      2532
+    ],
+    "animation": {
+      "Burst": [
+        1.0,
+        49.0
+      ],
+      "Climb": [
+        1.0,
+        41.0
+      ],
+      "Fall": [
+        1.0,
+        31.0
+      ],
+      "Idle": [
+        1.0,
+        97.0
+      ],
+      "Lob": [
+        1.0,
+        49.0
+      ],
+      "Ride": [
+        1.0,
+        73.0
+      ],
+      "Signal": [
+        1.0,
+        97.0
+      ],
+      "Travel": [
+        1.0,
+        25.0
+      ]
+    },
+    "warnings": [
+      "Engineer_LOD0: ~36.68% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Engineer_LOD0: duplicate verts=16 loose verts=0",
+      "Engineer_LOD0: 338 n-gons",
+      "hidden back-to-back faces: Engineer_LOD0 (10 pairs) - delete to save tris"
+    ],
+    "errors": [],
+    "frames": 462,
+    "maxGroundErrorMM": 0.0,
+    "maxPalmSlipMM": 0.0,
+    "contactsM": {
+      "FootL": 0.0011,
+      "FootR": 0.0009,
+      "Body": 0.0,
+      "GloveL": 0.001,
+      "GloveR": 0.0009
+    }
+  },
+  "Guard": {
+    "triangles": [
+      28084,
+      6896,
+      1204
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Guard_LOD0: ~87.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Guard_LOD0: 982 n-gons",
+      "hidden back-to-back faces: Guard_LOD0 (39 pairs) - delete to save tris",
+      "asset lowest point z=0.0035 (not resting on ground plane z=0)"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0",
+        "Vapor1"
+      ],
+      "channel": "Sweep",
+      "frames": 145,
+      "delta": 2.0,
+      "loopError": 2e-07
+    }
+  },
+  "Infantry": {
+    "triangles": [
+      27136,
+      11524,
+      2532
+    ],
+    "animation": {
+      "Burst": [
+        1.0,
+        49.0
+      ],
+      "Climb": [
+        1.0,
+        41.0
+      ],
+      "Fall": [
+        1.0,
+        31.0
+      ],
+      "Idle": [
+        1.0,
+        97.0
+      ],
+      "Lob": [
+        1.0,
+        49.0
+      ],
+      "Ride": [
+        1.0,
+        73.0
+      ],
+      "Signal": [
+        1.0,
+        97.0
+      ],
+      "Travel": [
+        1.0,
+        25.0
+      ]
+    },
+    "warnings": [
+      "Infantry_LOD0: ~36.61% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Infantry_LOD0: duplicate verts=6 loose verts=0",
+      "Infantry_LOD0: 258 n-gons",
+      "hidden back-to-back faces: Infantry_LOD0 (10 pairs) - delete to save tris"
+    ],
+    "errors": [],
+    "frames": 462,
+    "maxGroundErrorMM": 0.0,
+    "maxPalmSlipMM": 0.0,
+    "contactsM": {
+      "FootL": 0.0011,
+      "FootR": 0.0011,
+      "Body": 0.0,
+      "GloveL": 0.001,
+      "GloveR": 0.0011
+    }
+  },
+  "Militia": {
+    "triangles": [
+      29260,
+      12324,
+      2780
+    ],
+    "animation": {
+      "Burst": [
+        1.0,
+        49.0
+      ],
+      "Climb": [
+        1.0,
+        41.0
+      ],
+      "Fall": [
+        1.0,
+        31.0
+      ],
+      "Idle": [
+        1.0,
+        97.0
+      ],
+      "Lob": [
+        1.0,
+        49.0
+      ],
+      "Ride": [
+        1.0,
+        73.0
+      ],
+      "Signal": [
+        1.0,
+        97.0
+      ],
+      "Travel": [
+        1.0,
+        25.0
+      ]
+    },
+    "warnings": [
+      "Militia_LOD0: ~39.4% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Militia_LOD0: duplicate verts=14 loose verts=0",
+      "Militia_LOD0: 298 n-gons",
+      "hidden back-to-back faces: Militia_LOD0 (10 pairs) - delete to save tris"
+    ],
+    "errors": [],
+    "frames": 462,
+    "maxGroundErrorMM": 0.0,
+    "maxPalmSlipMM": 0.0,
+    "contactsM": {
+      "FootL": 0.0011,
+      "FootR": 0.0011,
+      "Body": 0.0,
+      "GloveL": 0.001,
+      "GloveR": 0.0011
+    }
+  },
+  "Missile": {
+    "triangles": [
+      27692,
+      6904,
+      1396
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Missile_LOD0: ~86.01% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Missile_LOD0: 974 n-gons",
+      "hidden back-to-back faces: Missile_LOD0 (55 pairs) - delete to save tris",
+      "asset lowest point z=0.0035 (not resting on ground plane z=0)"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0",
+        "Vapor1"
+      ],
+      "channel": "Lift",
+      "frames": 145,
+      "delta": 0.45559,
+      "loopError": 0.0
+    }
+  },
+  "Navy": {
+    "triangles": [
+      14614,
+      8718,
+      740
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Navy_LOD0: ~91.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Navy_LOD0: duplicate verts=198 loose verts=0",
+      "Navy_LOD0: 814 n-gons",
+      "hidden back-to-back faces: Navy_LOD0 (11 pairs) - delete to save tris"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0"
+      ],
+      "channel": "Root",
+      "frames": 145,
+      "delta": 0.188339,
+      "loopError": 0.0
+    }
+  },
+  "Plane": {
+    "triangles": [
+      12632,
+      5176,
+      780
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Plane_LOD0: ~88.72% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Plane_LOD0: duplicate verts=234 loose verts=0",
+      "Plane_LOD0: 748 n-gons",
+      "hidden back-to-back faces: Plane_LOD0 (79 pairs) - delete to save tris",
+      "8 parts fully enclosed, not touching (eyes/internals?): ['Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0', 'Plane_LOD0']",
+      "asset lowest point z=0.159 (not resting on ground plane z=0)"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0",
+        "Vapor1"
+      ],
+      "channel": "Root",
+      "frames": 145,
+      "delta": 0.383191,
+      "loopError": 0.0
+    }
+  },
+  "Tank": {
+    "triangles": [
+      28532,
+      6792,
+      1296
+    ],
+    "animation": {
+      "Travel": [
+        1.0,
+        145.0
+      ]
+    },
+    "warnings": [
+      "Tank_LOD0: ~87.64% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Tank_LOD0: 980 n-gons",
+      "hidden back-to-back faces: Tank_LOD0 (69 pairs) - delete to save tris",
+      "asset lowest point z=0.0035 (not resting on ground plane z=0)"
+    ],
+    "errors": [],
+    "loop": {
+      "sockets": [
+        "Vapor0",
+        "Vapor1"
+      ],
+      "channel": "Root",
+      "frames": 145,
+      "delta": 0.012,
+      "loopError": 0.0
+    }
+  }
+}

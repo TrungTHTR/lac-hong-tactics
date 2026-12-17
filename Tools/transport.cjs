@@ -5,7 +5,9 @@ const assert=require("node:assert/strict")
 ;(async()=>{
  const b=await chromium.launch({channel:"chrome"})
  const errors=[],runs=[]
- const world=process.argv.includes("--world"),dir=world?"QA/world/":"QA/vn/"
+ const world=process.argv.includes("--world"),vn13=process.argv.includes("--vn13")
+ const dir=world?"QA/world/":vn13?"QA/tmp/vn13/":"QA/vn/"
+ fs.mkdirSync(dir,{recursive:true})
  const p=await b.newPage({viewport:{width:1440,height:900}})
  const wait=expr=>p.waitForFunction(expr,null,{timeout:40000})
  const cell=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1)
@@ -90,7 +92,7 @@ const assert=require("node:assert/strict")
     throw e
  }
  finally{
-   fs.writeFileSync((world?dir:"QA/")+"transport-board.json",JSON.stringify({runs,errors},null,2))
+   fs.writeFileSync((world||vn13?dir:"QA/")+"transport-board.json",JSON.stringify({runs,errors},null,2))
    await b.close()
  }
 })().catch(e=>{console.error(e);process.exit(1)})

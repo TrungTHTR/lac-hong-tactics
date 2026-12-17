@@ -3,13 +3,18 @@ from pathlib import Path
 import bpy, json, numpy as np
 import sys
 root=Path.cwd()
+vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
+output=root/('QA/tmp/vn13' if vn13 else 'QA')
+output.mkdir(exist_ok=True,parents=True)
 world='--' in sys.argv and 'world' in sys.argv[sys.argv.index('--')+1:]
+assert not (world and vn13), 'vn13 is a Vietnam-only set'
 countries=sorted(p.name for p in (root/'Assets/Roster').iterdir() if p.is_dir()) if world else ['vietnam']
 for country in countries:
     report={}
     for name in ('Tank','Artillery','Guard','Missile','Plane','Navy'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        bpy.ops.import_scene.fbx(filepath=str(root/'Assets/Roster'/country/(name+'.fbx')))
+        fbx=root/'Assets/Highlands'/('Rain'+name+'.fbx') if vn13 else root/'Assets/Roster'/country/(name+'.fbx')
+        bpy.ops.import_scene.fbx(filepath=str(fbx))
         rig=next(o for o in bpy.data.objects if o.type=='ARMATURE')
         sockets=[b.name for b in rig.pose.bones if b.name.startswith('Vapor')]
         assert len(sockets)==(1 if name=='Navy' else 2),name
@@ -36,5 +41,5 @@ for country in countries:
         report[name]=dict(sockets=sockets,channel=joint,frames=len(pose),
             delta=round(motion,6),loopError=round(drift,7))
         print(name,report[name])
-    target=root/'QA/world'/(country+'-fleet.json') if world else root/'QA/fleet.json'
+    target=root/'QA/world'/(country+'-fleet.json') if world else output/'fleet.json'
     target.write_text(json.dumps(report,indent=2))

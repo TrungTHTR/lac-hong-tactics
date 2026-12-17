@@ -24,6 +24,7 @@ class Tests
     }
     static void Main()
     {
+        SortieTests.Run();
         VN10.Run();
         FrontierTests.Positions();
         MonsoonTests.Run();

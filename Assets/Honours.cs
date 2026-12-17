@@ -68,6 +68,7 @@ namespace Game.Presentation
             int defender=BoardRules.Circle(before,p,before.side);
             bool known=defender>0 && !Hidden(before,before.units[defender]);
             var source=known ? Pos(before.units[defender].pos) : end;
+            var weapon=known ? before.units[defender].k : Kind.Missile;
             var dir=(end-start).normalized;
             // Avoid intersecting a surviving token at the impact point.
             if(before.board[p]!=0) end-=dir*.42f;
@@ -90,9 +91,9 @@ namespace Game.Presentation
                 field.Aim(Vector3.Lerp(field.focus,pos,w),field.yaw+17*w,Lerp(field.pitch,27,w),Lerp(field.distance,3.65f,w));
                 effects.StartFrame(options.quality);
                 effects.Wake(pos,dir,Kind.Plane,t);
-                if(t>=.14f && !fired){ fired=true; Sound(Kind.Missile,2); }
-                if(known && t<.43f) effects.Launch(source+Vector3.up*.35f,pos,Kind.Missile,(t-.14f)/.29f);
-                else
+                if(known && t>=.14f && !fired){ fired=true; Sound(weapon,2); }
+                if(known && t<.43f) effects.Launch(source+Vector3.up*.35f,pos,weapon,(t-.14f)/.29f);
+                if(t>=.43f)
                 {
                     if(!hit){ hit=true; Sound(Kind.Plane,3); }
                     effects.Trail(pos,dir,t);

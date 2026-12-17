@@ -5,6 +5,7 @@ Shader "LacHong/Brocade"
         [MainTexture] _MainTex ("Dong Son", 2D) = "white" {}
         _Weather ("Patina, relief, chipped paint", 2D) = "gray" {}
         _Vehicle ("Painted body", Float) = 1
+        _Mountain ("Highland livery", Float) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -24,8 +25,9 @@ Shader "LacHong/Brocade"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_Weather); SAMPLER(sampler_Weather);
             CBUFFER_START(UnityPerMaterial)
-                float _Vehicle;
+                float _Vehicle, _Mountain;
             CBUFFER_END
+            float _Squall, _Moonlight, _HighlandQuality;
             struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; float2 grain:TEXCOORD1; half4 tint:COLOR; };
             struct Varyings { float4 clipPos:SV_POSITION; float3 pos:TEXCOORD0; float3 normal:TEXCOORD1; float4 uv:TEXCOORD2; half ao:TEXCOORD3; };
             Varyings Vert(Input i)
@@ -35,7 +37,7 @@ Shader "LacHong/Brocade"
                 o.clipPos = TransformWorldToHClip(o.pos);
                 o.normal = TransformObjectToWorldNormal(i.normal);
                 o.uv = float4(i.uv,i.grain);
-                o.ao = lerp(i.tint.a,1,_Vehicle);
+                o.ao = lerp(i.tint.a,1,_Vehicle*(1-_Mountain));
                 return o;
             }
             half4 Frag(Varyings i):SV_Target
@@ -67,7 +69,8 @@ Shader "LacHong/Brocade"
                 float3 h = SafeNormalize(v+key);
                 half gloss = saturate(.1+metal*.48+glass*.9+paint*.23+wear*.14-mask.r*.09);
                 half spec = pow(saturate(dot(n,h)),lerp(14,108,gloss));
-                color += spec*(.025+.34*gloss+.033*skin);
+                half matte=_Mountain*(1-_Vehicle)*(1-glass)*(1-metal);
+                color += spec*(.025+.34*gloss+.033*skin)*(1-.64*matte);
                 color += rim*half3(.12,.17,.2)*(.37+gloss+.36*lit);
                 color += glass*saturate(reflect(-v,n).y)*half3(.16,.31,.41);
                 if (_Vehicle < .5)
@@ -86,7 +89,7 @@ Shader "LacHong/Brocade"
                         half scatter = saturate(dot(n,key)*.46+.53);
                         color += half3(.09,.035,.022)*base*(1-fill)*scatter;
                         color *= 1+(pore-.5)*.22;
-                        color += pow(saturate(dot(n,h)),58)*(.023+.089*oil);
+                        color += pow(saturate(dot(n,h)),58)*(.023+.089*oil)*(1-.64*_Mountain);
                         color += half3(.08,.035,.015)*rim*scatter;
                     }
                     if (index == 16 || index == 1)
@@ -98,6 +101,33 @@ Shader "LacHong/Brocade"
                     color += half3(.09,.10,.082)*fabric*rim;
                     color *= lerp(half3(.43,.38,.355),half3(1,1,1),i.ao);
                     color += half3(.034,.013,.009)*skin*saturate(1-fill)*i.ao;
+                }
+                if(_Mountain>.5) {
+                    half wet=saturate(_Squall*1.4);
+                    if (_Vehicle>.5) {
+                        // Staining in the recesses and a lighter edge on sun-facing panels.
+                        half3 patina=SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*float2(1.52,.48)).rgb;
+                        half grime=saturate((1-i.ao)*.91+(patina.r-.52)*.54);
+                        half dust=(1-glass)*saturate(grime+.17*(1-mask.b));
+                        color=lerp(color,color*half3(.63,.49,.38)+half3(.094,.06,.027),dust);
+                        color+=half3(.124,.083,.052)*saturate(patina.b+mask.b-.88)*lit*(1-glass);
+                        color+=glass*half3(.064,.113,.125)*pow(saturate(1-dot(n,v)),2);
+                    } else {
+                        half fabricWeight = ((index>=8 && index<=15)||index==30||index==29||index==22)?1:0;
+                        color*=1-.12*fabricWeight;
+                        color+=half3(.056,.03,.025)*skin*saturate(.61-dot(n,key))*i.ao;
+                        color+=half3(.061,.049,.037)*fabricWeight*rim*(.4+.6*lit);
+                    }
+                    half sheen=pow(saturate(dot(n,SafeNormalize(v+sun.direction))),42);
+                    color*=lerp(1,.66+.19*i.ao,_Vehicle);
+                    color*=1-.15*wet;
+                    color+=sheen*(.033+.18*wet)*sun.color;
+                    if(_HighlandQuality>1.5) {
+                        half flecks=SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*3.82).r;
+                        color*=1+.18*(flecks-.5)*(1-skin);
+                        color+=half3(.09,.059,.025)*rim*saturate(n.y)*lit;
+                    }
+                    color*=lerp(half3(1,1,1),half3(.64,.73,.91),_Moonlight);
                 }
                 return half4(color,1);
             }

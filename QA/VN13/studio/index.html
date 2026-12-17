@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lạc Hồng · VN-13 · Xưởng tạo hình</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a171b;color:#f2ede0;font:16px/1.5 system-ui}main{width:min(94vw,1520px);margin:2em auto}header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.row{justify-content:space-between}header{border-bottom:1px solid #364746;padding-bottom:1em}h1,h2{font:normal clamp(30px,3.5vw,54px) Georgia;margin:.2em 0}h2{font-size:28px}small{letter-spacing:.17em;text-transform:uppercase;color:#dfb278}a{color:#efc986;text-underline-offset:5px}p{color:#b8c7bf}button{border:1px solid #425150;color:#f0e7d7;background:#172c30;padding:.48em 1em;font:inherit;cursor:pointer;border-radius:6px}button[aria-pressed=true],button:hover{background:#efc986;color:#0a171b}#units{margin:1.4em 0 1.7em;gap:.4em}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1em 0}figure{margin:0;border-radius:9px;overflow:hidden;position:relative;border:1px solid #33464a}img{display:block;width:100%;aspect-ratio:5/4}figcaption{position:absolute;top:12px;left:12px;background:#152b2eee;padding:.35em .8em;border-radius:4px;font-weight:600;pointer-events:none}.new{color:#edc67c}[hidden]{display:none!important}#compareVideo{width:100%}footer{margin-top:1em;border-top:1px solid #33464a;padding:1em 0;display:flex;flex-wrap:wrap;gap:1em}video{max-width:100%;max-height:72vh;display:block;margin:1em auto}@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:14px}button{padding:.38em .68em}}
+</style>
+<main>
+<header><div><small>Lạc Hồng　/　VN-13　/　Việt Nam</small><h1>Xưởng tạo hình</h1></div>
+<nav><a href="#film">Xem chuyển động</a>　<a href="../Review.html">Đồ họa và FPS ↗</a></nav></header>
+<nav id="units" aria-label="Loại quân"></nav>
+<div class="row"><h2 id="current"></h2><nav id="angles" aria-label="Góc nhìn"></nav></div>
+<div class="pair">
+<figure><a><img id="before" alt="Mẫu trước"></a><figcaption>Trước</figcaption></figure>
+<figure><a><img id="after" alt="Mẫu mới"></a><figcaption class="new">Bản chỉnh sửa</figcaption></figure>
+</div>
+<div class="row"><p id="note"></p><button id="watch">So sánh chuyển động ▷</button></div>
+<section id="sideBySide" hidden><video id="compareVideo" controls playsinline muted preload="metadata" src="motion.mp4"></video><p>Hai lần ghi được ghép ở tốc độ gốc. Bên trái là bản trước, bên phải là bản chỉnh sửa. Chọn một loại quân để chuyển đến đoạn của quân đó.</p></section>
+<p>Ảnh chụp trực tiếp từ Unity WebGL ở mức Cao. Hai lần chụp cùng thông số camera, dáng đứng và nét mặt có thể lệch pha. Bấm vào ảnh để xem kích thước gốc. Dùng phím ← và → để đổi quân.</p>
+<footer><a href="old.png">Bộ cũ trong Blender</a> <a href="../lineup.png">Bộ mới trong Blender</a><a href="../geometry.json">Thông số mô hình</a><a id="live">Mở trong game ↗</a></footer>
+<h2 id="film">Chuyển động trong game</h2>
+<video id="fullFilm" controls playsinline preload="metadata" poster="../daylight.jpg" src="../VN13.mp4"></video>
+<nav id="chapters" aria-label="Chọn đoạn"></nav>
+</main><script src="motion.js"></script><script src="../chapters.js"></script>
+<script>
+const el=id=>document.getElementById(id), names='Tư lệnh|Sở chỉ huy|Bộ binh|Dân quân|Công binh|Xe tăng|Pháo binh|Phòng không|Tên lửa|Không quân|Hải quân'.split('|');
+const order=[3,2,0,4,5,6,7,8,9,10,1];
+let pos=0,angle=0;
+function button(box,text,activate,pressed){let b=document.createElement('button');b.textContent=text;b.onclick=activate;b.setAttribute('aria-pressed',!!pressed);el(box).append(b)}
+const compare=el('compareVideo');
+function playPair(){
+ el('fullFilm').pause();
+ el('sideBySide').hidden=false;
+ compare.currentTime=timings[order[pos]][0]+.02;
+ compare.play();
+ compare.scrollIntoView({block:'center',behavior:'smooth'});
+}
+el('watch').onclick=playPair;
+function draw(){
+ const k=order[pos],human=[0,2,3,4].includes(k);
+ el('current').textContent=names[k];el('live').href='http://127.0.0.1:8765/?review=vn&kind='+k;
+ [...el('units').children].forEach((b,i)=>b.setAttribute('aria-pressed',pos===i));
+ el('angles').replaceChildren();
+ (human?['Chân dung','Toàn thân','Góc nghiêng']:['Phía trước','Phía sau']).forEach((name,i)=>button('angles',name,()=>{angle=i;draw()},angle===i));
+ for(let side of ['before','after']){let im=el(side);im.parentElement.href=im.src=side+'-'+k+'-'+angle+'.jpg';im.alt=names[k]+(side==='after'?' mới':' trước khi chỉnh')}
+ el('note').textContent=human?'Quan sát đường hàm, mí mắt, tóc mai, độ rủ của vai áo và nếp gấp quanh khuỷu tay.':k===1?'Sở chỉ huy giữ nguyên hình khối. Mẫu này dùng để đối chiếu thay đổi chất liệu.':k===9?'So sánh độ phản sáng của kính, các đường viền và độ bão hòa của lớp sơn.':k===10?'Xem chi tiết mạn tàu, lan can và vật dụng trên boong.':'So sánh chất liệu sơn, bề mặt vải cuộn, đai da và các túi vải hai bên.';
+}
+order.forEach((k,i)=>button('units',names[k],()=>{pos=i;angle=0;draw();if(!el("sideBySide").hidden)playPair()}));
+document.addEventListener('keydown',e=>{if(e.target.matches('video'))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){pos=(pos+(e.key==='ArrowRight'?1:10))%11;angle=0;draw()}});
+draw();
+const player=el('fullFilm');
+player.onplay=()=>compare.pause();
+compare.onplay=()=>player.pause();
+chapters.forEach(([t,name])=>button('chapters',name,()=>{player.currentTime=t+.025;player.play();player.scrollIntoView({block:'center'})}));
+</script></html>

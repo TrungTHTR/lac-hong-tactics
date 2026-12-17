@@ -297,7 +297,10 @@ namespace Game.Rules
         // Resolve a declared order against the authoritative board only after selection.
         public static Move Resolve(State s,Move m)
         {
-            if(s.frontier && m.id>0 && m.op<Order.Intercept && s.units[m.id].k==Plane && FallCell(s,m)>=0)
+            // Stay fixes the landing square, not the flight path. Check even when
+            // a caller previews a strike directly, without a visibility projection.
+            if((s.frontier || m.op==Order.Stay) && m.id>0 && m.op<Order.Intercept &&
+                s.units[m.id].k==Plane && FallCell(s,m)>=0)
                 return new Move(m.id,m.to,Order.Intercept);
             return m;
         }

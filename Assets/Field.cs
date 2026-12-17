@@ -110,6 +110,7 @@ namespace Game.Presentation
             var road=DeltaLandscape.Grain(this,"755135","bba679",1,4);
             road.SetTextureScale("_BaseMap",new Vector2(.5f,12));
             paints["b6a576"]=road;
+            roadBed=new GameObject("Legacy cart tracks");
             for (int q = -1; q <= 1; q += 2)
             {
 
@@ -123,9 +124,9 @@ namespace Game.Presentation
                 for (int i = 0; i < 2; i++)
                 {
                     float x = 2 * i;
-                    Box(world, x, .005f, q * 7, .44f, .012f, 13.2f, "b6a576");
+                    Box(roadBed, x, .005f, q * 7, .44f, .012f, 13.2f, "b6a576");
                     for (int j = -1; j <= 1; j += 2)
-                        Box(world, x + j * .132f, .014f, q * 7, .039f, .008f, 13.2f, "ad9565");
+                        Box(roadBed, x + j * .132f, .014f, q * 7, .039f, .008f, 13.2f, "ad9565");
                     for (int j = 0; j < 7; j++)
                         Box(bridges[i], x, .023f, q * (.035f + j * .075f), .79f, .043f, .067f, j % 2 == 0 ? "936740" : "ad8156");
                     for (int j = -1; j <= 1; j += 2)
@@ -149,6 +150,8 @@ namespace Game.Presentation
             }
             foreach(var bridge in bridges) bridge.transform.SetParent(null);
             Batch(world);
+            Batch(roadBed);
+            roadBed.transform.SetParent(world.transform,false);
             foreach(var bridge in bridges) { Batch(bridge); bridge.transform.SetParent(world.transform,false); }
             new DeltaLandscape(this);
             Batch(lines);

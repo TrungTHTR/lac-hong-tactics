@@ -12,12 +12,19 @@ public class RosterImport : AssetPostprocessor
 {
     void OnPreprocessModel()
     {
-        if (!assetPath.StartsWith("Assets/Roster/"))
+        if (assetPath=="Assets/Resources/Karst.fbx") {
+            var kit=(ModelImporter)assetImporter;
+            kit.isReadable=true;
+            kit.importAnimation=false;
+            kit.materialImportMode=ModelImporterMaterialImportMode.None;
+            return;
+        }
+        if (!assetPath.StartsWith("Assets/Roster/") && !assetPath.StartsWith("Assets/Highlands/"))
             return;
         var m = (ModelImporter)assetImporter;
         m.animationType = ModelImporterAnimationType.Legacy;
         m.importAnimation = true;
-        if (new[] { "Commander", "Infantry", "Militia", "Engineer" }.Contains(Path.GetFileNameWithoutExtension(assetPath)))
+        if (new[] { "Commander", "Infantry", "Militia", "Engineer" }.Contains(Path.GetFileNameWithoutExtension(assetPath).Replace("Rain","")))
         {
             // Keep sub-centimetre movements of the eyelids, lips and fingertips.
             m.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
@@ -87,7 +94,7 @@ public static class Ship
     {
         // Record what Unity actually imported, independently of Blender's FBX checks.
         var rows=new System.Collections.Generic.List<string>();
-        foreach(var path in Directory.GetFiles("Assets/Roster","*.fbx",SearchOption.AllDirectories).OrderBy(p=>p))
+        foreach(var path in Directory.GetFiles("Assets/Roster","*.fbx",SearchOption.AllDirectories).Concat(Directory.GetFiles("Assets/Highlands","Rain*.fbx")).OrderBy(p=>p))
         {
             var file=path.Replace('\\','/');
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(file);
@@ -99,14 +106,16 @@ public static class Ship
                 prefab.GetComponentsInChildren<Renderer>(true).Length);
         }
         Directory.CreateDirectory("QA/world");
-        File.WriteAllLines("QA/world/unity.csv", rows);
+        File.WriteAllLines("QA/world/unity.csv", rows.Where(s=>s.StartsWith("Assets/Roster/")));
+        Directory.CreateDirectory("QA/VN13");
+        File.WriteAllLines("QA/VN13/unity.csv", rows.Where(s=>s.StartsWith("Assets/Highlands/")));
         Directory.CreateDirectory("Build/Packs");
         var packs = Directory.GetDirectories("Assets/Roster").Select(d => new AssetBundleBuild
         {
             assetBundleName = Path.GetFileName(d) + ".bundle",
-            assetNames = Directory.GetFiles(d, "*.fbx").Concat(Directory.GetFiles(d,"Livery.png")).Select(p => p.Replace('\\', '/')).ToArray()
+            assetNames = Directory.GetFiles(d, "*.fbx").Concat(Path.GetFileName(d)=="vietnam" ? Directory.GetFiles("Assets/Highlands","Rain*.fbx") : Directory.GetFiles(d,"Livery.png")).Select(p => p.Replace('\\', '/')).ToArray()
         }).ToArray();
-        if (packs.Length != 11 || packs.Any(p => p.assetNames.Length != (p.assetBundleName=="vietnam.bundle" ? 11 : 12)))
+        if (packs.Length != 11 || packs.Any(p => p.assetNames.Length != (p.assetBundleName=="vietnam.bundle" ? 22 : 12)))
             throw new Exception("Roster incomplete");
         if (!BuildPipeline.BuildAssetBundles("Build/Packs", packs, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL))
             throw new Exception("Packs");

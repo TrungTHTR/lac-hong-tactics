@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lạc Hồng · Xem thử VN-13</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b191b;color:#ebeee2;font:16px/1.55 system-ui}
+main{width:min(1140px,94vw);margin:auto;padding:38px 0 65px}
+header,nav,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+nav{justify-content:start;gap:8px}header{border-bottom:1px solid #394d47;padding-bottom:20px}
+a{color:#e6c993;text-decoration:none}h1,h2{font:500 clamp(27px,4vw,50px)/1.2 Georgia,serif;margin:.2em 0}
+h2{font-size:29px;margin-top:1.35em}small{letter-spacing:.14em;text-transform:uppercase;color:#e7bc7b}
+p{color:#b7c7c1;margin:8px 0 16px}button{background:#152b2e;border:1px solid #3e5b57;color:inherit;padding:9px 13px;border-radius:7px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#102628;background:#ecc681;border-color:#ecc681}
+video,img{width:100%;height:auto;display:block;border-radius:8px;margin:15px 0}
+video{aspect-ratio:16/9;background:#102429;max-height:75vh}
+figure{position:relative;aspect-ratio:16/9;margin:15px 0 0;overflow:hidden}
+figure img{position:absolute;inset:0;margin:0;object-fit:contain}
+figure span{position:absolute;bottom:12px;padding:5px 14px;background:#0e1f21ed;border-radius:5px}
+#cut{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#ffe2a9;pointer-events:none}
+input{accent-color:#f1c985;width:100%;cursor:ew-resize}
+#stats{border-left:2px solid #d9b579;background:#122627;padding:14px 18px;white-space:pre-line;color:#cedbd5}
+#chapters button{font-size:14px;padding:5px 10px}
+footer{border-top:1px solid #394d47;padding-top:22px;margin-top:32px}
+</style>
+<main>
+<header><div><small>Lạc Hồng　 /　 Việt Nam　 /　 VN-13</small><h1>Thung lũng sau mưa</h1></div>
+<nav><a href="studio/index.html">So sánh mẫu trước và sau ↗</a>　<a href="#compare">So sánh đồ họa</a>　 <a href="#models">11 mẫu quân</a>　 <a href="lineup.png">Bảng Blender ↗</a></nav></header>
+<video controls preload="metadata" playsinline poster="daylight.jpg" src="VN13.mp4"></video>
+<p>Video ghi từ Unity WebGL, tắt âm và ẩn bảng điều khiển để quan sát chuyển động. Chọn một đoạn để xem trực tiếp.</p>
+<nav id="chapters" aria-label="Đoạn phim"></nav>
+<section id="compare"><div class="row"><h2>Địa hình và hiệu năng</h2><nav><button id="river">Bờ sông</button><button id="board">Toàn bàn</button></nav></div>
+<p>Kéo thanh trượt để so sánh cùng một vị trí. Cỏ, mây và dáng đứng có thể khác pha giữa hai lần chụp.</p>
+<nav><button id="small">1280 × 720</button><button id="large">1920 × 1080</button></nav>
+<figure><img id="high" alt="Mức Cao"><img id="mid" alt="Mức Vừa"><div id="cut"></div><span style="left:10px">Vừa · 85%</span><span style="right:10px">Cao · 100%</span></figure>
+<input id="range" aria-label="Tỷ lệ hiển thị mức Vừa" type="range" min="0" max="100" value="50">
+<div id="stats"></div>
+<p>Chrome WebGL 2 · Mỗi lần đo khoảng 6 giây trên bản đồ có sương, mã 22191. FPS đếm các khung trình duyệt có lệnh vẽ. P95 là thời gian giữa hai khung mà 95% số mẫu không vượt quá. Mức Thấp dùng bộ quân trước VN-13, ảnh đối chiếu ở 720p.</p>
+<p><a href="storm.jpg">Xem cảnh mưa bão ↗</a>　　 <a id="low">Đối chiếu mức Thấp ↗</a>　　 <a id="source" href="benchmark.json">Dữ liệu đo ↗</a></p>
+</section>
+<section id="models"><h2>Phòng trưng bày</h2><p>Chọn từng quân để xem ảnh chụp ở mức Cao. Dùng phím ← và → để chuyển mẫu.</p><nav id="kinds"></nav>
+<a id="full"><img id="sample" alt="Mẫu trong game"></a><nav><small>Blender</small><a href="lineup.png">Ba phần tư ↗</a><a href="front.png">Chính diện ↗</a><a href="side.png">Nhìn ngang ↗</a><a href="back.png">Mặt sau ↗</a></nav></section>
+<section><h2>Địa hình trong trận</h2>
+<p>Ảnh chụp ở mức Cao, tạm ẩn bảng điều khiển. Chọn ảnh để mở kích thước gốc.</p>
+<nav><a href="bridge.jpg">Cầu gỗ ↗</a><a href="column.jpg">Đội hình ↗</a><a href="karst.jpg">Núi đá ↗</a><a href="valley.jpg">Sương sớm ↗</a></nav>
+<a href="daylight.jpg"><img src="daylight.jpg" alt="Thung lũng trời quang"></a></section>
+<footer><small>VN-13　 /　 Bản thử cục bộ</small><p>Nhận xét nên ghi kèm mẫu quân, mức đồ họa và thời điểm trong video để đối chiếu.</p></footer>
+</main>
+<script src="chapters.js"></script><script src="report.js"></script><script src="hd.js"></script>
+<script>
+const el=id=>document.getElementById(id), names='Commander Base Infantry Militia Engineer Tank Artillery Guard Missile Plane Navy'.split(' ');
+const video=document.querySelector('video');
+chapters.forEach(([start,title])=>{
+ const b=document.createElement('button');b.textContent='0:'+String(Math.floor(start)).padStart(2,'0')+'　'+title;
+ b.onclick=()=>{video.currentTime=start+.035;video.play();video.scrollIntoView({block:'center'})};
+ el('chapters').appendChild(b)
+});
+video.ontimeupdate=()=>[...el('chapters').children].forEach((b,k)=>b.setAttribute('aria-pressed',
+ video.currentTime>=chapters[k][0]&&(!chapters[k+1]||video.currentTime<chapters[k+1][0])));
+let selected=2;
+function choose(i){
+ selected=(i+11)%11;
+ const n=names[selected]+'.jpg'; el('sample').src=el('full').href=n;
+ [...el('kinds').children].forEach(b=>b.setAttribute('aria-pressed',b.value==selected));
+}
+'Tư lệnh|Sở chỉ huy|Bộ binh|Dân quân|Công binh|Xe tăng|Pháo binh|Phòng không|Tên lửa|Không quân|Hải quân'.split('|').forEach((name,i)=>{
+ const b=document.createElement('button');b.value=i;b.textContent=name;b.onclick=()=>choose(i);el('kinds').appendChild(b)
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,video'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')choose(selected+(e.key==='ArrowRight'?1:-1))});
+let currentScene="river",full=false;
+function show(scene){
+ currentScene=scene;
+ el('large').setAttribute('aria-pressed',full);el('small').setAttribute('aria-pressed',!full);
+ const dataset=full?fullHD:results,prefix=full?'hd-':'';
+ el('source').href=full?'hd.json':'benchmark.json';
+ for(const key of ['river','board'])el(key).setAttribute('aria-pressed',scene===key);
+ el('low').href=scene+'-0.jpg';el('high').src=prefix+scene+'-2.jpg';el('mid').src=prefix+scene+'-1.jpg';
+ el('stats').textContent=dataset.gpu.join(' · ')+'\n'+dataset.fps.filter(r=>r.label===scene).map(r=>(r.quality===2?'Cao':'Vừa')+'　'+r.fps+' FPS　·　P95 '+r.p95ms+' ms　·　'+r.n+' khung hình').join('\n');
+}
+function split(){el('cut').style.left=el('range').value+'%';el('mid').style.clipPath='inset(0 '+(100-el('range').value)+'% 0 0)'}
+el('small').onclick=()=>{full=false;show(currentScene)};
+el('large').onclick=()=>{full=true;show(currentScene)};
+el('range').oninput=split;el('river').onclick=()=>show('river');el('board').onclick=()=>show('board');choose(2);split();show('river');
+</script></html>

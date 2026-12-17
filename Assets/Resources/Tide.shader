@@ -18,7 +18,7 @@ Shader "Delta/Tide"
      o.clip=TransformWorldToHClip(o.world);
      return o;
    }
-   float _QuietWater, _Squall, _Moonlight;
+   float _QuietWater, _Squall, _Moonlight, _HighlandQuality;
    half4 frag(Vary i):SV_Target
    {
      float2 p=i.world.xz;
@@ -42,6 +42,13 @@ Shader "Delta/Tide"
      float wave=.5+.5*sin(26*edge+3*t+1.2*a);
      float foam=(1-smoothstep(.01,.42,edge)) * smoothstep(.5,1, wave+.22*c);
      color+=float3(.6,.94,1)*(.42*glint+.26*crest+.58*foam);
+     if(_HighlandQuality>.5 && sea<0) {
+       float fine=sin(p.y*67+4*a+t*1.72+3*sin(p.x*11-t*6));
+       float stream=smoothstep(.37,.95,.44*c+.29*b+.27*fine);
+       color=lerp(color,float3(.17,.44,.365),.41);
+       color+=float3(.69,.85,.72)*stream*(.24+.55*foam);
+       if(_HighlandQuality>1.5) color+=float3(.79,.91,.83)*pow(saturate(fine*b+.12),7)*.54;
+     }
      color=lerp(color,color*float3(.47,.59,.84)+float3(.25,.43,.76)*glint,_Moonlight);
      float haze=smoothstep(15,46,length(i.world.xz-_WorldSpaceCameraPos.xz));
      float3 horizon=float3(.69,.81,.85);

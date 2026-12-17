@@ -23,7 +23,7 @@ namespace Game.Presentation
                     foreach(Transform tr in world.transform) {
                         if(tr.name=="Leaves" || tr.name=="Bamboo") foliage.Add(tr);
                         if(tr.name=="Laterite and meadow") {
-                            meadow=tr.GetComponent<Renderer>().sharedMaterial;
+                            meadow=oldLand ? oldLand : tr.GetComponent<Renderer>().sharedMaterial;
                             dry=meadow.color;
                         }
                     }

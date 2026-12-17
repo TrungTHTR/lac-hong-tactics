@@ -153,8 +153,11 @@ namespace Game.Presentation
                 if(f<=1)
                 {
                     var p=Lerp(origin,target,f);
-                    Ray(p,d*Min(.21f,Distance(origin,end)*.22f),.021f,core,1);
-                    Puff(p,.038f,Color.white,1);
+                    float trail=Min(.18f,Distance(origin,end)*f*.46f);
+                    Ray(p-d*trail,d*trail,.045f,flame,.94f);
+                    Ray(p-d*trail,d*trail,.018f,core,1);
+                    Puff(p,.075f,brass,.77f);
+                    Round(p,d,.114f,.019f,brass,Color.white,false);
                 }
                 else Puff(target,.075f,core,.75f*(2.2f-f));
                 Puff(origin+up*f*.074f,.058f+.052f*f,Color.gray,.22f*(1-f*.45f));
@@ -196,8 +199,9 @@ namespace Game.Presentation
                 Flash(start,d,f*3,arc?.235f:sea?.146f:.21f);
                 if(f<1)
                 {
-                    Ray(p,v*.14f,.044f,sea?foam:flame,1);
-                    Puff(p,.052f,Color.white,1);
+                    Ray(p-v*.12f,v*.18f,.065f,sea?foam:flame,1);
+                    Puff(p,.104f,arc?brass:core,.66f);
+                    Round(p,v,arc?.224f:.177f,arc?.046f:.034f,arc?casing:brass,core,false);
                 }
                 for(int j=1;j<15;j++)
                 {
@@ -231,6 +235,7 @@ namespace Game.Presentation
         {
             if(t<0 || t>1.46f) return;
             bool salvo=type==Kind.Guard;
+            if(salvo) Pulse(start,end,t);
             bool jet=type==Kind.Plane;
             var cross=Cross(up,end-start).normalized;
             int count=salvo?4:jet?2:1;
@@ -244,7 +249,7 @@ namespace Game.Presentation
                     return Lerp(start,end,a)+up*arch*(salvo?.26f:.44f)
                        +cross*(j%2==0?1:-1)*(.12f*(1-a)+arch*.17f);
                 }
-                var head=Point(f);
+                var head=Point(Clamp01(f));
                 Color light=salvo?foam:core;
                 int steps=economy?12:29;
                 for(int i=1;i<=steps;i++)
@@ -255,11 +260,14 @@ namespace Game.Presentation
                     Puff(p,(.062f+.13f*k)*(salvo?.48f:1),Color.Lerp(light,Color.gray,k*3),.65f*(1-k));
                 }
                 if(f>1) continue;
-                var dir=(head-Point(f-.06f)).normalized;
-                Ray(head-dir*.106f,dir*.21f,.063f,salvo?foam:flame,1);
-                Ray(head,dir*.108f,.034f,Color.white,1);
-                Puff(head,.127f,light,.53f);
-                Puff(head,.055f,Color.white,1);
+                var dir=(Point(Min(1,f+.015f))-Point(Max(0,f-.015f))).normalized;
+                float body=salvo?.108f:jet?.226f:.325f;
+                var nozzle=head-dir*(body*.51f);
+                float heat=body*(.6f+.08f*Sin(f*87));
+                Ray(nozzle-dir*heat,dir*heat,.084f,salvo?foam:flame,.94f);
+                Ray(nozzle-dir*heat*.53f,dir*heat*.59f,.036f,Color.white,1);
+                Puff(nozzle,.13f,light,.6f);
+                Round(head,dir,body,salvo?.019f:.041f,alloy,salvo?foam:stripe,!salvo);
                 Puff(Point(0),.17f,core,1-4*f);
             }
         }

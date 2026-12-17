@@ -2,9 +2,13 @@
 import bpy as b
 import pathlib,json,numpy as np
 root=pathlib.Path.cwd()
+import sys
+vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
+output=root/('QA/tmp/vn13' if vn13 else 'QA')
+output.mkdir(exist_ok=True,parents=True)
 result={}
 for name in ('Infantry','Commander','Militia','Engineer'):
-    b.ops.wm.open_mainfile(filepath=str(root/'ArtSource/vietnam'/(name+'.blend')))
+    b.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 else 'ArtSource/vietnam')/(name+'.blend')))
     mesh=b.data.objects[name+'_LOD0']
     # A dedicated prop group keeps the wrist contact independent of its silhouette.
     carry=mesh.vertex_groups['Carry'].index
@@ -47,4 +51,4 @@ for name in ('Infantry','Commander','Militia','Engineer'):
             assert max(map(abs,contacts.values()))<.004,(name,contacts)
             clips[clip]['contacts']=contacts
         print(name,clip,min(frames),max(frames),clips[clip]['closure'],clips[clip]['height'])
-(root/'QA/motion.json').write_text(json.dumps(result,indent=2))
+(output/'motion.json').write_text(json.dumps(result,indent=2))

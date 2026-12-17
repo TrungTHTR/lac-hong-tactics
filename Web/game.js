@@ -272,7 +272,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 12</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 13 · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -368,8 +368,8 @@ function study(i) {
 function manual() {
   stopFilm();
   const rows = t(
-    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Đứng yên và chứa Tư lệnh. Trong Chiến thuật, khi đồn bị phá, Tư lệnh giữ nguyên HP và ở lại ô này.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, có thể bắt qua quân chắn.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Bốn điểm theo tám hướng, chịu giới hạn vùng cấm.|Bốn điểm trên nước và ven sông.",
-    "Slide straight, capture one step.|Stationary shelter. In Tactical, the commander survives in place with unchanged HP when it falls.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can capture over pieces.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Four steps in eight directions, subject to restricted cells.|Four steps on water and coastal cells.",
+    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Đứng yên và chứa Tư lệnh. Trong Chiến thuật, khi đồn bị phá, Tư lệnh giữ nguyên HP và ở lại ô này.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, có thể bắt qua quân chắn.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Tối đa bốn điểm theo tám hướng. Bắn tại chỗ là bay đến thả bom rồi quay về ô cũ. Gặp vùng cấm trên đường bay, máy bay rơi trước khi thả bom.|Bốn điểm trên nước và ven sông.",
+    "Slide straight, capture one step.|Stationary shelter. In Tactical, the commander survives in place with unchanged HP when it falls.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can capture over pieces.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Up to four steps in eight directions. Fire in place flies out, drops a bomb and returns home. Entering a no-fly zone downs the aircraft before release.|Four steps on water and coastal cells.",
   ).split("|");
   modal(
     t("Sổ tay luật chơi", "Field manual"),
@@ -434,7 +434,7 @@ function galleryPage() {
   };
   if (hasScenes && !galleryScenes()[gallery.preview]) gallery.preview = defaultChoice;
   const preview=gallery.kind===1 ? "<small>"+t("Tư lệnh vào Sở chỉ huy","Commander enters HQ")+"</small>" : hasScenes ? select(t("Hoạt cảnh","Action"),[
-    t("Đánh quân người","Against personnel"),t("Đánh phương tiện","Against vehicle"),
+    t("Đánh quân người","Against personnel"),gallery.kind===9 ? t("Bắn tại chỗ · Thả bom","Fire in place · Bomb run") : t("Đánh phương tiện","Against vehicle"),
     t("Đánh máy bay","Against aircraft"),t("Khi bị hạ","Defeat"),...scenes.slice(4).map(key=>cargoNames[key])
   ],gallery.preview,"gallery.preview=+this.value") : "";
   main.innerHTML = `<section class="panel studio stack"><small>${countries()[gallery.nation].toUpperCase()+"　·　"}${String(gallery.kind+1).padStart(2,"0")} / 11</small><h2>${t("Trưng bày", "Gallery")}</h2>
@@ -599,6 +599,8 @@ function target(cell) {
   let text = targs
     .map(({ op, i }) => {
       let n = names()[op];
+      if (op===2 && state.units[info.sel]?.k===9)
+        n += t(" · Thả bom rồi quay về", " · Bomb and return");
       if(op>=6) n=workLabel(op,cell,i);
       if (op === 1 && state.tactical && info.damage[i] < b.hp)
         n = t("Tấn công", "Attack");

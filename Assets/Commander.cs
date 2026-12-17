@@ -67,11 +67,15 @@ namespace Game.Presentation
         void LateUpdate()
         {
             if (atmosphere == null) return;
+            Shader.SetGlobalFloat("_Breeze",options.fx?vaporClock:0);
             field.ShiftSky(vaporClock,pause ? 0 : Time.deltaTime,options.fx,options.quality);
             if (!options.fx || loading || mode == 0) { atmosphere.Hide(); return; }
             if (!pause) vaporClock += Time.deltaTime;
             atmosphere.StartFrame(options.quality);
-            if(mode!=2) field.SkyFX(atmosphere,vaporClock,options.quality);
+            if(mode!=2) {
+                field.SkyFX(atmosphere,vaporClock,options.quality);
+                if(options.water && field.detail>0) atmosphere.Rapids(vaporClock,field.detail);
+            }
             for (int i=0; i<engines.Length; i++)
             {
                 var unit=engines[i];
@@ -87,6 +91,8 @@ namespace Game.Presentation
         Move goal; List<Move> choices = new List<Move>();
         GameObject[] views = new GameObject[39];
         Renderer[][] lods = new Renderer[39][];
+        readonly int[] visibleLod = new int[39];
+        static readonly string[] suffix = {"LOD0", "LOD1", "LOD2"};
         List<GameObject> markers = new List<GameObject>();
         State S => game.frames[frame];
         int replaySide=-1;
@@ -116,6 +122,7 @@ namespace Game.Presentation
   WebGLInput.captureAllKeyboardInput=false;
 #endif
             field = new Field();
+            field.Detail(0);
             effects = new ActionFX(field.cam);
             atmosphere = new ActionFX(field.cam);
             Home();
@@ -229,7 +236,8 @@ namespace Game.Presentation
         }
         GameObject Piece(int n, Kind k, Transform parent, float size, int id)
         {
-            var prefab = packs[n].LoadAsset<GameObject>(k.ToString());
+            bool highland=n==0 && field.detail>0;
+            var prefab = packs[n].LoadAsset<GameObject>((highland?"Rain":"")+k.ToString());
             var root = new GameObject(k.ToString());
             root.transform.SetParent(parent, false);
             var obj = Instantiate(prefab, root.transform, false);
@@ -239,7 +247,7 @@ namespace Game.Presentation
             var ext = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterial = n == 0 ? (Person(k) ? field.uniform : field.vietnam) : fabrics[n][Person(k)?1:0];
+                r.sharedMaterial = highland ? (Person(k)?field.cloth13:field.paint13) : n == 0 ? (Person(k) ? field.uniform : field.vietnam) : fabrics[n][Person(k)?1:0];
                 ext.Encapsulate(r.bounds);
             }
             float scale = size / Mathf.Max(.001f, Mathf.Max(ext.size.x, ext.size.z, ext.size.y));
@@ -261,7 +269,7 @@ namespace Game.Presentation
                     if (joint.name=="CastFx") castFx[id]=joint;
                 }
             }
-            if ((int)k>=5)
+            if ((int)k>=5 || (k==Kind.Base && highland))
             {
                 var engine=new Engine {body=root.transform,size=size,kind=k};
                 foreach (var joint in obj.GetComponentsInChildren<Transform>(true))
@@ -273,14 +281,17 @@ namespace Game.Presentation
                 Run(root,"Scene",id*.381966f % 1);
             }
             lods[id] = renderers;
+            visibleLod[id] = -1;
             Level(id, id == 0 ? 0 : 2);
             return root;
         }
         void Level(int id, int level)
         {
+            if (visibleLod[id] == level) return;
+            visibleLod[id] = level;
             foreach (var r in lods[id])
             {
-                bool active = r.name.EndsWith("LOD" + level, StringComparison.Ordinal);
+                bool active = r.name.EndsWith(suffix[level], StringComparison.Ordinal);
                 if (r.enabled != active)
                     r.enabled = active;
             }
@@ -363,13 +374,16 @@ namespace Game.Presentation
                 if (!g)
                 {
                     g = views[u.id] = Piece(u.side == 0 ? game.data.red : game.data.blue, u.k, null, u.k == Kind.Plane || u.k == Kind.Navy ? .94f : .83f, u.id);
+                    if(field.detail>0) field.Ring(g.transform,Vector3.up*.006f,u.side==0?"ff5138":"369fff",.367f);
+                    else {
                     field.Part(g.transform, PrimitiveType.Cylinder, new Vector3(0, .018f, 0), new Vector3(.724f, .021f, .724f), u.side == 0 ? "e3513f" : "4599dd");
                     field.Part(g.transform, PrimitiveType.Cylinder, new Vector3(0, .041f, 0), new Vector3(.62f, .01f, .62f), "263039");
+                    }
                 }
                 g.transform.position = Pos(u.pos);
                 g.transform.rotation = Quaternion.Euler(0, u.side == 0 ? 180 : 0, 0);
                 Decorate(g,u.k,TokenSize(u.k),u.hero,u.checking);
-                if (Person(u.k)) Run(g, "Idle", u.id * .381966f % 1);
+                if (Person(u.k)) Run(g, "Idle", field.detail>0 && busy ? 0 : u.id * .381966f % 1);
             }
             DrawRiders();
             Marks();
@@ -388,7 +402,8 @@ namespace Game.Presentation
                 string col = m.op == Order.Move ? "9afce0" : m.op == Order.Join ? "efca5a" : "ff643b";
                 markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(m.to) + Vector3.up * .009f, new Vector3(m.op == Order.Move ? .265f : .895f, .011f, m.op == Order.Move ? .265f : .895f), col));
             }
-            markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(S.units[selected].pos), new Vector3(.875f, .011f, .875f), "ffce32"));
+            if(field.detail>0)markers.Add(field.Ring(null,Pos(S.units[selected].pos)+Vector3.up*.011f,"ffce32",.445f));
+            else markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(S.units[selected].pos), new Vector3(.875f, .011f, .875f), "ffce32"));
         }
         void Notify()
         {
@@ -518,7 +533,8 @@ namespace Game.Presentation
             views[2] = Piece(galleryNation, target, null, .91f, 2);
             views[2].transform.position = b;
             views[2].transform.rotation = Quaternion.LookRotation(a-b);
-            yield return Sequence(1, actor, a, b, false, 2, target, true, 0, true);
+            yield return Sequence(1, actor, a, b, false, 2, target, true, 0, true,
+                actor==Kind.Plane && choice!="air");
             if (token != epoch) yield break;
             Destroy(views[1]);
             Destroy(views[2]);
@@ -530,11 +546,12 @@ namespace Game.Presentation
         }
 
         IEnumerator Sequence(int id, Kind actor, Vector3 from, Vector3 to, bool advance,
-                             int victim, Kind target, bool removed, int counter, bool demo)
+                             int victim, Kind target, bool removed, int counter, bool demo,
+                             bool sortie=false, bool lostAfterDrop=false)
         {
             int token = epoch;
             bool hit = victim != 0;
-            bool zoom = demo || (options.cinema && (removed || counter != 0));
+            bool zoom = demo || (options.cinema && (removed || counter != 0 || lostAfterDrop));
             bool human = Person(target), jet = actor == Kind.Plane;
             bool projectile = jet || actor == Kind.Guard || actor == Kind.Missile;
             var g = views[id];
@@ -563,11 +580,18 @@ namespace Game.Presentation
             bool bridge=river && Mathf.Abs(from.x-to.x)<.02f && (Mathf.Abs(from.x)<.02f || Mathf.Abs(from.x-2)<.02f);
             float time = 0;
             float duration = demo ? 3.55f : zoom ? 2.92f : hit ? 1.18f : stride ? .98f : .64f;
+            if(sortie && !demo) duration=zoom ? 3.12f : 2.05f;
             if(river) duration+=.59f;
+            float span=Vector3.Distance(from,to);
+            bool natural=field.detail>0 && !hit && !jet && actor!=Kind.Navy;
+            if(natural) duration+=Mathf.Min(1.05f,Mathf.Max(0,span-1)*(stride?.48f:.31f));
             var initial = demo ? orientation : g.transform.rotation;
             bool cinematic=zoom && (acting || fleet);
             float clock=0;
             bool fired = false, struck = false, answered = false;
+            Vector3 bombStart=sortie ? Sortie(from,to,DropTime)-Vector3.up*.03f : Vector3.zero;
+            Vector3 counterHit=sortie ? Sortie(from,to,CounterTime) : launch;
+            if(sortie) Sound(actor,1);
             while (time < 1 && !skip)
             {
                 if (epoch != token) yield break;
@@ -579,13 +603,30 @@ namespace Game.Presentation
                 float progress = Mathf.SmoothStep(0,1,time);
                 float travel = Mathf.SmoothStep(0,1,(time-.77f)/.23f);
                 float lift = Mathf.SmoothStep(0,1,time/.21f);
-                float age = (time-.43f)/.54f;
+                float age = (time-ImpactTime)/.54f;
                 var held = Vector3.Lerp(from,launch,lift);
                 if (hit)
                     g.transform.position = Vector3.Lerp(held, advance ? to : from,travel);
                 else
                     g.transform.position = Vector3.Lerp(from,to,progress) + rise * Mathf.Sin(progress * Mathf.PI);
                 g.transform.rotation = Quaternion.Slerp(initial,orientation,Ease(time,0,.175f)) * Quaternion.Euler(0,0,jet ? Mathf.Sin(time * 6.28f)*14 : 0);
+                if(natural) {
+                    float arc=Mathf.Sin(progress*Mathf.PI);
+                    float phase=progress*span*(stride?1.94f:1.17f)*Mathf.PI*2;
+                    var at=g.transform.position;
+                    if(!river && !demo) {
+                        int col=Mathf.Clamp(Mathf.RoundToInt(at.x+5),0,10);
+                        int row=Mathf.Clamp(Mathf.RoundToInt(at.z+5.5f),0,11);
+                        var cell=Pos(col+11*row);
+                        float d=new Vector2(at.x-cell.x,at.z-cell.z).magnitude;
+                        at.y=Mathf.Lerp(cell.y,.055f,Mathf.SmoothStep(0,1,(d-.29f)/.31f));
+                    }
+                    if(!stride) at.y+=arc*.014f*(.5f+.5f*Mathf.Sin(phase));
+                    g.transform.position=at;
+                    float incline=Mathf.Atan2(to.y-from.y,Mathf.Max(.01f,span))*Mathf.Rad2Deg;
+                    g.transform.rotation*=Quaternion.Euler(arc*(-incline+(stride?2.2f:1.7f*Mathf.Cos(phase))),0,
+                        arc*(stride?.8f:1.36f)*Mathf.Sin(phase));
+                }
                 if(soaring && hit && time>.77f)
                     g.transform.position+=Vector3.up*(.64f*Mathf.Sin(travel*Mathf.PI));
                 if(river)
@@ -605,9 +646,10 @@ namespace Game.Presentation
                     }
                     if (actor==Kind.Navy)
                         g.transform.rotation*=Quaternion.Euler(0,0,Mathf.Sin(24*time)*6*Mathf.Sin(time*Mathf.PI));
-                    if (jet)
+                    if (jet && !sortie)
                         g.transform.position+=Vector3.up*(.26f*Mathf.Sin(time*Mathf.PI))+dir*(.29f*Mathf.Sin(time*2*Mathf.PI));
                 }
+                if(sortie) FlySortie(g.transform,from,to,initial,time);
                 if (acting && (!advance || time < .77f))
                     Pose(g,toss ? "Lob" : "Burst",Mathf.Clamp01(time/.77f));
                 else if (stride && hit && (!advance || time < .77f))
@@ -631,6 +673,12 @@ namespace Game.Presentation
                         frameTarget=Vector3.Lerp(from+dir*.24f+Vector3.up*.59f,frameTarget,reveal);
                         dist=Mathf.Lerp(2.14f,dist,reveal);
                     }
+                    if(sortie) {
+                        float follow=lostAfterDrop ? 0 : Ease(time,.56f,.97f);
+                        frameTarget=Vector3.Lerp((from+to)*.5f,to,approach*.6f*(1-follow))
+                            +Vector3.up*.78f;
+                        dist=Mathf.Max(3.6f,span*1.04f+2.17f)-approach*(1-follow)*.58f;
+                    }
                     var focus = Vector3.Lerp(field.focus,frameTarget,w);
                     if (options.shake && age>0 && age<.19f && !human && removed)
                         focus += UnityEngine.Random.insideUnitSphere*.031f*(1-age/.19f);
@@ -646,9 +694,10 @@ namespace Game.Presentation
                     field.Aim(focus, Mathf.LerpAngle(field.yaw,yaw,w), Mathf.Lerp(field.pitch,(cinematic ? 16+14*approach : 26+4*approach),w), Mathf.Lerp(field.distance,dist,w));
                 }
                 effects.StartFrame(options.quality);
+                if(options.fx && natural && stride && !river && !demo) effects.Footfall(g.transform.position,dir,span*progress*1.94f,progress,field.detail,S.weather==2||S.weather==3);
                 if(soaring) effects.Flight(g.transform.position,-dir,Mathf.Sin(time*Mathf.PI));
                 if (river) effects.Crossing(g.transform.position,dir,time,bridge);
-                if (!fired && (!hit || time >= (acting ? (toss ? .278f : .255f) : .18f)))
+                if (!fired && (!hit || time >= (sortie ? DropTime : acting ? (toss ? .278f : .255f) : .18f)))
                 {
                     Sound(actor, hit ? 2 : 1);
                     fired = true;
@@ -657,7 +706,12 @@ namespace Game.Presentation
                     effects.Wake(g.transform.position,dir,actor,time);
                 else
                 {
-                    if (acting)
+                    if (sortie)
+                    {
+                        if(g.activeSelf) effects.Flight(g.transform.position,-g.transform.forward,Mathf.Sin(time*Mathf.PI));
+                        effects.Bomb(bombStart,end,(time-DropTime)/(ImpactTime-DropTime));
+                    }
+                    else if (acting)
                     {
                         if (toss)
                         {
@@ -671,7 +725,8 @@ namespace Game.Presentation
                         }
                         else effects.Burst(carryFx[id].position,to+Vector3.up*.58f,time);
                     }
-                    else if (fleet)
+                    else if (Person(actor)) effects.Burst(g.transform.position+Vector3.up*.54f+dir*.18f,end,time);
+                    else if (fleet || actor==Kind.Tank || actor==Kind.Artillery)
                     {
                         float h=actor==Kind.Artillery?.51f:actor==Kind.Guard||actor==Kind.Missile?.45f:.28f;
                         if (!released)
@@ -685,13 +740,17 @@ namespace Game.Presentation
                     if (counter != 0)
                     {
                         var guard = game.frames[frame-1].units[counter];
-                        effects.Launch(Pos(guard.pos)+Vector3.up*.27f,launch+Vector3.up*.2f,guard.k,(time-.31f)/.24f);
-                        if (time >= .55f)
+                        effects.Launch(Pos(guard.pos)+Vector3.up*.27f,counterHit+Vector3.up*.2f,guard.k,(time-.31f)/.24f);
+                    }
+                    if (counter!=0 || lostAfterDrop)
+                    {
+                        if (time >= CounterTime)
                         {
                             if (!answered) Sound(actor,4);
                             answered = true;
                             g.SetActive(false);
-                            effects.Impact(launch,(time-.55f)/.45f,true,false,false);
+                            effects.Impact(counterHit,(time-CounterTime)/.45f,true,false,false);
+                            effects.Debris(counterHit,actor,(time-CounterTime)/.45f);
                         }
                     }
                     if (age >= 0)
@@ -717,6 +776,19 @@ namespace Game.Presentation
             }
             effects.Hide();
             if(jet && !demo && g.activeSelf) FlightTrim(g,true);
+            if (!demo && !skip && g.activeSelf && field.detail>0) {
+                var beforeTurn=g.transform.rotation;
+                var restTurn=Quaternion.Euler(0,S.units[id].side==0?180:0,0);
+                float durationTurn=Mathf.Lerp(.075f,.285f,Quaternion.Angle(beforeTurn,restTurn)/180);
+                for(float t=0;t<1 && !skip;) {
+                    if(epoch!=token)yield break;
+                    if(pause){yield return null;continue;}
+                    t=Mathf.Min(1,t+Time.deltaTime*options.speed/durationTurn);
+                    g.transform.rotation=Quaternion.Slerp(beforeTurn,restTurn,t*t*(3-2*t));
+                    if(stride) Pose(g,"Idle",Mathf.Repeat(t*.051f,1));
+                    yield return null;
+                }
+            }
             if (g.activeSelf && !engines[id].body) Pose(g,stride?"Idle":"Travel",0);
         }
 
@@ -818,10 +890,13 @@ namespace Game.Presentation
                         yield return Downed(before,m,start);
                     else
                     {
-                    int counter = hit && !S.units[a.id].Alive ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
-                    if(counter>0 && before.HiddenFrom(observer,before.units[counter])) counter=0;
-                    yield return Sequence(a.id, a.k, start, Pos(m.to), S.units[a.id].pos == m.to,
-                        hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false);
+                        bool sortie=a.k==Kind.Plane && m.op==Order.Stay;
+                        bool lost=hit && a.k==Kind.Plane && !S.units[a.id].Alive && S.reacted!=a.id;
+                        int counter=lost ? Game.Rules.BoardRules.Protector(before,m.to,a.side) : 0;
+                        if(counter>0 && before.HiddenFrom(observer,before.units[counter])) counter=0;
+                        yield return Sequence(a.id, a.k, start, Pos(m.to), S.units[a.id].pos == m.to,
+                            hit ? victim : 0, before.units[victim].k, hit && !S.units[victim].Alive, counter, false,
+                            sortie, sortie && lost);
                     }
                     if (epoch != token) yield break;
                     if(leave) { Destroy(g); views[m.id]=null; }
@@ -1081,6 +1156,23 @@ namespace Game.Presentation
         }
         void Update()
         {
+            if (!loading && !busy && field.detail!=options.quality) {
+                bool switchSet=(field.detail==0)!=(options.quality==0);
+                field.Detail(options.quality);
+                if(mode==1 || mode==3) {
+                    field.Landscape(S.View(Viewer));
+                    if(switchSet) {
+                        Clear();
+                        Draw();
+                    } else Marks();
+                } else {
+                    field.Landscape(null);
+                    if(mode==2 && switchSet && galleryNation==0) {
+                        StartCoroutine(Gallery(galleryNation,(int)galleryKind));
+                        return;
+                    }
+                }
+            }
             if (loading)
                 return;
             if (mode == 0)
@@ -1131,7 +1223,25 @@ namespace Game.Presentation
             foreach (var u in S.units)
             if (u.Alive && views[u.id])
             {
-                int level = field.distance < 8 ? 0 : field.distance < 15 || selected == u.id ? 1 : 2;
+                // Keep full meshes near the focus or selected piece. Do not skin an
+                // entire formation at portrait resolution when the camera zooms.
+                float zoom = field.distance;
+                bool picked = selected == u.id;
+                int level = zoom < 8 ? 0 : zoom < 15 || picked ? 1 : 2;
+                if (field.detail > 0)
+                {
+                    bool high = field.detail == 2;
+                    Vector3 offset = views[u.id].transform.position - field.focus;
+                    float radius2 = offset.x * offset.x + offset.z * offset.z;
+                    // The outer band avoids visible switches at the focus boundary.
+                    float inner = high ? 1.58f : 1.18f;
+                    if (visibleLod[u.id] == 0) inner += .18f;
+                    float outer = Mathf.Clamp(zoom * .73f, 2.65f, 8f);
+                    if (picked || radius2 < inner * inner)
+                        level = zoom < (high ? 8.3f : 5f) ? 0 : zoom < (high ? 15 : 12) || picked ? 1 : 2;
+                    else
+                        level = zoom < (high ? 15 : 12) && radius2 < outer * outer ? 1 : 2;
+                }
                 Level(u.id, level);
             }
             var tr = field.cam.transform;

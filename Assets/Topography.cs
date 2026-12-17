@@ -41,7 +41,18 @@ namespace Game.Presentation
                 foreach(var f in features.GetComponentsInChildren<MeshFilter>()) UnityEngine.Object.Destroy(f.sharedMesh);
                 UnityEngine.Object.Destroy(features);
             }
-            if(state==null || !state.advanced) return;
+            if(detail>0) for(int i=0;i<2;i++) if(bridges[i].activeSelf) {
+                Module("crossing",new Vector3(2*i,0,0));
+                Module("bridgewood",new Vector3(2*i,0,0));
+            }
+            if(state==null || !state.advanced) {
+                if(pieces.Count>0) {
+                    features=new GameObject("Crossings");
+                    features.transform.SetParent(world.transform,false);
+                    Assemble(features);
+                }
+                return;
+            }
             features=new GameObject("Monsoon terrain");
             features.transform.SetParent(world.transform,false);
             var random=new System.Random(state.seed);
@@ -52,6 +63,19 @@ namespace Game.Presentation
                 float R() => (float)random.NextDouble();
                 void Shape(PrimitiveType type,Vector3 pos,Vector3 size,string color,float yaw=0,float tilt=0) {
                     Part(features.transform,type,center+pos,size,color).transform.localRotation=Quaternion.Euler(0,yaw,tilt);
+                }
+                if(detail>0 && (kind==Ground.Pit || kind==Ground.Bags || kind==Ground.Wall)) {
+                    Module(kind==Ground.Pit?"pit":kind==Ground.Bags?"bags":"wall",center);
+                    continue;
+                }
+                if(detail>0 && (kind==Ground.Peak || kind==Ground.Hill || kind==Ground.Grove || kind==Ground.Reef)) {
+                    if(kind==Ground.Hill)rise[p]=.22f;
+                    bool reef=kind==Ground.Reef;
+                    Module(kind==Ground.Hill?"hill":kind==Ground.Grove?"grove":"peak",
+                        center-Vector3.up*(reef?.365f:0),kind==Ground.Hill ? 0 : R()*360,reef?.58f:1);
+                    if(reef)for(int j=0;j<9;j++)
+                        Shape(PrimitiveType.Sphere,Quaternion.Euler(0,j*40,0)*new Vector3(.285f,-.038f,0),new Vector3(.03f,.017f,.104f),"c8e5d6",40*j);
+                    continue;
                 }
                 if(kind==Ground.Gap || kind==Ground.Scaffold) {
                     float sign=p<66?1:-1;
@@ -108,6 +132,7 @@ namespace Game.Presentation
                 }
             }
             Batch(features);
+            Assemble(features);
         }
     }
 }

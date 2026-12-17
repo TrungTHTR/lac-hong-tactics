@@ -2,12 +2,15 @@
 from pathlib import Path
 import bpy,json,sys
 root=Path.cwd()
+vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
+output=root/('QA/tmp/vn13' if vn13 else 'QA')
+output.mkdir(exist_ok=True,parents=True)
 sys.path.insert(0,str(root/'Tools'))
 from vn_pose import B,CONTACT,PALM
 from mathutils import Vector
 report={}
 for name in ('Commander','Infantry','Militia','Engineer'):
-    bpy.ops.wm.open_mainfile(filepath=str(root/'ArtSource/vietnam'/(name+'.blend')))
+    bpy.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 else 'ArtSource/vietnam')/(name+'.blend')))
     rig=bpy.data.objects["Rig"]
     rows=report[name]={}
     bones=rig.pose.bones
@@ -33,4 +36,4 @@ for name in ('Commander','Infantry','Militia','Engineer'):
         assert max(slips)<.0001,(name,clip,slips)
         rows[clip]=dict(frames=last,slipMM=[round(v*1000,3) for v in slips],maxStepMM=[round(v*1000,3) for v in jumps])
         print(name,clip,rows[clip],flush=True)
-(root/'QA/gestures.json').write_text(json.dumps(report,indent=2))
+(output/'gestures.json').write_text(json.dumps(report,indent=2))
