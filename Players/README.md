@@ -1,12 +1,12 @@
 # Lạc Hồng · Bản chơi thử ngoại tuyến
 
-VN-13 giữ mã gói của VN-12. Mã phiên bản Android là 13 (0.13.0-preview). Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13](../QA/VN13/README.md).
+VN-13-1 giữ mã gói của VN-13. Mã phiên bản Android là 13001 (0.13.1-preview). Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13-1](../QA/VN13-1/README.md).
 
 ## Tự động lưu và phát hành
 
-Sau khi dựng WebGL và commit mã nguồn trên `codex/unity-tactical-game`, chạy `python Players/build.py --version VN-14 --public-preview` cho bản tiếp theo. Thay VN-14 bằng số phiên bản mới. Yêu cầu Git LFS và GitHub CLI đã đăng nhập. Lệnh đặt mã Android và nhãn menu trong gói, dựng cả hai nền tảng, kiểm tra CRC, lưu vào Releases, cập nhật bảng README, commit và push lên GitHub. Dùng `--public-preview` cho kho công khai, bỏ tùy chọn này khi kho riêng tư. GitHub Release thử nghiệm chỉ mở sau khi hai tệp khớp SHA-256. Nếu lỗi mạng sau commit, chạy lại với cùng phiên bản và thêm `--resume`.
+Sau khi dựng WebGL và commit mã nguồn trên `codex/unity-tactical-game`, chạy `python Players/build.py --version VN-14 --public-preview` cho bản tiếp theo. Thay VN-14 bằng số phiên bản mới. Với bản vá, dùng dạng `VN-13-2`. Từ VN-13-1, versionCode bằng số mốc nhân 1.000 cộng số bản vá. Ví dụ VN-14 dùng 14000. Yêu cầu Git LFS và GitHub CLI đã đăng nhập. Lệnh đặt mã Android và nhãn menu trong gói, dựng cả hai nền tảng, kiểm tra CRC, lưu vào Releases, cập nhật bảng README, commit và push lên GitHub. Dùng `--public-preview` cho kho công khai, bỏ tùy chọn này khi kho riêng tư. GitHub Release thử nghiệm chỉ mở sau khi hai tệp khớp SHA-256. Nếu lỗi mạng sau commit, chạy lại với cùng phiên bản và thêm `--resume`.
 
-Nếu bỏ --version, chương trình dùng versionCode trong manifest và chỉ tự phát hành khi số này mới hơn mọi bản đã lưu. Dùng `--local` hoặc chọn riêng một nền tảng để tránh push. Không sửa tệp trong thư mục Releases đã phát hành.
+Nếu bỏ --version, chương trình dùng versionName và đối chiếu versionCode trong manifest và chỉ tự phát hành khi số này mới hơn mọi bản đã lưu. Dùng `--local` hoặc chọn riêng một nền tảng để tránh push. Không sửa tệp trong thư mục Releases đã phát hành.
 
 Chạy `python Players/build.py` từ gốc dự án sau khi có bản Unity WebGL ở Build/. Dùng đối số `android` hoặc `windows` để tạo riêng từng bản. Nếu chưa có Build/, chạy Tools/build.ps1 hoặc dùng đúng phiên bản dữ liệu trong Deploy/runtime sau khi giải nén và sao chép hai thư mục Build, Packs vào Build/. Các tệp giao diện luôn lấy từ Web/.
 

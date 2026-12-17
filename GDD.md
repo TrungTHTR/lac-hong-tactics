@@ -1,6 +1,6 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-13 · 18/12/2026 · Bản thử Android, Windows x64 và WebGL**
+**VN-13-1 · 18/12/2026 · Bản thử Android, Windows x64 và WebGL**
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -176,6 +176,16 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 - Người bị loại khụy gối và ngã ngửa, không máu me. Phương tiện bị loại có lửa, bụi, tia sáng và khói. Khi mất máu nhưng vẫn sống, quân phản ứng tại chỗ.
 - Nhạc menu, nhạc trận và âm thanh nền có âm lượng riêng theo nhóm. Âm chọn, đi, hành động, trúng đòn và rời bàn có ba biến thể cho mỗi loại quân.
 
+### VN-13-1 · Hướng đội hình và bộ quân quốc tế
+
+**Tư thế nghỉ** dùng trục bàn cờ. Phe Đỏ ở hàng 1 nhìn theo +Z, phe Xanh ở hàng 12 nhìn theo −Z. Đây là hướng của phe kể cả khi vượt sông, xoay camera, đổi bên điều khiển, đổi chất lượng đồ họa hoặc tua lại. Khi thực hiện lệnh, quân vẫn có thể quay về đích. Hết hoạt cảnh, quân còn trên bàn trở về hướng nghỉ. Hành khách theo hướng phương tiện khi đã lên xe, tàu hoặc máy bay. Phòng trưng bày vẫn cho xoay mẫu tự do.
+
+**Bộ mẫu** gồm 11 loại quân cho mỗi quốc gia. Ở mức Vừa và Cao, 10 quốc gia còn lại dùng 110 mẫu bổ sung, trong đó có 40 nhân vật, 60 phương tiện và 10 Sở chỉ huy. Các mẫu dùng chung bộ tên hoạt cảnh và điểm gắn hiệu ứng với Việt Nam. Hình dáng, trang phục, phù hiệu, màu sơn và chi tiết thiết bị thay đổi theo quốc gia. Khi ngã, Tư lệnh nghiêng đầu theo độ cao vành mũ để lưng và tay tiếp đất tự nhiên. Mức Thấp giữ mẫu ban đầu. Mỗi gói quốc gia chứa cả hai bộ để có thể chuyển ngay trong trận.
+
+**Phạm vi** giữ nguyên luật, sức mạnh, đội hình xuất phát và định dạng ván lưu. Hướng nhìn chỉ phục vụ hình ảnh, không giới hạn góc đánh hoặc tầm quan sát.
+
+[Ảnh và kiểm tra VN-13-1](QA/VN13-1/) · [Kết quả Unity nhập 110 mẫu](QA/VN13-1/unity.csv)
+
 ### VN-13 · Hình ảnh giao tranh
 
 [Video kiểm tra trong Unity WebGL](QA/VN13/sortie.mp4) · [Bộ Việt Nam và các mức đồ họa](QA/VN13/README.md)
@@ -189,7 +199,7 @@ Tỷ lệ nhân vật trưởng thành, vật liệu vải dệt, kim loại xư
 | Tên lửa | Thân sáng, mũi đỏ, cánh đuôi, lửa phụt và vệt khói. |
 | Phòng không | Ba vòng sóng xanh lan theo hướng bắn. Đây là tín hiệu hình ảnh, không gây sát thương diện rộng. |
 
-Trong trận, giữ góc nhìn toàn bàn trừ khi có quân bị loại và người chơi bật camera điện ảnh. Phòng trưng bày dùng góc cận để duyệt chi tiết. Hệ thống ghép đường đạn, vòng sóng và khói trên cùng lưới hiệu ứng động. Mức Thấp giảm số cạnh và số hạt. Vừa và Cao dùng bộ mẫu Việt Nam VN-13, các quốc gia còn lại giữ nguyên bộ mẫu hiện có.
+Trong trận, giữ góc nhìn toàn bàn trừ khi có quân bị loại và người chơi bật camera điện ảnh. Phòng trưng bày dùng góc cận để duyệt chi tiết. Hệ thống ghép đường đạn, vòng sóng và khói trên cùng lưới hiệu ứng động. Mức Thấp giảm số cạnh và số hạt. Từ VN-13-1, Vừa và Cao dùng bộ nâng cấp cho cả 11 quốc gia.
 
 ### Nhận diện quân trên bàn
 
@@ -248,7 +258,7 @@ VN-06 nâng cấp bốn nhân vật và sáu phương tiện Việt Nam. Sở ch
 
 Các phương tiện chạy chu kỳ sáu giây. Phòng không có mặt quay tròn. Tên lửa nâng hạ theo nhịp có đoạn nghỉ. Xe có hơi khói, tàu có chuyển động đung đưa và khói phía sau cột buồm. Máy bay có hai luồng khí và một vòng lượn tùy chọn dài 6,4 giây trong phòng trưng bày. Hiệu ứng chỉ mang tính hình ảnh, không đổi luật hay chế độ máy quay trong trận.
 
-Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bản VN-13 đang chờ duyệt bộ Việt Nam trước khi mở rộng sang 10 quốc gia khác. Ghép trận công khai, tài khoản game, xếp hạng và chiến dịch nằm ngoài phạm vi bản này.
+Duyệt tỷ lệ, độ rõ, nhận diện, chuyển động và hiệu năng trước khi sản xuất tiếp. Ghi phản hồi tại [NOTES.md](NOTES.md). Bộ mẫu VN-13-1 đã được duyệt cho 10 quốc gia còn lại. Ghép trận công khai, tài khoản game, xếp hạng và chiến dịch nằm ngoài phạm vi bản này.
 
 ## VN-07 · Phân biệt bằng đường nét
 

@@ -52,15 +52,31 @@ def refine(mesh,k,n,lod):
             if abs(mid.y-.428)<.001 and abs(mid.x)<.001 and .615<mid.z<.622:
                 for idx in group:mesh.vertices[idx].co.z-=.016
     eps=.00005 if k in humans else .001
+    return separate(mesh,eps)
+
+def separate(mesh,eps,rest=None):
     # Separate only overlapping finish surfaces. Preserve seams and original face normals.
     for step in range(10):
         pts=[v.co.copy() for v in mesh.vertices]
         bm=bmesh.new()
-        bm.from_mesh(mesh)
+        if rest is None:
+            bm.from_mesh(mesh)
+        else:
+            import bpy
+            bpy.context.view_layer.update()
+            bm.from_object(rest,bpy.context.evaluated_depsgraph_get())
+            bm.transform(rest.matrix_world)
+            pts=[v.co.copy() for v in bm.verts]
+            assert len(pts)==len(mesh.vertices)
         src=bm.faces.layers.int.new('base')
         for face in bm.faces:face[src]=face.index
+        if rest is not None:
+            original=bm
+            bm=original.copy()
+            original.free()
+            src=bm.faces.layers.int['base']
         bmesh.ops.triangulate(bm,faces=bm.faces[:])
-        bm.normal_update()
+        if rest is None:bm.normal_update()
         tri=[tuple(v.index for v in t.verts) for t in bm.faces]
         normals=[t.normal.copy() for t in bm.faces]
         face_ids=[t[src] for t in bm.faces]
@@ -78,6 +94,7 @@ def refine(mesh,k,n,lod):
                     if any((v-u).cross(q-u).dot(other)<-1e-9 for u,v in ((aa,cc),(cc,dd),(dd,aa))):continue
                     face=max((i,j),key=lambda t:face_ids[t])
                     delta=normals[face]*eps*(1.65+.29*step)
+                    if rest is not None:delta=rest.matrix_world.to_3x3().inverted()@delta
                     for idx in mesh.polygons[face_ids[face]].vertices:
                         moves[idx]=delta
         if not moves:break

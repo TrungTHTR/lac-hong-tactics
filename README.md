@@ -1,8 +1,18 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-13 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+**VN-13-1 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
 Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
+
+## VN-13-1 · Hai đội hình đối mặt
+
+[Tải APK và Windows ZIP](#phiên-bản-và-tải-bản-chơi-thử) · [Xem chuyển động](QA/VN13-1/motion.mp4) · [So sánh 10 quốc gia](QA/VN13-1/)
+
+Đỏ nhìn về hàng 12, Xanh nhìn về hàng 1. Xoay camera để quan sát từ bên sườn, hai đội vẫn nhìn về phía đối phương. Khi hành động, quân xoay theo hướng di chuyển hoặc mục tiêu rồi quay lại hướng của phe mình. Quân ngồi trên phương tiện nhìn cùng hướng với quân chở.
+
+Chọn **Cài đặt → Đồ họa → Vừa hoặc Cao** để xem 110 mẫu mới của 10 quốc gia bên cạnh 11 mẫu Việt Nam. Mức **Thấp** giữ bộ cũ. Trên điện thoại, nếu game mở ở mức Thấp, hãy chuyển sang Vừa để xem bộ mới. Tạo hình thay đổi theo quốc gia, chỉ số và luật chơi giữ nguyên.
+
+![Hai phe trong trận đấu trên Unity WebGL](QA/VN13-1/opponents.jpg)
 
 ## VN-13 · Không kích và hiệu ứng chiến đấu
 
@@ -80,7 +90,7 @@ Thư mục [Releases](Releases/) lưu từng phiên bản bằng Git LFS.
 - **Android** · Cài `LacHong-Android-Preview.apk` trên Android 10 trở lên. Xoay ngang màn hình, chạm quân rồi chạm điểm đến để đi ngay. Kéo một ngón để xoay, dùng hai ngón để dịch và thu phóng.
 - **Windows x64** · Giải nén toàn bộ `LacHong-Windows-x64-Preview.zip`, giữ thư mục Game bên cạnh LacHong.exe rồi mở game. Cần Edge WebView2 Runtime.
 
-Hai bản thử chạy WebGL ngoại tuyến, hỗ trợ AI và hai người cùng máy. Đã thử trên Android 15 giả lập và Windows x64. Chưa kiểm tra trên điện thoại thật. Hướng dẫn máy chủ bên dưới dành cho bản trình duyệt.
+Hai bản thử chạy WebGL ngoại tuyến, hỗ trợ AI và hai người cùng máy. Đã thử [cập nhật từ VN-13 trên Android 15 giả lập](QA/VN13-1/android.png) và chạy bản giải nén trên Windows x64. Chưa kiểm tra trên điện thoại thật. Hướng dẫn máy chủ bên dưới dành cho bản trình duyệt.
 
 ## Bắt đầu nhanh
 

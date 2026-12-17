@@ -174,7 +174,44 @@ def animate(rig,kind):
     rig.animation_data.action=idle
 
 
-def ground(rig,mesh):
+def settle_cap(rig,mesh):
+    # The back of a tall cap can hit the ground before the coat. Find the
+    # smallest chin tuck that lets the back settle, then ease into it.
+    import bpy, numpy as np
+    scene=bpy.context.scene
+    rig.animation_data.action=bpy.data.actions['Fall']
+    graph=bpy.context.evaluated_depsgraph_get()
+    head=rig.pose.bones['Head']
+    scene.frame_set(31)
+    pitch=head.rotation_euler.x
+    body=mesh.vertex_groups['Body'].index
+    back=[v.index for v in mesh.data.vertices if any(w.group==body and w.weight>.5 for w in v.groups)]
+    def heights():
+        bpy.context.view_layer.update()
+        model=mesh.evaluated_get(graph)
+        p=np.empty((len(model.data.vertices),3),dtype=np.float32)
+        model.data.vertices.foreach_get('co',p.ravel())
+        return p[:,2]
+    z=heights()
+    floor=z[back].min()
+    if floor-z.min()<.0001:return
+    lo,hi=0.,.22
+    for _ in range(12):
+        mid=(lo+hi)*.5
+        head.rotation_euler.x=pitch+mid
+        if heights().min()<floor-.00001:lo=mid
+        else:hi=mid
+    assert hi<.219, 'Cannot settle coat with a natural head tilt'
+    samples=[]
+    for frame in range(14,32):
+        scene.frame_set(frame)
+        t=min(1.,(frame-14)/12)
+        samples.append((frame,head.rotation_euler.x+(hi+.002)*t*t*(3-2*t)))
+    for frame,angle in samples:
+        head.rotation_euler.x=angle
+        head.keyframe_insert('rotation_euler',index=0,frame=frame)
+
+def ground(rig,mesh,fit_cap=False):
     # Bake the measured vertical offset only after sampling the entire uncorrected clip.
     # Changing a key mid-sample would distort the next frame's interpolation.
     import bpy
@@ -199,6 +236,7 @@ def ground(rig,mesh):
         coords=np.empty((len(model.data.vertices),3),dtype=np.float32)
         model.data.vertices.foreach_get('co',coords.ravel())
         return coords[:,2]
+    if fit_cap:settle_cap(rig,mesh)
     rig.animation_data.action=bpy.data.actions['Fall']
     for frame in (21,27,31):
         scene.frame_set(frame)

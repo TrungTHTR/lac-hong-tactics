@@ -98,6 +98,9 @@ def portrait(s):
                 for j in range(5 if s.near else 2):
                     vn_detail.lock(s,(q*.06,-.06,1.743),(q*.109,-.087+.008*j,1.671),
                                  (q*(.064+.005*j),-.05-.008*cos(j),1.561+.018*j),.0039,16)
+        if hasattr(s,'field_cap'):
+            s.field_cap()
+            return
         n=(48,28,9)[s.lod]
         start=len(s.v)
         L([(1.707,.415,.425),(1.711,.429,.441),(1.717,.429,.441),(1.723,.411,.422),

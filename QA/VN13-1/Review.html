@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lạc Hồng • Duyệt mỹ thuật VN-13.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d181e;color:#ebeee9;font:15px/1.45 "Segoe UI",sans-serif}
+header,section,footer{max-width:1520px;margin:auto;padding:18px 3vw}header,nav,footer,article{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}
+header{border-bottom:1px solid #34434a}b{color:#e7bc76;letter-spacing:.14em;font-size:.86rem}h1{margin:0;font:500 clamp(24px,3vw,38px) Georgia,serif}button,select,a{font:inherit;color:inherit;cursor:pointer;background:#18272f;border:1px solid #36474f;padding:9px 13px;border-radius:6px;text-decoration:none}button:hover,a:hover,select:hover{border-color:#e7bc76}button[aria-pressed=true]{background:#f1c683;color:#10202a}nav{margin:12px 0 16px;gap:7px}article{justify-content:space-between}small,footer{color:#a4b9c0}figure{margin:0;position:relative;background:#24353e;border-radius:10px;overflow:hidden}img,video{width:100%;display:block}#old{position:absolute;inset:0;pointer-events:none}input{width:100%;accent-color:#f1c683;cursor:ew-resize}label{display:flex;align-items:center;gap:18px;white-space:nowrap;padding:12px 0}section{padding-bottom:0}footer{font-size:14px}[hidden]{display:none!important}figure.split:after{position:absolute;content:"";background:#f1c683;width:2px;left:var(--cut);inset-block:0}#full{margin-left:auto}#image{cursor:zoom-in}
+</style>
+<header><b>LẠC HỒNG　/　VN-13.1</b><span>10 quốc gia　·　110 mẫu　·　Blender 5.3</span><a href="motion.mp4">▶ Xem chuyển động</a><a href="fall.mp4">▶ Tư lệnh ngã · quay chậm</a></header>
+<section><article><h1 id="title"></h1><div><button id="prev" aria-label="Đội trước">←</button> <select id="team" aria-label="Quốc gia"></select> <button id="next" aria-label="Đội sau">→</button></div></article>
+<nav id="tabs"><button data-k="0">Toàn đội</button><button data-k="faces">Chân dung</button><button data-k="views">Đa góc và lưới</button><button data-k="2">Mẫu nhìn xa</button><button data-k="compare">So sánh trước và sau</button><a id="full" target="_blank">Ảnh gốc ↗</a></nav>
+<figure id="plate"><a id="image" target="_blank"><img id="current" alt="Bảng mẫu"></a><img hidden id="old" alt="Mẫu cũ"></figure>
+<label id="split" hidden>Mẫu cũ<input type="range" id="divider" aria-label="Đường phân cách" min="0" max="100" value="50">VN-13.1</label></section>
+<footer><span id="note"></span><span>Phím ← → đổi đội · <a href="geometry.csv">Bảng kiểm tra 110 mẫu</a></span></footer>
+<script>
+const el=id=>document.getElementById(id),team=el('team'),divider=el('divider');
+const tags='usa soviet_union united_kingdom germany france china japan south_korea india israel'.split(' ');
+const labels='Hoa Kỳ|Liên Xô|Anh|Đức|Pháp|Trung Quốc|Nhật Bản|Hàn Quốc|Ấn Độ|Israel'.split('|');
+const dyes='Mesa Taiga Heather Basalt Mistral Jade Kiri Han Monsoon Negev'.split(' ');
+labels.forEach((label,i)=>team.add(new Option(label,tags[i])));
+let mode='0';
+function crop(){el('old').style.clipPath='inset(0 '+(100-divider.value)+'% 0 0)';el('plate').style.setProperty('--cut',divider.value+'%')}
+function display(){
+ const i=team.selectedIndex,name=team.value,compare=mode==='compare';
+ el('title').textContent=labels[i]+' · '+dyes[i];
+ const src=name+'-'+(compare?'0':mode)+'.jpg';
+ el('current').src=el('full').href=el('image').href=src;
+ el('current').alt=labels[i]+' • VN-13.1';
+ el('split').hidden=el('old').hidden=!compare;
+ el('plate').classList.toggle('split',compare);
+ if(compare){el('old').src='../world/'+name+'-0.jpg';crop()}
+ el('note').textContent=mode==='faces'?'Từ trái qua phải · Tư lệnh, Bộ binh, Dân quân, Công binh':compare?'Kéo thanh để đối chiếu hai bộ mẫu ở cùng góc máy.':'Ảnh trực tiếp từ Blender Workbench · Chưa áp dụng ánh sáng trong trận.';
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mode));
+}
+function move(n){team.selectedIndex=(team.selectedIndex+n+tags.length)%tags.length;display()}
+team.onchange=display;el('next').onclick=()=>move(1);el('prev').onclick=()=>move(-1);divider.oninput=crop;
+el('tabs').onclick=e=>{if(e.target.dataset.k){mode=e.target.dataset.k;display()}};
+document.onkeydown=e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};
+display();
+</script></html>

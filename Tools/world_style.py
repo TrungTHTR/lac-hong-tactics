@@ -75,7 +75,7 @@ def banner(n,x,y):
             dye(abs(np.maximum(-q*y,.866*abs(x)+.5*q*y)-.117)<.019,blue)
     return field
 
-def palette(tag,path):
+def palette(tag,path,finish=None):
     _,paint,hair,tint,face,hull,n=profiles[tag]
     cols=swatches.copy()
     for c,v in zip([9,10,11,12,13,29,24,25,22,28],paint.split()):cols[c]=v
@@ -98,7 +98,8 @@ def palette(tag,path):
             if n in (2,6,8):m+=.6*np.sin(y*.134+x*.04+2*m)
             tex+=np.where(m>.75,.088,np.where(m<-.82,-.118,0))[:,:,None]
         from vn07 import complexion
-        complexion(image,n+1)
+        complexion(image,n+1,clean_militia=finish is not None)
+        if finish:finish(image,cols)
     vn_surface.generate(path,cols,customize)
 
 class Cast(Sculpt):

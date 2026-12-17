@@ -160,11 +160,17 @@ namespace Game.Presentation
                         else
                         {
                             var atlas=pack.LoadAsset<Texture2D>("Livery");
-                            if(atlas)
+                            var rain=pack.LoadAsset<Texture2D>("RainLivery");
+                            if(atlas && rain)
                             {
+                                var paint=new Material(field.vietnam){mainTexture=rain};
+                                paint.SetFloat("_Mountain",1);
+                                var cloth=new Material(paint);
+                                cloth.SetFloat("_Vehicle",0);
                                 fabrics[n]=new[] {
                                     new Material(field.vietnam){mainTexture=atlas},
-                                    new Material(field.uniform){mainTexture=atlas}
+                                    new Material(field.uniform){mainTexture=atlas},
+                                    paint,cloth
                                 };
                                 packs[n]=pack;
                             }
@@ -236,7 +242,7 @@ namespace Game.Presentation
         }
         GameObject Piece(int n, Kind k, Transform parent, float size, int id)
         {
-            bool highland=n==0 && field.detail>0;
+            bool highland=field.detail>0;
             var prefab = packs[n].LoadAsset<GameObject>((highland?"Rain":"")+k.ToString());
             var root = new GameObject(k.ToString());
             root.transform.SetParent(parent, false);
@@ -247,7 +253,10 @@ namespace Game.Presentation
             var ext = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                r.sharedMaterial = highland ? (Person(k)?field.cloth13:field.paint13) : n == 0 ? (Person(k) ? field.uniform : field.vietnam) : fabrics[n][Person(k)?1:0];
+                if(n==0)
+                    r.sharedMaterial = highland ? (Person(k)?field.cloth13:field.paint13) : (Person(k)?field.uniform:field.vietnam);
+                else
+                    r.sharedMaterial = fabrics[n][(highland?2:0)+(Person(k)?1:0)];
                 ext.Encapsulate(r.bounds);
             }
             float scale = size / Mathf.Max(.001f, Mathf.Max(ext.size.x, ext.size.z, ext.size.y));
@@ -352,6 +361,8 @@ namespace Game.Presentation
                 Destroy(o);
             markers.Clear();
         }
+        // Rank 1 is Red. Field.Pos maps increasing ranks to world +Z, independent of camera yaw.
+        static Quaternion BoardFacing(int side) => side == 0 ? Quaternion.identity : Quaternion.Euler(0,180,0);
         void Draw()
         {
             field.Refresh(S.View(Viewer));
@@ -381,7 +392,7 @@ namespace Game.Presentation
                     }
                 }
                 g.transform.position = Pos(u.pos);
-                g.transform.rotation = Quaternion.Euler(0, u.side == 0 ? 180 : 0, 0);
+                g.transform.rotation = BoardFacing(u.side);
                 Decorate(g,u.k,TokenSize(u.k),u.hero,u.checking);
                 if (Person(u.k)) Run(g, "Idle", field.detail>0 && busy ? 0 : u.id * .381966f % 1);
             }
@@ -778,7 +789,7 @@ namespace Game.Presentation
             if(jet && !demo && g.activeSelf) FlightTrim(g,true);
             if (!demo && !skip && g.activeSelf && field.detail>0) {
                 var beforeTurn=g.transform.rotation;
-                var restTurn=Quaternion.Euler(0,S.units[id].side==0?180:0,0);
+                var restTurn=BoardFacing(S.units[id].side);
                 float durationTurn=Mathf.Lerp(.075f,.285f,Quaternion.Angle(beforeTurn,restTurn)/180);
                 for(float t=0;t<1 && !skip;) {
                     if(epoch!=token)yield break;
@@ -1167,7 +1178,7 @@ namespace Game.Presentation
                     } else Marks();
                 } else {
                     field.Landscape(null);
-                    if(mode==2 && switchSet && galleryNation==0) {
+                    if(mode==2 && switchSet) {
                         StartCoroutine(Gallery(galleryNation,(int)galleryKind));
                         return;
                     }

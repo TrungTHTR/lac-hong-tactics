@@ -3,14 +3,15 @@ from pathlib import Path
 import bpy,json,sys
 root=Path.cwd()
 vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
-output=root/('QA/tmp/vn13' if vn13 else 'QA')
+tag=sys.argv[sys.argv.index('--world')+1] if '--world' in sys.argv else ''
+output=root/'QA/tmp/world13'/tag if tag else root/('QA/tmp/vn13' if vn13 else 'QA')
 output.mkdir(exist_ok=True,parents=True)
 sys.path.insert(0,str(root/'Tools'))
 from vn_pose import B,CONTACT,PALM
 from mathutils import Vector
 report={}
 for name in ('Commander','Infantry','Militia','Engineer'):
-    bpy.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 else 'ArtSource/vietnam')/(name+'.blend')))
+    bpy.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 or tag else 'ArtSource/vietnam')/tag/(name+'.blend')))
     rig=bpy.data.objects["Rig"]
     rows=report[name]={}
     bones=rig.pose.bones

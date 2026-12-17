@@ -1,5 +1,20 @@
 {
   "models": 121,
+  "enhancedModels": 121,
+  "enhancedLodRange": [
+    [
+      6760,
+      29260
+    ],
+    [
+      3788,
+      12324
+    ],
+    [
+      388,
+      2780
+    ]
+  ],
   "lodRange": [
     [
       4740,
@@ -17,17 +32,17 @@
   "effects": 180,
   "audio": 183,
   "bundles": {
-    "china.bundle": 19346362,
-    "france.bundle": 19072609,
-    "germany.bundle": 19231981,
-    "india.bundle": 19126819,
-    "israel.bundle": 18923761,
-    "japan.bundle": 19124027,
-    "south_korea.bundle": 19049536,
-    "soviet_union.bundle": 18903465,
-    "united_kingdom.bundle": 19614388,
-    "usa.bundle": 19119992,
-    "vietnam.bundle": 16322501
+    "china.bundle": 40364503,
+    "france.bundle": 39777782,
+    "germany.bundle": 40160440,
+    "india.bundle": 39896353,
+    "israel.bundle": 39552242,
+    "japan.bundle": 39971490,
+    "south_korea.bundle": 39809198,
+    "soviet_union.bundle": 39456395,
+    "united_kingdom.bundle": 39768050,
+    "usa.bundle": 39898892,
+    "vietnam.bundle": 34234373
   },
-  "coreBytes": 16429019
+  "coreBytes": 19658946
 }

@@ -19,7 +19,7 @@ cast=[
 ]
 roles=(0,2,3,4)
 
-def complexion(image,n):
+def complexion(image,n,*,clean_militia=False):
     # Cylindrical atlas. Map back to face-local distance, including the nose projection.
     rng=np.random.default_rng(1717+n)
     z,t=np.mgrid[1.538:1.828:1024j,-np.pi:np.pi:512j]
@@ -69,6 +69,7 @@ def complexion(image,n):
             cheeks+=np.clip((a-1.005)*10,0,1)*np.clip((1.66-line)*36,0,1)
             if m==4:cheeks*=np.clip((.029-x+hair*1.4-.22*(1.585-z))/.013,0,1)
             density=np.clip(beard*cheeks*(.25 if m==1 else .82)+moustache*(.72 if m>1 else .1),0,1)
+        if clean_militia and role==2:continue
         density*=np.clip(.88+hair*108,0,1)*visible
         salt=np.clip(.113+age*.088+hair*21,.065,.4)
         if n==3:salt+=.06

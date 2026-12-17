@@ -8,6 +8,8 @@ roster = root/'Assets/Roster'
 checks = json.loads((root/'QA/reimport.json').read_text())
 rows = []
 for path in sorted((root/'ArtSource').glob('*/metrics.json')):
+    if path.parent.name == 'Highlands':
+        continue
     entries = json.loads(path.read_text())
     assert len(entries) == 11
     for name, counts in entries:
@@ -21,6 +23,20 @@ for path in sorted((root/'ArtSource').glob('*/metrics.json')):
         assert counts[2]<=3000, (key,counts)
         rows.append(counts)
 assert len(rows)==121
+enhanced = []
+for country in sorted(d.name for d in roster.iterdir() if d.is_dir()):
+    variant = '' if country == 'vietnam' else country
+    source = root/'ArtSource/Highlands'/variant
+    folder = root/'Assets/Highlands'/variant
+    models = json.loads((source/'metrics.json').read_text())
+    assert set(models)=={file.stem for file in (roster/country).glob('*.fbx')}, country
+    if variant:
+        assert (folder/'RainLivery.png').is_file(), country
+    for name, counts in models.items():
+        assert (source/(name+'.blend')).is_file() and (folder/('Rain'+name+'.fbx')).is_file()
+        assert len(counts)==3 and counts[0]<=30000 and counts[2]<=3000, (country,name,counts)
+        enhanced.append(counts)
+assert len(enhanced)==121
 vn_meshes = json.loads((root/'QA/vietnam-models.json').read_text())
 fleet = json.loads((root/'QA/fleet.json').read_text())
 assert set(fleet)=={'Tank','Artillery','Guard','Missile','Plane','Navy'}
@@ -82,6 +98,6 @@ packs = {f.name:f.stat().st_size for f in (root/'Build/Packs').glob('*.bundle')}
 assert len(packs)==11
 files = list((root/'Build/Build').glob('*'))+[root/'Build'/i for i in ['delta.png','game.js','ui.css','index.html']]
 assert any(f.name.endswith('.wasm.gz') for f in files)
-summary = dict(models=len(rows),lodRange=[[min(s),max(s)] for s in zip(*rows)],effects=len(effects),audio=len(audio),bundles=packs,coreBytes=sum(f.stat().st_size for f in files))
+summary = dict(models=len(rows),enhancedModels=len(enhanced),enhancedLodRange=[[min(s),max(s)] for s in zip(*enhanced)],lodRange=[[min(s),max(s)] for s in zip(*rows)],effects=len(effects),audio=len(audio),bundles=packs,coreBytes=sum(f.stat().st_size for f in files))
 print(summary)
 (root/'QA/content.json').write_text(json.dumps(summary,indent=2))

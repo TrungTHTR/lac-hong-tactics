@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from zipfile import ZipFile
+from typing import NamedTuple
 
 REPO = "TrungTHTR/lac-hong-tactics"
 BRANCH = "codex/unity-tactical-game"
@@ -31,19 +32,49 @@ def digest(path):
         return "sha256:" + hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+class Version(NamedTuple):
+    number: int
+    patch: int = 0
+
+    @property
+    def label(self):
+        return f"{self.number:02}" + (f"-{self.patch}" if self.patch else "")
+
+    @property
+    def android_code(self):
+        # Published builds through VN-13 used their milestone as versionCode.
+        if self <= Version(13):
+            return self.number
+        return self.number * 1000 + self.patch
+
+    @property
+    def android_name(self):
+        return f"0.{self.number}.{self.patch}-preview"
+
+
+def parse_version(name):
+    match = re.fullmatch(r"VN-([0-9]{2}|[1-9][0-9]{2,5})(?:-([1-9][0-9]{0,2}))?", name)
+    if not match:
+        raise ValueError("Use VN-14 or VN-13-1")
+    n = Version(int(match[1]), int(match[2] or 0))
+    if not n.number or (n.patch and n.number < 13):
+        raise ValueError("Patch releases start with VN-13-1")
+    return n
+
+
 def versions():
-    return sorted((int(p.name[3:]) for p in Path("Releases").glob("VN-*")
-                   if re.fullmatch(r"VN-\d+", p.name)), reverse=True)
+    return sorted((parse_version(p.name) for p in Path("Releases").glob("VN-*")
+                   if p.is_dir() and re.fullmatch(r"VN-\d+(?:-\d+)?", p.name)), reverse=True)
 
 
 def tag(n):
-    return f"vn{n:02}-preview-1"
+    return f"vn{n.label}-preview-1"
 
 
 def render(text):
     rows = ["| Phiên bản | Android | Windows x64 |", "|---|---|---|"]
     for n in versions():
-        version = f"VN-{n:02}"
+        version = f"VN-{n.label}"
         folder = Path("Releases", version)
         latest = "" if len(rows) > 2 else " · Mới nhất"
         row = f"| [{version}]({folder.as_posix()}/){latest} |"
@@ -58,7 +89,7 @@ def render(text):
     check(text.count(start) == text.count(end) == 1 and text.index(start) < text.index(end),
           "README preview markers missing")
     text = text[:text.index(start)] + start + "\n\n" + "\n".join(rows) + "\n\n" + text[text.index(end):]
-    return re.sub(r"\*\*VN-\d+ · Bản thử nghiệm", f"**VN-{versions()[0]:02} · Bản thử nghiệm", text, count=1)
+    return re.sub(r"\*\*VN-\d+(?:-\d+)? · Bản thử nghiệm", f"**VN-{versions()[0].label} · Bản thử nghiệm", text, count=1)
 
 
 def preflight(n, resume=False, public_preview=False):
@@ -71,17 +102,17 @@ def preflight(n, resume=False, public_preview=False):
           f"Expected {visibility} GitHub repository. Use --public-preview for public releases.")
     output("git","lfs","version")
     if not resume:
-        check(n > max(versions(), default=0), "Version already archived. Use --local to rebuild.")
+        check(n > max(versions(), default=Version(0)), "Version already archived. Use --local to rebuild.")
         check(not output("git","ls-remote","origin","refs/tags/"+tag(n)), "Tag already exists")
         render(README.read_text(encoding="utf8"))
 
 
 def archive(n):
-    folder = Path("Releases", f"VN-{n:02}")
+    folder = Path("Releases", f"VN-{n.label}")
     for name, entry in zip(NAMES, ("classes.dex","LacHong/LacHong.exe")):
         with ZipFile(Path("BuildPreview",name)) as package:
             check(entry in package.namelist() and package.testzip() is None, "Invalid "+name)
-    incoming = Path("BuildPreview", f"archive-{n:02}")
+    incoming = Path("BuildPreview", f"archive-{n.label}")
     incoming.mkdir(exist_ok=True)
     for name in NAMES:
         shutil.copyfile(Path("BuildPreview",name), incoming/name)
@@ -93,11 +124,11 @@ def archive(n):
     for path in paths:
         check(int(output("git","cat-file","-s",":"+path)) < 256 and
               digest(Path(path)) in output("git","show",":"+path), "Check Git LFS filters")
-    run("git","commit","--only","-m",f"Archive VN-{n:02} Android and Windows previews","--","README.md",*paths)
+    run("git","commit","--only","-m",f"Archive VN-{n.label} Android and Windows previews","--","README.md",*paths)
 
 
 def publish(n):
-    folder = Path("Releases", f"VN-{n:02}")
+    folder = Path("Releases", f"VN-{n.label}")
     paths = [folder/name for name in NAMES]
     sha = output("git","log","-1","--format=%H","--",folder.as_posix())
     check(sha and sha == output("git","rev-parse","HEAD"), "Resume from the archive commit")
@@ -108,7 +139,7 @@ def publish(n):
     opts = ["--repo",REPO]
     if tag(n) not in json.loads(output(*gh,"list",*opts,"--limit","100","--json","tagName","--jq","map(.tagName)")):
         run(*gh,"create",tag(n),*opts,"--target",sha,"--draft","--prerelease",
-            "--title",f"Lạc Hồng · VN-{n:02} · Android và Windows Preview",
+            "--title",f"Lạc Hồng · VN-{n.label} · Android và Windows Preview",
             "--notes","Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
     def view():
         data = json.loads(output(*gh,"view",tag(n),*opts,"--json","assets,targetCommitish,isDraft,isPrerelease"))

@@ -203,50 +203,57 @@ def movement(rig,k):
                                 key.handle_right.y+=v
                         curve.update()
 
-args=[int(i) for i in sys.argv[sys.argv.index('--')+1:]] if '--' in sys.argv else []
-if not args or 0 in args or not textile.exists():
-    colors=swatches.copy()
-    colors[9:16]=['425234','718152','a2ac70','514937','766140','a08354','d4bb7d']
-    colors[29:31]=['687247','303e59']
-    vn_surface.generate(textile,colors,dye)
-metrics=src/'metrics.json'
-stats=json.loads(metrics.read_text()) if metrics.exists() else {}
-for k,name in enumerate(names):
-    if args and k not in args:continue
-    b.ops.wm.open_mainfile(filepath=str(root/'ArtSource/vietnam'/(name+'.blend')))
-    b.context.preferences.filepaths.save_version=0
-    rig=b.data.objects['Rig']
-    material=b.data.objects[name+'_LOD0'].data.materials[0]
-    tex=next(node for node in material.node_tree.nodes if node.type=='TEX_IMAGE')
-    tex.image=b.data.images.load(str(textile))
-    counts=[]
-    for lod in range(3):
-        obj=b.data.objects[name+'_LOD'+str(lod)]
-        sculpt=Highlands(lod,k)
-        mesh,bones=sculpt.build(obj.name)
-        old=obj.data
-        obj.vertex_groups.clear()
-        obj.data=mesh
-        b.data.meshes.remove(old)
-        mesh.materials.append(material)
-        if k in humans:vn_tailor.bind(obj,bones)
-        else:
-            for key,ids in bones.items():obj.vertex_groups.new(name=key).add(ids,1,'REPLACE')
-        assert all(v.groups and len(v.groups)<=4 for v in mesh.vertices)
-        refine(mesh,k,-1,lod)
-        vn_performance.occlusion(mesh,lod)
-        counts.append(len(mesh.loop_triangles))
-    movement(rig,k)
-    if k in humans:
-        import vn_motion
-        b.context.view_layer.update()
-        vn_motion.ground(rig,b.data.objects[name+'_LOD0'])
-    stats[name]=counts
-    print('VN13',name,counts,flush=True)
-    b.context.scene.frame_set(1)
-    b.ops.file.make_paths_relative()
-    b.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
-    b.ops.export_scene.fbx(filepath=str(out/('Rain'+name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',
-        add_leaf_bones=False,bake_anim_use_all_actions=k in humans,bake_anim_use_nla_strips=False,
-        bake_anim_simplify_factor=.012,path_mode='RELATIVE',use_mesh_modifiers=True)
-    metrics.write_text(json.dumps(stats,indent=2))
+def export_set(src,out,textile,master,maker,country,args):
+    metrics=src/'metrics.json'
+    stats=json.loads(metrics.read_text()) if metrics.exists() else {}
+    for k,name in enumerate(names):
+        if args and k not in args:continue
+        b.ops.wm.open_mainfile(filepath=str(master/(name+'.blend')))
+        b.context.preferences.filepaths.save_version=0
+        rig=b.data.objects['Rig']
+        material=b.data.objects[name+'_LOD0'].data.materials[0]
+        tex=next(node for node in material.node_tree.nodes if node.type=='TEX_IMAGE')
+        previous=tex.image
+        tex.image=b.data.images.load(str(textile))
+        if not previous.users:b.data.images.remove(previous)
+        counts=[]
+        for lod in range(3):
+            obj=b.data.objects[name+'_LOD'+str(lod)]
+            sculpt=maker(lod,k)
+            mesh,bones=sculpt.build(obj.name)
+            old=obj.data
+            obj.vertex_groups.clear()
+            obj.data=mesh
+            b.data.meshes.remove(old)
+            mesh.materials.append(material)
+            if k in humans:vn_tailor.bind(obj,bones)
+            else:
+                for key,ids in bones.items():obj.vertex_groups.new(name=key).add(ids,1,'REPLACE')
+            assert all(v.groups and len(v.groups)<=4 for v in mesh.vertices)
+            refine(mesh,k,country,lod)
+            vn_performance.occlusion(mesh,lod)
+            counts.append(len(mesh.loop_triangles))
+        movement(rig,k)
+        if k in humans:
+            import vn_motion
+            b.context.view_layer.update()
+            vn_motion.ground(rig,b.data.objects[name+'_LOD0'],fit_cap=country>=0 and k==0)
+        assert counts[0]<=30000 and counts[2]<=3000,(name,counts)
+        stats[name]=counts
+        print('VN13',name,counts,flush=True)
+        b.context.scene.frame_set(1)
+        b.ops.file.make_paths_relative()
+        b.ops.wm.save_as_mainfile(filepath=str(src/(name+'.blend')),compress=True,relative_remap=True)
+        b.ops.export_scene.fbx(filepath=str(out/('Rain'+name+'.fbx')),apply_scale_options='FBX_SCALE_ALL',
+            add_leaf_bones=False,bake_anim_use_all_actions=k in humans,bake_anim_use_nla_strips=False,
+            bake_anim_simplify_factor=.012,path_mode='RELATIVE',use_mesh_modifiers=True)
+        metrics.write_text(json.dumps(stats,indent=2))
+
+if __name__=="__main__":
+    args=[int(i) for i in sys.argv[sys.argv.index('--')+1:]] if '--' in sys.argv else []
+    if not args or 0 in args or not textile.exists():
+        colors=swatches.copy()
+        colors[9:16]=['425234','718152','a2ac70','514937','766140','a08354','d4bb7d']
+        colors[29:31]=['687247','303e59']
+        vn_surface.generate(textile,colors,dye)
+    export_set(src,out,textile,root/'ArtSource/vietnam',Highlands,-1,args)

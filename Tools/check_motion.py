@@ -4,17 +4,21 @@ import pathlib,json,numpy as np
 root=pathlib.Path.cwd()
 import sys
 vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
-output=root/('QA/tmp/vn13' if vn13 else 'QA')
+tag=sys.argv[sys.argv.index('--world')+1] if '--world' in sys.argv else ''
+output=root/'QA/tmp/world13'/tag if tag else root/('QA/tmp/vn13' if vn13 else 'QA')
 output.mkdir(exist_ok=True,parents=True)
 result={}
 for name in ('Infantry','Commander','Militia','Engineer'):
-    b.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 else 'ArtSource/vietnam')/(name+'.blend')))
+    b.ops.wm.open_mainfile(filepath=str(root/('ArtSource/Highlands' if vn13 or tag else 'ArtSource/vietnam')/tag/(name+'.blend')))
     mesh=b.data.objects[name+'_LOD0']
     # A dedicated prop group keeps the wrist contact independent of its silhouette.
     carry=mesh.vertex_groups['Carry'].index
     prop={v.index for v in mesh.data.vertices if any(w.group==carry for w in v.groups)}
     assert prop
     arm=mesh.parent
+    if tag:
+        for socket in ('CarryFx','CastFx'):
+            assert socket in arm.pose.bones,(name,socket)
     graph=b.context.evaluated_depsgraph_get()
     clips=result[name]={}
     for clip in ('Idle','Travel','Signal','Burst','Lob','Climb','Ride','Fall'):

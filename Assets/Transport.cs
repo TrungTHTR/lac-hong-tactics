@@ -29,8 +29,6 @@ namespace Game.Presentation
             if(host==Kind.Plane) return Person(sub) ? new Vector3(.163f,.036f,.06f) : new Vector3(-.114f,.036f,0);
             return new Vector3(sub==Kind.Plane ? -.266f : .254f,.177f,-.088f);
         }
-        static Quaternion Facing(Kind host,Kind sub) =>
-            Quaternion.Euler(0,Person(sub) ? 90 : 0,0);
 
         // A saddle and steps, a suspended open gondola or a pair of outrigger
         // decks. Coordinates are in units of the longest edge of the host.
@@ -168,7 +166,7 @@ namespace Game.Presentation
             obj.transform.SetParent(deck,false);
             obj.transform.localPosition=Place(k,sub);
             obj.transform.localScale=Vector3.one*PassengerScale(k,sub)/TokenSize(sub);
-            obj.transform.localRotation=Facing(k,sub);
+            obj.transform.localRotation=Quaternion.identity;
             aboard[id]=true;
             if(Person(sub)) Run(obj,k==Kind.Base ? "Idle" : "Ride");
             else obj.GetComponentInChildren<Animation>()?.Stop();
@@ -212,7 +210,7 @@ namespace Game.Presentation
             var tr=g.transform;
             bool human=Person(sub);
             var end=deck.TransformPoint(Place(k,sub));
-            var face=deck.rotation*Facing(k,sub);
+            var face=deck.rotation;
             var outwards=k==Kind.Base ? deck.forward : deck.right*(Place(k,sub).x>0 ? 1 : -1);
             float size=engines[host].size;
             float scale=PassengerScale(k,sub)*size/TokenSize(sub);

@@ -4,7 +4,8 @@ import bpy, json, numpy as np
 import sys
 root=Path.cwd()
 vn13='--' in sys.argv and 'vn13' in sys.argv[sys.argv.index('--')+1:]
-output=root/('QA/tmp/vn13' if vn13 else 'QA')
+tag=sys.argv[sys.argv.index('--world')+1] if '--world' in sys.argv else ''
+output=root/'QA/tmp/world13'/tag if tag else root/('QA/tmp/vn13' if vn13 else 'QA')
 output.mkdir(exist_ok=True,parents=True)
 world='--' in sys.argv and 'world' in sys.argv[sys.argv.index('--')+1:]
 assert not (world and vn13), 'vn13 is a Vietnam-only set'
@@ -13,7 +14,7 @@ for country in countries:
     report={}
     for name in ('Tank','Artillery','Guard','Missile','Plane','Navy'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        fbx=root/'Assets/Highlands'/('Rain'+name+'.fbx') if vn13 else root/'Assets/Roster'/country/(name+'.fbx')
+        fbx=root/'Assets/Highlands'/tag/('Rain'+name+'.fbx') if vn13 or tag else root/'Assets/Roster'/country/(name+'.fbx')
         bpy.ops.import_scene.fbx(filepath=str(fbx))
         rig=next(o for o in bpy.data.objects if o.type=='ARMATURE')
         sockets=[b.name for b in rig.pose.bones if b.name.startswith('Vapor')]
