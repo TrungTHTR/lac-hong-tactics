@@ -9,6 +9,7 @@ Shader "Delta/Tide"
    #pragma vertex vert
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "WeatherLight.hlsl"
    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
    struct Vary {float4 clip:SV_POSITION;float3 world:TEXCOORD0;};
    Vary vert(float3 v:POSITION)
@@ -55,7 +56,7 @@ Shader "Delta/Tide"
      #if !defined(UNITY_COLORSPACE_GAMMA)
        horizon=SRGBToLinear(horizon);
      #endif
-     return half4(lerp(color,horizon,haze),1);
+     return half4(WeatherLight(lerp(color,horizon,haze),i.world,normal),1);
    }
    ENDHLSL
   }

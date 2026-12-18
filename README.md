@@ -1,8 +1,19 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-**VN-13-1 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+Bản tải gần nhất · **VN-14 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 8 bài huấn luyện và 12 thế cờ.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện và 24 thế cờ trong VN-14.
+
+## VN-14 · Học viện thực địa và hiệu ứng chiến trường
+
+[Xem video VN-14](QA/VN14/preview.mp4) · [Ảnh và kết quả kiểm thử](QA/VN14/) · [Kế hoạch chiến thuật](TACTICS-ROADMAP.md)
+
+[Tải APK và Windows ZIP](#phiên-bản-và-tải-bản-chơi-thử) · Video có chớp sáng. Hai gói chơi thử chạy ngoại tuyến.
+
+- Mở **Luật và video → Sổ tay nâng cao**. Mười chương có sơ đồ và nút mở bài thực hành. Đổi ngôn ngữ trong Cài đặt để đọc bằng tiếng Anh.
+- **Huấn luyện** có 8 bài cơ bản và 8 bài thực địa. **Giải thế cờ** có 12 thế một nước và 12 thế phối hợp trong một lượt. Chọn **Đến phần nâng cao** để đi thẳng tới nội dung mới. Gợi ý thay đổi sau mỗi lệnh. Hoàn thành theo cách khác vẫn được ghi nhận nếu hạ được Tư lệnh trong lượt.
+- Bật hiệu ứng ở mức **Vừa** hoặc **Cao** để xem ánh lửa phản chiếu trên mặt nước và kim loại, khói cuộn, mưa tạt, chớp và sương tầng thấp. Thử **Phòng trưng bày → Xe tăng → Xem hoạt cảnh**, hoặc mở các thế **Trinh sát đêm** và **Ba mũi trong bão**.
+- [Kế hoạch năng lực cho 11 quốc gia](TACTICS-ROADMAP.md) đang chờ duyệt. VN-14 giữ cân bằng hiện tại.
 
 ## VN-13-1 · Hai đội hình đối mặt
 
@@ -208,7 +219,7 @@ dotnet run --project Checks -c Release
 python Tools/serve.py
 ```
 
-Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để phát lại 20 bài và mở lần lượt 121 mẫu bằng trình duyệt.
+Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để kiểm thử 40 bài và mở lần lượt 121 mẫu bằng trình duyệt.
 
 ### Kiểm tra và đóng gói
 

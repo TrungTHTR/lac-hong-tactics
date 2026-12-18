@@ -15,6 +15,7 @@ Shader "LacHong/Highland"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "WeatherLight.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Strata); SAMPLER(sampler_Strata);
             CBUFFER_START(UnityPerMaterial)
@@ -69,7 +70,7 @@ Shader "LacHong/Highland"
                 c+=.13*grass*sun.color*saturate(dot(-n,sun.direction));
                 c+=glint*(.045+wet*.14)+half3(.13,.19,.21)*puddle;
                 c*=lerp(half3(1,1,1),half3(.46,.61,.8),_Moonlight);
-                return half4(c,1);
+                return half4(WeatherLight(c,i.p,n),1);
             }
             ENDHLSL
         }

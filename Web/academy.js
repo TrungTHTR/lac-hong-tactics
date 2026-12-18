@@ -56,6 +56,7 @@ function academy(index=0,play=false){
   const list=chapters(), [title,copy]=list[index];
   modal(t("Học viện chiến thuật","Tactical academy"),
     '<div class="academy"><nav>'+list.map(([name],i)=>btn(String(i+1).padStart(2,"0")+"　"+name,"academy("+i+",true)",i===index?"on":"")).join("")+
+    btn(t("Sổ tay nâng cao","Advanced manual"),"fieldGuide()","on","book")+
     btn(t("11 mô hình và luật đi","11 models and moves"),"manual()","","cube")+'</nav>'+
     '<section><video controls muted playsinline id="lesson-video" poster="academy/'+index+'.jpg"></video>'+
     '<h3>'+title+'</h3><p>'+copy+'</p>'+(index===7?'<p>'+fieldNotes()+'</p>':'')+

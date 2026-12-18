@@ -51,10 +51,13 @@ function projectMist(){
     fog.hidden=true;lastFog="";return;
  }
  fog.hidden=false;
- const stamp=[state.seed,info.frame,state.perspective,innerWidth,innerHeight,...points.slice(0,4),...points.slice(-4)].join();
+ const enhanced=options.quality>0&&options.fx;
+ fog.classList.toggle("soft-mist",enhanced);
+ const stamp=[state.seed,state.night,state.weather,info.frame,state.perspective,options.quality,options.fx,innerWidth,innerHeight,...points.slice(0,4),...points.slice(-4)].join();
  if(lastFog===stamp)return;
  lastFog=stamp;
- fog.width=Math.ceil(innerWidth*.5);fog.height=Math.ceil(innerHeight*.5);
+ const scale=enhanced && options.quality===2 ? .72 : .5;
+ fog.width=Math.ceil(innerWidth*scale);fog.height=Math.ceil(innerHeight*scale);
  const ctx=fog.getContext("2d");
  const xy=(x,y)=>{
    const i=Math.max(0,Math.min(9,Math.floor(x))),j=Math.max(0,Math.min(10,Math.floor(y)));
@@ -63,14 +66,29 @@ function projectMist(){
      return (1-b)*((1-a)*points[k]+a*points[k+2])+b*((1-a)*points[k+22]+a*points[k+24])};
    return [sample(0)*fog.width,sample(1)*fog.height];
  };
+ // Only the projected sight mask drives the overlay. The renderer never sees hidden units.
+ const mask=new Path2D();
  const shade=ctx.createLinearGradient(0,0,fog.width,fog.height);
  shade.addColorStop(0,"#183145");shade.addColorStop(.54,"#102232");shade.addColorStop(1,"#32485b");
  ctx.fillStyle=shade;ctx.strokeStyle="#1a3040";ctx.lineWidth=1.1;
  for(let p=0;p<132;p++) if(!state.sight[p]){
     let x=p%11,y=Math.floor(p/11);
-    ctx.beginPath();
-    ctx.moveTo(...xy(x-.5,y-.5));ctx.lineTo(...xy(x+.5,y-.5));
-    ctx.lineTo(...xy(x+.5,y+.5));ctx.lineTo(...xy(x-.5,y+.5));
-    ctx.closePath();ctx.fill();ctx.stroke();
+    mask.moveTo(...xy(x-.5,y-.5));mask.lineTo(...xy(x+.5,y-.5));
+    mask.lineTo(...xy(x+.5,y+.5));mask.lineTo(...xy(x-.5,y+.5));
+    mask.closePath();
+ }
+ ctx.fill(mask);
+ if(!enhanced){ctx.stroke(mask);return}
+ ctx.clip(mask);
+ const way=state.night?"111,156,190":"186,216,224";
+ const stride=options.quality===2?3:5;
+ for(let i=0;i<132;i+=stride){
+   const [x,y]=xy((i*7)%11,Math.floor(i/11));
+   const r=fog.width*(.08+.06*(.5+.5*Math.cos(i*2.83)));
+   const edge=ctx.createRadialGradient(x,y,0,x,y,r);
+   edge.addColorStop(0,"rgba("+way+",.24)");
+   edge.addColorStop(.58,"rgba("+way+",.084)");
+   edge.addColorStop(1,"rgba("+way+",0)");
+   ctx.fillStyle=edge;ctx.fillRect(x-r,y-r,2*r,2*r);
  }
 }

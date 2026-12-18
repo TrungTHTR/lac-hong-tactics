@@ -85,6 +85,7 @@ function climateInfo(){
 }
 function climate(s){
   setMist(s);
+  document.body.classList.toggle("field-light",!!s?.monsoon && options.fx && options.quality>0);
   document.body.dataset.sky=s?.monsoon && options.fx ? String(s.weather) : "";
   const wet=s?.advanced && !s.monsoon && s.weather>=2 && options.fx;
   document.body.dataset.rain=wet?s.weather:0;

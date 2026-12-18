@@ -1,6 +1,6 @@
 # Lạc Hồng · Bản chơi thử ngoại tuyến
 
-VN-13-1 giữ mã gói của VN-13. Mã phiên bản Android là 13001 (0.13.1-preview). Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13-1](../QA/VN13-1/README.md).
+Mã nguồn VN-14 dùng mã Android 14000 (0.14.0-preview) và giữ mã gói của VN-13-1. Bản tải gần nhất được ghi ở README gốc. Để đóng gói thử mà không phát hành, chạy `python Players/build.py --version VN-14 --local`. Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13-1](../QA/VN13-1/README.md).
 
 ## Tự động lưu và phát hành
 

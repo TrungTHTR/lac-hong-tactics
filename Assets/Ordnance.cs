@@ -11,7 +11,7 @@ namespace Game.Presentation
         {
             int n=verts.Count;
             verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
-            for(int i=0;i<4;i++) { uv.Add(Vector2.zero); colors.Add(tint); }
+            for(int i=0;i<4;i++) { uv.Add(Vector4.zero); colors.Add(tint); }
             tris.Add(n); tris.Add(n+1); tris.Add(n+2);
             tris.Add(n); tris.Add(n+2); tris.Add(n+3);
         }

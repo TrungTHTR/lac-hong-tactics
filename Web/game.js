@@ -212,6 +212,7 @@ function apply() {
   document.documentElement.lang = options.en ? "en" : "vi";
   document.body.classList.toggle("muted",options.muted);
   document.body.classList.toggle("contrast", options.contrast);
+  if(state) climate(state);
   volume();
   localStorage.setItem("delta.options", JSON.stringify(options));
   if (ready && unity) cmd("options " + JSON.stringify(options));
@@ -272,7 +273,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 13-1 · ${t("Bản thử","Preview")}</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 14 · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -354,16 +355,9 @@ const tutorials = () =>
     "Đưa Bộ binh đến e5|Dùng Dân quân bắt quân ở f5|Đưa Pháo qua cầu đến f7|Đưa Hải quân đến b6|Bắn tại chỗ vào d7|Cho Bộ binh lên Xe tăng ở g4|Chọn Bộ binh trong nhóm và tách tới g5|Xem sát thương rồi đánh e5",
     "Move infantry to e5|Capture f5 with militia|Cross the bridge to f7 with artillery|Move the ship to b6|Stay and capture d7|Embark infantry at g4|Select the passenger and move to g5|Preview damage and attack e5",
   ).split("|");
-function lessons(start) {
-  const done = mem.done || [];
-  modal(
-    start ? t("Giải thế cờ", "Puzzles") : t("Huấn luyện", "Training"),
-    `<p>${start ? t("Tìm nước bắt Tư lệnh trong một lượt.", "Find the commander capture in one move.") : t("Thực hiện mục tiêu trên bàn cờ.", "Complete each objective on the board.")}</p><div class="levels">${Array.from({ length: start ? 12 : 8 }, (_, i) => btn(`<b>${String(i + 1).padStart(2, "0")}</b>${start ? kinds()[[2, 3, 5, 6, 9, 4, 8, 7, 10, 6, 9, 5][i]] : tutorials()[i]}${done.includes(i + start) ? "<em>✓</em>" : ""}`, "study(" + (start + i) + ")")).join("")}</div>`,
-    "wide",
-  );
-}
 function study(i) {
-  launch({ ...fresh(), lesson: i, local: true, tactics: i === 7 });
+  stopFilm();
+  launch({ ...fresh(), lesson: i, local: true, tactics: i === 7 || i>=20 });
 }
 function manual() {
   stopFilm();
@@ -373,7 +367,7 @@ function manual() {
   ).split("|");
   modal(
     t("Sổ tay luật chơi", "Field manual"),
-    btn(t("Trở lại video","Back to videos"),"academy()","","back")+`<p>${t("Đỏ đi trước. Không được tự đặt Tư lệnh vào thế chiếu hoặc để hai Tư lệnh đối mặt. Quân nặng dùng cầu ở cột f và h. Chọn quân cùng phe để ghép nhóm, chọn hành khách để tách.", "Red opens. Avoid exposing your commander to check or facing the other commander. Heavy units use bridges f and h. Select a friendly carrier to join, or a passenger to split.")}</p><p>${fieldNotes()}</p><div class="help">${rows.map((s, i) => `<section><img loading="lazy" src="academy/unit-${i}.jpg" alt="${kinds()[i]}"><h3>${kinds()[i]}</h3><p>${s}</p><small>HP ${[8,12,5,4,5,9,6,6,6,6,10][i]} · ${t("Sát thương","Damage")} ${[3,0,3,3,3,5,5,4,4,4,5][i]}</small></section>`).join("")}</div>
+    btn(t("Sổ tay nâng cao","Advanced manual"),"fieldGuide()","on")+btn(t("Trở lại video","Back to videos"),"academy()","","back")+`<p>${t("Đỏ đi trước. Không được tự đặt Tư lệnh vào thế chiếu hoặc để hai Tư lệnh đối mặt. Quân nặng dùng cầu ở cột f và h. Chọn quân cùng phe để ghép nhóm, chọn hành khách để tách.", "Red opens. Avoid exposing your commander to check or facing the other commander. Heavy units use bridges f and h. Select a friendly carrier to join, or a passenger to split.")}</p><p>${fieldNotes()}</p><div class="help">${rows.map((s, i) => `<section><img loading="lazy" src="academy/unit-${i}.jpg" alt="${kinds()[i]}"><h3>${kinds()[i]}</h3><p>${s}</p><small>HP ${[8,12,5,4,5,9,6,6,6,6,10][i]} · ${t("Sát thương","Damage")} ${[3,0,3,3,3,5,5,4,4,4,5][i]}</small></section>`).join("")}</div>
  <p>${t("Chiến thuật cho ba lệnh khác quân, có máu và che chắn. Sát thương hiển thị trước. Mất Tư lệnh là thua. Hòa nếu lặp trạng thái ba lần hoặc hết nước mà không bị chiếu.", "Tactical mode gives three distinct orders, health and cover. Preview damage on the board. Losing the commander ends the match. Repeating three times or stalemate draws.")}</p>`,
     "wide",
   );
@@ -556,13 +550,17 @@ function outcome() {
   let d = info.data,
     l = d.lesson;
   if (l >= 0) {
-    store("done", [...new Set([...(mem.done || []), l])]);
+    const won=state.result===1;
+    if(won) store("done", [...new Set([...(mem.done || []), l])]);
+    const list=course(l),next=list[list.indexOf(l)+1];
+    const report=l<20?"":l<28?fieldCards()[l-20][2]:tips()[l-28];
     modal(
-      t("Hoàn thành", "Completed"),
-      (l !== 7 && l !== 19
-        ? btn(t("Tiếp theo", "Next"), "study(" + (l + 1) + ")", "primary")
+      won?t("Hoàn thành", "Completed"):t("Đã hết lượt","Turn over"),
+      (report?"<p>"+report+"</p>":"")+
+      (won && next!==undefined
+        ? btn(t("Tiếp theo", "Next"), "study(" + next + ")", "primary")
         : "") +
-        btn(t("Làm lại", "Retry"), "study(" + l + ")") +
+        btn(t("Làm lại", "Retry"), "study(" + l + ")",won?"":"primary") +
         btn(t("Menu", "Menu"), "home()"),
       "narrow",
       "",
@@ -627,7 +625,9 @@ function target(cell) {
   modal((name || (handheld ? t("Đến","To") : "")) + " " + coordinate(cell), text, "narrow");
 }
 function hint() {
+  if (!info.sourceId) return toast(t("Không còn gợi ý cho thế này. Thử làm lại.","No hint remains for this position. Try resetting."));
   toast(
+    (info.data.lesson>=20?names()[info.goalOrder]+" · ":"")+
     kinds()[state.units[info.sourceId].k] +
       " · " +
       coordinate(info.source) +
@@ -755,15 +755,7 @@ function hud() {
     a = s.units[inspectId || info.sel],
     side = sides()[s.side],
     klass = s.side ? "blue" : "red";
-  const lesson =
-    l < 0
-      ? ""
-      : l < 8
-        ? tutorials()[l]
-        : t(
-            "Bắt Tư lệnh trong một nước.",
-            "Capture the commander in one move.",
-          );
+  const lesson = objective(l);
   const cluster = a.id
     ? s.units.filter(
         (u) =>
@@ -852,12 +844,6 @@ window.delta = (msg) => {
       inspectId = 0;
       info = msg;
       state = info.state;
-      // Lessons use a board coordinate, including the cell shared by a carrier and passenger.
-      if (info.data.lesson >= 0) {
-        const unit = state.units.find(u => u.hp > 0 && u.side === 0 && u.pos === info.source &&
-            (info.data.lesson !== 6 || u.carrier !== 0));
-        info.sourceId = unit?.id || 0;
-      }
       dialog.innerHTML = "";
       scoreFrame();
       if (handheld && turn === -1 && innerWidth/innerHeight>1.72)
@@ -869,7 +855,7 @@ window.delta = (msg) => {
       hud();
       climate(state);
       if (state.result && screenName === "board") outcome();
-      else if(screenName==="board" && !room && state.advanced && info.data.local && previousTurn!==turn) handover();
+      else if(screenName==="board" && !room && state.advanced && info.data.local && info.data.lesson<0 && previousTurn!==turn) handover();
   }
 };
 canvas.onpointerdown = (e) => {

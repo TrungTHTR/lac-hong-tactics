@@ -4,10 +4,11 @@ using static Game.Core.Stats;
 using static Game.Core.Kind;
 namespace Game.Core
 {
-    public static class Study
+    public static partial class Study
     {
         public static State Setup(int lesson, out Move goal)
         {
+            if(lesson>=FieldStart) return FieldSetup(lesson,out goal);
             var s = new State { tactical = lesson == 7 };
             int i = lesson - 8;
             string[] cells = { "e7", "d6", "f6", "c5", "f3", "e6", "f5", "d5", "f6", "e5", "c7", "h5" };

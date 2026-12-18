@@ -33,7 +33,7 @@ namespace Game.Presentation
         class Info
         {
             public string type, reason; public State state; public Record data; public Move[] moves; public int[] damage, loss, checks, promotions, area, returnDamage, reach, stride, sightRadius;
-            public int frame, sel, goal, source, k, eventId; public bool ai;
+            public int frame, sel, goal, goalOrder, source, sourceId, k, eventId; public bool ai;
         }
         [Serializable]
         class Options
@@ -68,6 +68,7 @@ namespace Game.Presentation
         {
             if (atmosphere == null) return;
             Shader.SetGlobalFloat("_Breeze",options.fx?vaporClock:0);
+            if(!options.fx || loading || mode==0) effects.Hide();
             field.ShiftSky(vaporClock,pause ? 0 : Time.deltaTime,options.fx,options.quality);
             if (!options.fx || loading || mode == 0) { atmosphere.Hide(); return; }
             if (!pause) vaporClock += Time.deltaTime;
@@ -96,7 +97,7 @@ namespace Game.Presentation
         List<GameObject> markers = new List<GameObject>();
         State S => game.frames[frame];
         int replaySide=-1;
-        int Viewer => mode==3 ? replaySide : remote || !game.data.local ? game.data.human : S.side;
+        int Viewer => mode==3 ? replaySide : game.data.lesson>=Study.FieldStart ? 0 : remote || !game.data.local ? game.data.human : S.side;
         bool Hidden(State s, Unit u) => Viewer>=0 && s.HiddenFrom(Viewer,u);
         [Serializable] class Seat { public Record record; public State view; public int count; public Move order; }
         bool remote;
@@ -443,7 +444,7 @@ namespace Game.Presentation
             Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = observed, data = game.data, moves = choices.ToArray(), damage = d, loss = l, area=area, returnDamage=reaction, reach=reach, stride=stride, sightRadius=radius,
                 checks = game.frames.Take(frame+1).Select((s,i)=>s.check ? i : -1).Where(i=>i>=1).ToArray(),
                 promotions = observed.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
-                frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, source = S.units[goal.id].pos }));
+                frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, goalOrder=(int)goal.op, sourceId=goal.id, source = S.units[goal.id].pos }));
         }
         void Choose(int id)
         {
@@ -840,7 +841,9 @@ namespace Game.Presentation
             busy = true;
             skip = false;
             int token = epoch;
-            if (game.data.lesson >= 0 && !m.Same(goal) && !(game.data.lesson >= 8 && game.rules.Preview(S, m).result == Result.Red))
+            int lesson=game.data.lesson;
+            if (lesson >= 0 && lesson<Study.CombinationStart && !m.Same(goal) &&
+                !(lesson >= 8 && lesson<Study.FieldStart && game.rules.Preview(S, m).result == Result.Red))
             {
                 Emit("retry");
                 busy = false;
@@ -854,8 +857,10 @@ namespace Game.Presentation
             if(seat==null) game.Play(m);
             else { game.frames.Add(seat.view); serverFrame=seat.count; }
             frame++;
-            if (game.data.lesson >= 0)
-                S.result = Result.Red;
+            if (lesson>=Study.CombinationStart) {
+                if(S.side!=0 && S.result==Result.Playing) S.result=Result.Blue;
+                goal=Study.Guide(S,lesson,game.rules);
+            } else if (lesson >= 0) S.result = Result.Red;
             Emit("animate");
             if (seat==null && game.data.lesson < 0)
                 Dispatch(JsonUtility.ToJson(new Info { type = "save", data = game.data }));

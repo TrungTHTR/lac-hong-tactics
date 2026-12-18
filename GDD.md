@@ -1,6 +1,10 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
-**VN-13-1 · 18/12/2026 · Bản thử Android, Windows x64 và WebGL**
+**VN-14 · WebGL và bản chơi thử ngoại tuyến cho Android, Windows x64**
+
+[Gói VN-14](Releases/VN-14/) · [Video và kiểm thử WebGL](QA/VN14/)
+
+Android dùng phiên bản 0.14.0-preview, mã 14000. Hai gói dùng chung bản Unity WebGL với 16 bài huấn luyện, 24 thế cờ và 10 chương sổ tay nâng cao.
 
 Lạc Hồng là trò chơi Cờ Tư Lệnh 3D cho trình duyệt máy tính. Người chơi chỉ huy 19 quân trên bàn chiến thuật vùng sông nước, tìm đường bảo vệ Tư lệnh của mình và kết thúc trận bằng cách loại Tư lệnh đối phương. Mọi quyết định được giải bằng luật xác định. Quốc gia thay đổi tạo hình và lời thoại. Chế độ Tối giản dùng 13 quân mỗi bên.
 
@@ -161,11 +165,26 @@ Bộ binh, Dân quân và Công binh đứng riêng trong rừng tự ẩn nếu
 - Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
 - Hai người cùng máy luân phiên theo lượt.
 - Hai người trên hai trình duyệt có thể chơi cả ba bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
-- Tám bài hướng dẫn có mục tiêu cụ thể và gợi ý. Mười hai thế cờ cho phép thử lại và lưu hoàn thành.
+- 16 bài hướng dẫn và 24 thế cờ có mục tiêu, gợi ý, làm lại và lưu thành tích.
 - Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
 - Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
 
+### VN-14 · Học viện thực địa
+
+Giữ nguyên mã tiến độ 0–7 cho huấn luyện và 8–19 cho thế một nước. Các bài thực địa 20–27 dạy bắn từ đồi và hào, đắp bao cát, sửa cầu, cảnh giới, phá rừng, bay qua quân và bơi. Mỗi bài yêu cầu đúng thao tác được chỉ dẫn, có thể thử lại ngay.
+
+Các thế 28–39 là những vị trí Chiến thuật nâng cao soạn sẵn. Người chơi có tối đa ba lệnh trong một lượt Đỏ. Từng lệnh dùng cùng quy tắc sát thương, vùng cấm, công trình, địa hình và quan sát như trong trận. Gợi ý chỉ ra một chuỗi khả thi, không bắt người chơi làm theo. Chỉ thắng khi Tư lệnh Xanh bị loại. Hết lượt mà mục tiêu còn sống thì hiện hướng dẫn và nút thử lại. Tiến độ lưu riêng trên thiết bị, không ghi đè ván đang chơi.
+
+Mười chương sổ tay có sơ đồ, ví dụ và liên kết tới bài thực hành. [Học thuyết quốc gia](TACTICS-ROADMAP.md) là hướng nghiên cứu sau VN-14. Quốc gia vẫn chỉ thay đổi hình ảnh và giọng nói.
+
 ## 5. Mỹ thuật, âm thanh và camera
+
+### VN-14 · Lửa, sương và mưa
+
+- Dùng dữ liệu trên lưới hiệu ứng có sẵn. Lửa sáng nhanh, chuyển sang khói, tàn lửa và bụi hoặc hơi nước. Mặt đất, quân và nước nhận ánh sáng cục bộ theo khoảng cách. Lớp cháy nổ chỉ áp dụng cho mục tiêu không phải người.
+- Trong Chiến thuật nâng cao, mưa thay đổi hướng và độ dài theo gió, gợn nước xuất hiện tại điểm rơi. Chớp đồng bộ với độ sáng mặt nước và bề mặt ướt. Đây là hiệu ứng môi trường, không chỉ ra mục tiêu hoặc gây sát thương.
+- Sương thời tiết thay đổi màu theo thời điểm và khoảng cách. Sương chiến thuật bám theo các ô quan sát của phe đang chơi, vẫn che thông tin khi tắt hiệu ứng. Mức Thấp dùng hiệu ứng gọn. Vừa và Cao dùng shader khói, lửa và ánh phản chiếu. Cao tăng mật độ tia lửa, bọt và sương sát đất.
+
 
 ![Bảng tạo hình mẫu](QA/vietnam-0.png)
 

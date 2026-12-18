@@ -12,7 +12,7 @@ namespace Game.Presentation
     {
         readonly List<Vector3> verts=new List<Vector3>(1400);
         readonly List<Color> colors=new List<Color>(1400);
-        readonly List<Vector2> uv=new List<Vector2>(1400);
+        readonly List<Vector4> uv=new List<Vector4>(2000);
         readonly List<int> tris=new List<int>(2100);
         readonly Mesh mesh = new Mesh {name="Action FX"};
         readonly Transform eye;
@@ -23,6 +23,33 @@ namespace Game.Presentation
         static readonly Color foam=new Color(.54f,.96f,1);
         static readonly Color dust=new Color(.59f,.4f,.21f);
         bool economy;
+        bool fine;
+        Vector4 fireLight;
+        static readonly int FlashId=Shader.PropertyToID("_ImpactLight");
+        bool lit;
+        static Texture2D noise;
+        // Seamless octave field shared by all bursts, smoke banks and rain curtains.
+        static Texture2D Noise()
+        {
+            if(noise) return noise;
+            const int size=128;
+            noise=new Texture2D(size,size,TextureFormat.RGBA32,true,true) {
+                name="Monsoon turbulence",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear
+            };
+            var pixels=new Color32[size*size];
+            for(int y=0;y<size;y++) for(int x=0;x<size;x++) {
+                float u=x/(float)size,v=y/(float)size;
+                float Layer(float f,float seed) {
+                    float a=seed+u*f,b=seed+v*f;
+                    float tx=u*u*(3-2*u),ty=v*v*(3-2*v);
+                    return Lerp(Lerp(PerlinNoise(a,b),PerlinNoise(a-f,b),tx),
+                        Lerp(PerlinNoise(a,b-f),PerlinNoise(a-f,b-f),tx),ty);
+                }
+                pixels[x+size*y]=new Color(Layer(6,13),Layer(13,41),Layer(29,80),1);
+            }
+            noise.SetPixels32(pixels); noise.Apply(true,true);
+            return noise;
+        }
 
         public ActionFX(Camera cam)
         {
@@ -31,18 +58,25 @@ namespace Game.Presentation
             display.AddComponent<MeshFilter>().sharedMesh=mesh;
             var r=display.AddComponent<MeshRenderer>();
             r.shadowCastingMode=ShadowCastingMode.Off;
-            r.sharedMaterial=new Material(Resources.Load<Shader>("Plume"));
+            r.sharedMaterial=new Material(Resources.Load<Shader>("Plume")) { mainTexture=Noise() };
             Hide();
         }
-        public void Hide()=>display.SetActive(false);
+        public void Hide()
+        {
+            if(lit) Shader.SetGlobalVector(FlashId,Vector4.zero);
+            lit=false;
+            display.SetActive(false);
+        }
         public void StartFrame(int quality)
         {
-            economy=quality==0;
+            economy=quality==0; fine=quality>=2; fireLight=Vector4.zero;
             verts.Clear(); colors.Clear(); uv.Clear(); tris.Clear();
         }
         public void Show()
         {
             if(verts.Count==0) {Hide(); return;}
+            if(lit || fireLight.w>0) Shader.SetGlobalVector(FlashId,fireLight);
+            lit=fireLight.w>0;
             mesh.Clear();
             mesh.SetVertices(verts);
             mesh.SetColors(colors);
@@ -50,14 +84,14 @@ namespace Game.Presentation
             mesh.SetTriangles(tris,0);
             display.SetActive(true);
         }
-        void Quad(Vector3 p,Vector3 a,Vector3 b,Color c,float alpha)
+        void Quad(Vector3 p,Vector3 a,Vector3 b,Color c,float alpha,float mode=0,float phase=0)
         {
             if(alpha<=0) return;
             int n=verts.Count;
             c.a=Clamp01(alpha);
             verts.Add(p-a-b); verts.Add(p+a-b); verts.Add(p+a+b); verts.Add(p-a+b);
-            uv.Add(new Vector2(-1,-1)); uv.Add(new Vector2(1,-1));
-            uv.Add(new Vector2(1,1)); uv.Add(new Vector2(-1,1));
+            uv.Add(new Vector4(-1,-1,mode,phase)); uv.Add(new Vector4(1,-1,mode,phase));
+            uv.Add(new Vector4(1,1,mode,phase)); uv.Add(new Vector4(-1,1,mode,phase));
             for(int i=0;i<4;i++) colors.Add(c);
             tris.Add(n);tris.Add(n+1);tris.Add(n+2);
             tris.Add(n);tris.Add(n+2);tris.Add(n+3);
@@ -275,6 +309,10 @@ namespace Game.Presentation
         {
             if(t<0 || t>1) return;
             var p=origin+up*(human?.36f:blast?.35f:.24f);
+            if(!economy && !human) {
+                Detonation(origin,p,t,blast,water);
+                return;
+            }
             if(blast)
             {
                 for(int i=0;i<(economy?9:23);i++)

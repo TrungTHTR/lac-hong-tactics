@@ -21,6 +21,7 @@ Shader "LacHong/Brocade"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #include "WeatherLight.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             TEXTURE2D(_Weather); SAMPLER(sampler_Weather);
@@ -129,7 +130,7 @@ Shader "LacHong/Brocade"
                     }
                     color*=lerp(half3(1,1,1),half3(.64,.73,.91),_Moonlight);
                 }
-                return half4(color,1);
+                return half4(WeatherLight(color,i.pos,n),1);
             }
             ENDHLSL
         }

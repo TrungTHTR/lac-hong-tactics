@@ -22,8 +22,33 @@ class Tests
         s.Add(Commander, 1, Cell("g12"));
         return s;
     }
+    static void FieldExercises()
+    {
+        for(int i=Study.FieldStart;i<Study.Count;i++) {
+            var s=Study.Setup(i,out var g);
+            var match=new Match(new Record{lesson=i,tactics=true,local=true,version=3},s);
+            Check(s.frontier && s.monsoon && s.View(0).sight.Length==132,"field view");
+            for(int step=0;step<3;step++) {
+                Check(g.id!=0 && match.rules.Legal(match.S).Exists(m=>m.Same(g)), $"study {i} step {step}");
+                match.Play(g);
+                if(i<Study.CombinationStart) break;
+                if(match.S.result==Result.Red) {
+                    Check(step>0,"single order win "+i);
+                    break;
+                }
+                g=Study.Guide(match.S,i,match.rules);
+            }
+            if(i>=Study.CombinationStart) Check(match.S.result==Result.Red,"combination "+i);
+            if(i==23) Check(match.S.durability[Cell("f6")]==8,"repair");
+            if(i==24) Check(match.S.units[g.id].watching,"overwatch");
+            if(i==25) Check(match.S.Tile(g.to)==Ground.Plain,"grove");
+            if(i==26) Check(match.S.units[g.id].Alive && match.S.board[Cell("g4")]==g.id,"safe return");
+        }
+        Console.WriteLine("VN-14 field exercises and combinations passed");
+    }
     static void Main()
     {
+        FieldExercises();
         SortieTests.Run();
         VN10.Run();
         FrontierTests.Positions();
