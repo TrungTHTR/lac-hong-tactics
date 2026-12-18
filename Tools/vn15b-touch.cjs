@@ -1,0 +1,41 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+const b=await chromium.launch({channel:'chrome',args:['--enable-webgl','--enable-unsafe-swiftshader']});
+try{
+const p=await b.newPage({hasTouch:true,isMobile:true,viewport:{width:844,height:390}});
+p.on("pageerror",e=>console.log(e.message));
+await p.goto("http://127.0.0.1:8765/");
+await p.waitForFunction("ready&&unity",null,{timeout:60000});
+await p.evaluate('pilotLibrary()');
+assert.equal(await p.locator(".pilot-grid .example").count(),22);
+const card=p.locator('.pilot-grid [data-nation="10"]');
+await card.locator("summary").tap();
+assert(await card.locator("details p").isVisible());
+await card.locator(".example").nth(1).tap();
+await p.waitForFunction("pilotExample?.stage===2");
+await p.locator(".pilot-example .primary").tap();
+await p.waitForFunction("!animating && info?.data?.moves?.at(-1)?.skill===2 && info.data.red===10");
+await p.locator(".pilot-example button").last().tap();
+await p.waitForFunction("document.querySelector('.pilot-examples')");
+await p.evaluate('menu();setRule(3);togglePilot()');
+const shot=name=>p.screenshot({path:"QA/VN15B/"+name+".jpg",quality:91});
+await shot("touch-setup");
+await p.locator('.match-options select').nth(2).selectOption("1");
+await p.locator('.match-options select').nth(3).selectOption("4");
+await p.getByRole('button',{name:"Bắt đầu trận"}).tap();
+await p.waitForFunction("state?.doctrine&&points.length");
+console.log(await p.evaluate("[state.redNation,state.blueNation]"));
+await p.evaluate("selectPiece(state.units.find(u=>u.side===0&&u.k===2).id)");
+await p.getByRole('button',{name:/Tiền sát/}).tap();await shot("touch-board");
+await p.getByRole('button',{name:/Kích hoạt/}).tap();
+await p.waitForFunction("state.redWait===5 && !animating");
+await p.getByRole("button",{name:"Kết thúc lượt"}).tap();
+await p.waitForFunction("!info.ai && state.turn===3 && !animating",null,{timeout:60000});
+assert(await p.evaluate("state.redWait===4 && mem.auto.data.version===7"));
+await p.reload();
+await p.waitForFunction("ready&&mem.auto&&unity",null,{timeout:60000});
+await p.getByRole("button",{name:"Tiếp tục"}).tap();
+await p.waitForFunction("state?.redWait===4 && state.turn===3");
+console.log("Touch, US backup, AI turn, autosave and reload passed");
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

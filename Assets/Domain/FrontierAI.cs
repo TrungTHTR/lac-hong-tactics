@@ -24,6 +24,60 @@ namespace Game.AI
             return best;
         }
         static int ValueOf(Unit v) => v.k==Kind.Commander ? 1300 : v.k==Kind.Base ? 105 : 40+values[(int)v.k]/6;
+        // Look one activation beyond this turn, on the same projected board as Legal.
+        // A ridge is useful only if a legal dry exit actually improves the approach.
+        static int RidgePlan(State after,int origin,int hill,int goal) {
+            if(after.Tile(hill)!=Ground.Hill) return 0;
+            int best=0;
+            for(int i=0;i<4;i++) {
+                if(!after.Descent(hill,i==0?10:i==1?-10:i==2?12:-12,out int dest)) continue;
+                int gain=Dist(origin,goal)-Dist(dest,goal);
+                if(gain>0) best=Math.Max(best,64+gain*5);
+            }
+            return best;
+        }
+        // A fort is passable. Only invest a charge when it protects the enemy line.
+        static bool SiegeTarget(State s,int team,int p,int goal) {
+            if(!s.sight[p] || s.Tile(p)!=Ground.Fort || s.builders[p]!=(1-team)+1 ||
+               s.durability[p]<=5 || (s.board[p]!=0 && s.units[s.board[p]].side==team)) return false;
+            if(State.Distance(p,goal)<=3) return true;
+            foreach(var e in s.units)
+                if(e.Alive && e.side!=team && e.carrier==0 && State.Distance(e.pos,p)<=1) return true;
+            return false;
+        }
+        static int PrepareOrder(State s,Move m,State after,int goal,int nation) {
+            var u=s.units[m.id];
+            if(nation==9 && u.k==Kind.Militia && m.op==Order.Move && after.units[m.id].Alive) {
+                if(m.skill==1) return Dist(m.to,goal)<Dist(u.pos,goal)?64:-36;
+                if(s.Wait(u.side)>1 || after.reactionDamage!=0) return 0;
+                int direct=RidgePlan(after,u.pos,m.to,goal);
+                if(direct>0) return direct;
+                // Approach an empty hill via one intermediate cell. Reject a
+                // detour if this unit can already climb the same hill directly.
+                for(int y=Math.Max(0,m.to/11-1);y<=Math.Min(11,m.to/11+1);y++)
+                for(int x=Math.Max(0,m.to%11-1);x<=Math.Min(10,m.to%11+1);x++) {
+                    int p=y*11+x;
+                    if(after.board[p]==0 && State.Distance(u.pos,p)==2 &&
+                       RidgePlan(after,u.pos,p,goal)>0) return 48;
+                }
+            }
+            if(nation==10 && u.k==Kind.Artillery) {
+                if(m.op==Order.Demolish && m.skill==2 && SiegeTarget(s,u.side,m.to,goal)) return 138;
+                if(m.op!=Order.Move || s.Wait(u.side)>1 || after.reactionDamage!=0 || !after.units[m.id].Alive) return 0;
+                int best=0;
+                for(int y=Math.Max(0,m.to/11-3);y<=Math.Min(11,m.to/11+3);y++)
+                for(int x=Math.Max(0,m.to%11-3);x<=Math.Min(10,m.to%11+3);x++) {
+                    int p=11*y+x;
+                    if(!SiegeTarget(s,u.side,p,goal)) continue;
+                    int gap=State.Distance(m.to,p);
+                    if(gap==0 || gap>=State.Distance(u.pos,p)) continue;
+                    if(gap==1) return 76;
+                    best=38;
+                }
+                return best;
+            }
+            return 0;
+        }
         int Advantage(State s, Move m, State after, int goal)
         {
             if(m.op==Order.End) return -38;
@@ -78,10 +132,16 @@ namespace Game.AI
                         int danger=0;
                         foreach(var e in s.units) if(e.Alive && e.side!=u.side && State.Distance(e.pos,u.pos)<=3) danger++;
                         value+=danger>0 ? (nation==1?18:24) : -13;
+                    } else if(m.op==Order.Demolish) {
+                        bool own=b.Alive && b.side==u.side || s.builders[m.to]==u.side+1;
+                        value+=own?-60:after.durability[m.to]==0?24:9;
+                        if(!own && value<0 && Dist(m.to,goal)<Dist(u.pos,goal) &&
+                           (s.Tile(m.to)==Ground.Wall || s.Tile(m.to)==Ground.Grove)) value=16;
                     } else if(m.op==Order.Repair) value+=s.Tile(m.to)==Ground.Bridge?34:15;
                     else if(m.op==Order.Sandbags) value+=Dist(m.to,goal)<Dist(u.pos,goal)?12:-8;
                     else value+=Dist(m.to,goal)<Dist(u.pos,goal)?6:-12;
                 }
+                if(nation==9 || nation==10) value+=PrepareOrder(s,m,after,goal,nation);
                 if(nation==7 && s.Wait(s.side)<=1) {
                     if(m.op==Order.Join && (u.k==Kind.Infantry && b.k==Kind.Tank || u.k==Kind.Militia && b.k==Kind.Navy))
                         value+=after.LandingPossible(b.pos,b.k==Kind.Navy)?130:34;

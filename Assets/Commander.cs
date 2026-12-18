@@ -823,7 +823,26 @@ namespace Game.Presentation
                 t=Mathf.Min(1,t+Time.deltaTime*options.speed/.88f);
                 float phase=Mathf.Sin(t*Mathf.PI);
                 if(animate) {
-                    if(Person(actor.k)) Pose(model,"Signal",t);
+                    if(Person(actor.k)) {
+                        if(nation==6 || nation==9) {
+                            Pose(model,"Travel",t);
+                            model.transform.localPosition=start+facing*(.074f*phase);
+                            model.transform.localRotation=rot*Quaternion.Euler(phase*(nation==9?16:9),0,0);
+                        } else Pose(model,"Signal",t);
+                    }
+                    else if(actor.k==Kind.Navy) {
+                        model.transform.localPosition=start+Vector3.up*(.026f*phase);
+                        model.transform.localRotation=rot*Quaternion.Euler(-3*phase,0,4*phase*Mathf.Sin(6*t));
+                    }
+                    else if(actor.k==Kind.Missile || actor.k==Kind.Guard && nation==3) {
+                        float sweep=actor.k==Kind.Guard?20:8;
+                        model.transform.localRotation=rot*Quaternion.Euler(-phase*(nation==10?8:4),sweep*phase*Mathf.Sin(6*t),0);
+                    }
+                    else if(actor.k==Kind.Artillery || nation==9) {
+                        float recoil=Mathf.Exp(-Mathf.Pow((t-.58f)*11,2));
+                        model.transform.localPosition=start+Vector3.up*(.025f*recoil);
+                        model.transform.localRotation=rot*Quaternion.Euler(4*recoil-3*phase,0,0);
+                    }
                     else {
                         bool jet=actor.k==Kind.Plane;
                         model.transform.localPosition=start+Vector3.up*(jet?.19f:.015f)*phase;

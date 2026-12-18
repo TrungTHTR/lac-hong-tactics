@@ -11,7 +11,22 @@ const {chromium}=require('playwright'), path=require('node:path'), assert=requir
     return route.fulfill({path:path.join("BuildPreview/Game",url.pathname)});
   });
   await p.goto(origin+"/index.html");
-  await p.waitForFunction("ready && unity");
+  await p.waitForFunction("ready && unity",null,{timeout:60000});
+  assert(await p.evaluate(()=>packaged && handheld));
+  await p.evaluate(()=>pilotLibrary());
+  assert.equal(await p.locator(".pilot-grid .example").count(),22);
+  for(const [n,k] of [[9,1],[10,2]]){
+    await p.locator('.pilot-grid [data-nation="'+n+'"] .example').nth(k-1).tap();
+    await p.waitForFunction("pilotExample?.stage===2");
+    await p.locator(".pilot-example .primary").tap();
+    await p.locator(".debrief").waitFor();
+    assert(await p.evaluate(([nation,skill])=>info.data.version===7 && pilotExample.n===nation &&
+      info.data.moves.at(-1).skill===skill,[n,k]));
+    await p.locator(".debrief button").last().tap();
+    await p.locator(".pilot-grid").waitFor();
+  }
+  await p.evaluate(()=>menu());
+  console.log("Offline WebGL library, Ridge trail and Bunker breach OK");
   await p.getByRole("button",{name:"Cài đặt",exact:true}).tap();
   await p.locator(".preferences select").nth(1).selectOption("1");
   await p.locator("input[onchange*='prefs.muted']").check();

@@ -91,8 +91,10 @@ class Tests
     static void Main()
     {
         if(int.TryParse(Environment.GetEnvironmentVariable("VN15_SERIES"),out int seeds)){DoctrineTests.Series(seeds);return;}
+        if(int.TryParse(Environment.GetEnvironmentVariable("VN15_AUDIT"),out int maps)){DoctrineAudit.Run(maps);return;}
         CapturePositions();
         DoctrineTests.Positions();
+        if(Environment.GetEnvironmentVariable("VN15_PRACTICE")=="1") DoctrineTests.ReplayExamples();
         FieldExercises();
         SortieTests.Run();
         VN10.Run();

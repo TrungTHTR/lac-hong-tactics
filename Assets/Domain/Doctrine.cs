@@ -13,9 +13,9 @@ namespace Game.Core
         public int Nation(int team)=>team==0?redNation:blueNation;
         public int Wait(int team)=>team==0?redWait:blueWait;
         public static bool Pilot(int n)=>n==0 || n==1 || n==2 || n==4 || n==7;
-        public void EnableDoctrine(int red,int blue)
+        public void EnableDoctrine(int red,int blue,bool expanded=false)
         {
-            if(!monsoon || !frontier || !Pilot(red) || !Pilot(blue)) throw new ArgumentException("Unsupported doctrine");
+            if(!monsoon || !frontier || red<0 || red>10 || blue<0 || blue>10 || (!expanded && (!Pilot(red) || !Pilot(blue)))) throw new ArgumentException("Unsupported doctrine");
             doctrine=true; redNation=red; blueNation=blue;
             reinforced=new bool[132];
             Observe();
@@ -70,10 +70,34 @@ namespace Game.Core
             if(n==7 && u.k==Militia && !night && Dry(u.pos) && r<3) {
                 for(int i=0;i<132;i++) if(Stats.Mixed(i) && Distance(i,u.pos)==1) return 3;
             }
+            if(n==3 && u.k==Navy && night && Stats.Sea(u.pos) && EmptyHost(u.id)) return 4;
+            if(n==3 && u.k==Guard && u.stance) return Math.Min(4,r+1);
+            if(n==5 && u.k==Artillery && !night && Tile(u.pos)==Ground.Hill) return 4;
+            if(n==8 && u.k==Guard && night && u.watching && Tile(u.pos)==Ground.Plain) return 3;
+            if(n==8 && u.k==Artillery && u.stance) return Math.Min(3,r+1);
+            if(n==9 && u.k==Militia && night && Tile(u.pos)==Ground.Hill) return 3;
+            if(n==10 && u.k==Missile && !night && u.watching && Tile(u.pos)==Ground.Plain) return 3;
             return r;
         }
-        public bool ObservedBy(Unit u,int p)=>!doctrine || u.k!=Militia || Nation(u.side)!=7 ||
-            p%11==u.pos%11 || p/11==u.pos/11 || Distance(u.pos,p)<=OrdinaryRadius(u);
+        public bool ObservedBy(Unit u,int p) {
+            if(!doctrine || Distance(u.pos,p)<=OrdinaryRadius(u)) return true;
+            int dx=Math.Abs(p%11-u.pos%11),dy=Math.Abs(p/11-u.pos/11);
+            switch(Nation(u.side)) {
+                case 3: return u.k!=Navy || dx==0 && Stats.Sea(p);
+                case 5: case 7: case 10: return dx==0 || dy==0;
+                case 9: return dx==dy;
+                default:return true;
+            }
+        }
+        public bool Descent(int from,int step,out int p) {
+            int mid=from+step;p=mid+step;
+            return p>=0 && p<132 && Math.Abs(from%11-p%11)==2 && (from/11<6)==(p/11<6) &&
+                Dry(mid) && Dry(p) && board[mid]==0 && board[p]==0 &&
+                ClearCorner(from,mid) && ClearCorner(mid,p);
+        }
+        bool ClearCorner(int a,int b) {
+            return Tile(a/11*11+b%11)!=Ground.Peak && Tile(b/11*11+a%11)!=Ground.Peak;
+        }
     }
 }
 namespace Game.Rules
@@ -85,11 +109,25 @@ namespace Game.Rules
             int n=s.Nation(s.side);
             for(int i=moves.Count-1;i>=0;i--) {
                 var m=moves[i];var u=s.units[m.id];
-                if(n==0 && m.op==Order.Repair && s.Limit(m.to)-s.durability[m.to]>=3 ||
+                var g=s.Tile(m.to);
+                if(n==5 && m.op==Order.Demolish && u.k==Artillery && s.durability[m.to]>=6) m.skill=1;
+                else if(n==5 && m.op==Order.Demolish && u.k==Engineer && s.durability[m.to]>3 &&
+                        (g==Ground.Bags || g==Ground.Grove || g==Ground.Foundation)) m.skill=2;
+                else if(n==10 && m.op==Order.Demolish && u.k==Artillery && g==Ground.Fort && s.durability[m.to]>5) m.skill=2;
+                else if(m.op==Order.Stay && u.k==Missile && u.carrier==0) {
+                    var enemy=s.units[s.board[m.to]];
+                    if(!enemy.Alive || !s.Visible(s.side,m.to)) continue;
+                    if(n==8 && (enemy.k==Artillery || enemy.k==Missile) && s.Shield(m.to)>0 ||
+                       n==10 && enemy.k==Base) m.skill=1;
+                    else continue;
+                }
+                else if(n==0 && m.op==Order.Repair && s.Limit(m.to)-s.durability[m.to]>=3 ||
                    n==4 && m.op==Order.Sandbags) m.skill=1;
                 else if(m.op==Order.Watch && (n==0 && u.k==Infantry && s.Dry(u.pos) ||
                      n==4 && u.k==Guard && s.Dry(u.pos) ||
-                     n==1 && u.k==Infantry && s.Radius(u)<4)) m.skill=2;
+                     n==1 && u.k==Infantry && s.Radius(u)<4 ||
+                     n==3 && u.k==Guard && s.Radius(u)<4 ||
+                     n==8 && u.k==Artillery && s.Radius(u)<3)) m.skill=2;
                 else continue;
                 moves.Add(m);
             }
@@ -98,7 +136,7 @@ namespace Game.Rules
                     for(int p=0;p<132;p++) if(State.Distance(u.pos,p)==1 && s.Visible(u.side,p) && s.CanReinforce(p))
                         moves.Add(new Move(u.id,p,Order.Repair){skill=1});
             }
-            if(n==0 || n==4) return;
+            if(n==0 || n==4 || n==5 || n==8 || n==10) return;
             foreach(var u in s.units) {
                 if(!u.Alive || u.side!=s.side || s.Used(u.id)) continue;
                 if(n==7) {
@@ -112,10 +150,32 @@ namespace Game.Rules
                     }
                     continue;
                 }
-                if(u.carrier!=0 || !(n==1 && u.k==Plane && s.weather==2 ||
+                if(u.carrier!=0) continue;
+                if(n==3 && u.k==Navy && Stats.Sea(u.pos) && s.EmptyHost(u.id)) {
+                    // There are only two sea files. A five-cell open-sea ray must be vertical.
+                    for(int dir=-11;dir<=11;dir+=22)
+                        for(int i=1;i<=5;i++){
+                            int p=u.pos+dir*i;
+                            if(p<0 || p>=132 || !Stats.Sea(p) || s.Tile(p)==Ground.Reef || s.board[p]!=0) break;
+                            if(i==5)moves.Add(new Move(u.id,p,Order.Move){skill=1});
+                        }
+                    continue;
+                }
+                if(n==6 && u.k==Engineer && s.EmptyHost(u.id)) {
+                    for(int i=0;i<4;i++) if(s.LandingLane(u.pos,false,i,out int p))
+                        moves.Add(new Move(u.id,p,Order.Move){skill=2});
+                    continue;
+                }
+                if(n==9 && u.k==Militia && s.Tile(u.pos)==Ground.Hill) {
+                    for(int i=0;i<4;i++) if(s.Descent(u.pos,i==0?10:i==1?-10:i==2?12:-12,out int p))
+                        moves.Add(new Move(u.id,p,Order.Move){skill=1});
+                    continue;
+                }
+                if(!(n==6 && u.k==Infantry || n==9 && u.k==Tank && s.Tile(u.pos)==Ground.Pit ||
+                    n==1 && u.k==Plane && s.weather==2 ||
                     n==2 && (u.k==Tank || u.k==Artillery)) || !s.EmptyHost(u.id)) continue;
                 // Use the same terrain, air defence and route checks as a normal order.
-                int skill=u.k==Artillery?2:1;
+                int skill=u.k==Artillery || n==9?2:1;
                 var extended=new List<Move>();
                 Generate(s,u,extended,-1,skill);
                 foreach(var m in extended) {

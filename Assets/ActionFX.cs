@@ -129,6 +129,45 @@ namespace Game.Presentation
                 } else if(nation==4) {
                     var edge=heading*Cos(i*.22f-1.43f)+right*Sin(i*.22f-1.43f);
                     Ray(p+edge*.38f+up*.13f*fade,up*.13f*fade,.026f,tint,fade*.72f);
+                } else if(nation==3) {
+                    if(skill==1) {
+                        var spray=right*side*(.14f+.34f*f)-heading*(.16f+.45f*f)+up*.13f*Sin(f*PI);
+                        Puff(p+spray,.044f+.044f*f,foam,alpha);
+                    } else {
+                        float a=t*PI*2-i*.044f;
+                        var beam=heading*Cos(a)+right*Sin(a);
+                        Ray(p+up*.18f+beam*.34f,beam*.30f,.012f,foam,fade*(1-i/14f));
+                    }
+                } else if(nation==5) {
+                    if(skill==1) {
+                        var gun=p+up*.27f+heading*.36f;
+                        Puff(gun+Scatter(i)*.18f*f,.07f+.08f*f,dust,alpha*.7f);
+                        Ray(gun+heading*.4f*f+Scatter(i)*.12f*f,heading*.062f,.011f,core,alpha);
+                    } else {
+                        Vector3 spark=heading*.28f+Scatter(i)*f*.24f+up*.39f*Sin(PI*f);
+                        Ray(p+spark,spark*.08f,.009f,core,alpha);
+                    }
+                } else if(nation==6) {
+                    var step=heading*(t*.62f-.3f)+right*side*(.08f+f*.19f);
+                    Puff(p+step+up*.14f*Sin(f*PI),.04f+.037f*f,skill==1?foam:dust,alpha);
+                } else if(nation==8) {
+                    float a=PI*2*i/14+t*1.6f;
+                    var edge=right*Cos(a)+up*Sin(a);
+                    var center=p+up*.34f+heading*(skill==1?.42f:.12f);
+                    Ray(center+edge*(.46f-.29f*fade),Cross(heading,edge)*.043f,.012f,tint,fade);
+                    if(skill==2) Puff(p-heading*f*.36f+up*.11f,.085f,dust,alpha);
+                } else if(nation==9) {
+                    var stone=p+heading*(f*.52f-.13f)+right*side*(.11f+.19f*f)+up*.12f*Sin(PI*f);
+                    Puff(stone,skill==1?.038f:.088f,dust,alpha*.8f);
+                    if(skill==1) Ray(stone,heading*.037f,.015f,core,alpha);
+                } else if(nation==10) {
+                    if(skill==1) {
+                        var axis=(heading*.56f+up*.84f).normalized;
+                        Ray(p+axis*(.28f+.51f*f)+right*.052f*side,axis*.056f,.012f,core,alpha);
+                    } else {
+                        var chip=Scatter(i)*.23f*f+up*.24f*Sin(PI*f);
+                        Ray(p+heading*.39f+chip,chip*.15f,.02f,dust,alpha);
+                    }
                 } else {
                     var wake=right*side*(.13f+.34f*f)+heading*(.47f*f)+up*(f*(1-f)*.62f);
                     Puff(p+wake,.074f,skill==1?foam:dust,alpha);

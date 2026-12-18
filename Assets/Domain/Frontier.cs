@@ -150,7 +150,8 @@ namespace Game.Core
             int hp=durability[p],owner=builders[p];
             if(doctrine) reinforced=(bool[])reinforced.Clone();
             if(m.op==Order.Demolish) {
-                hp=Math.Max(0,hp-u.Power);
+                int breach=m.skill==1?2:m.skill==2?1:0;
+                hp=Math.Max(0,hp-u.Power-breach);
                 if(hp==0) {
                     if(doctrine) reinforced[p]=false;
                     owner=0;

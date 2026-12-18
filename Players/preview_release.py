@@ -38,6 +38,8 @@ class Version(NamedTuple):
 
     @property
     def label(self):
+        if self == Version(15, 2):
+            return "15B"
         return f"{self.number:02}" + (f"-{self.patch}" if self.patch else "")
 
     @property
@@ -53,9 +55,14 @@ class Version(NamedTuple):
 
 
 def parse_version(name):
+    # VN-15B is the public label of 0.15.2. Never allocate its code twice.
+    if name == "VN-15B":
+        return Version(15, 2)
+    if name == "VN-15-2":
+        raise ValueError("15002 is reserved for VN-15B")
     match = re.fullmatch(r"VN-([0-9]{2}|[1-9][0-9]{2,5})(?:-([1-9][0-9]{0,2}))?", name)
     if not match:
-        raise ValueError("Use VN-14 or VN-13-1")
+        raise ValueError("Use VN-15B, VN-16 or VN-13-1")
     n = Version(int(match[1]), int(match[2] or 0))
     if not n.number or (n.patch and n.number < 13):
         raise ValueError("Patch releases start with VN-13-1")
@@ -64,11 +71,11 @@ def parse_version(name):
 
 def versions():
     return sorted((parse_version(p.name) for p in Path("Releases").glob("VN-*")
-                   if p.is_dir() and re.fullmatch(r"VN-\d+(?:-\d+)?", p.name)), reverse=True)
+                   if p.is_dir() and re.fullmatch(r"VN-(?:15B|\d+(?:-\d+)?)", p.name)), reverse=True)
 
 
 def tag(n):
-    return "vn15-1-preview-2" if n.label=="15-1" else f"vn{n.label}-preview-1"
+    return "vn15-1-preview-2" if n.label=="15-1" else f"vn{n.label.lower()}-preview-1"
 
 
 def render(text):
@@ -89,7 +96,7 @@ def render(text):
     check(text.count(start) == text.count(end) == 1 and text.index(start) < text.index(end),
           "README preview markers missing")
     text = text[:text.index(start)] + start + "\n\n" + "\n".join(rows) + "\n\n" + text[text.index(end):]
-    return re.sub(r"\*\*VN-\d+(?:-\d+)? · Bản thử nghiệm", f"**VN-{versions()[0].label} · Bản thử nghiệm", text, count=1)
+    return re.sub(r"\*\*VN-(?:15B|\d+(?:-\d+)?) · Bản thử nghiệm", f"**VN-{versions()[0].label} · Bản thử nghiệm", text, count=1)
 
 
 def preflight(n, resume=False, public_preview=False):
@@ -127,6 +134,20 @@ def archive(n):
     run("git","commit","--only","-m",f"Archive VN-{n.label} Android and Windows previews","--","README.md",*paths)
 
 
+def release_notes(n):
+    intro = "Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64."
+    if n.label != "15B":
+        return intro
+    base = f"https://github.com/{REPO}/blob/{tag(n)}"
+    return (
+        "Chiến thuật nâng cao có đủ 11 học thuyết quốc gia. Thao trường có 22 lệnh với hoạt cảnh, thoại và gợi ý khắc chế. "
+        "AI Ấn Độ tìm đường lên đồi để mở lối đi chéo. AI Israel đưa pháo tới gần công sự đã phát hiện.\n\n"
+        + intro + " Windows cần WebView2. Android dùng mã 15002 (0.15.2-preview). "
+        "Hãy xuất ván lưu trước khi gỡ ứng dụng.\n\n"
+        f"[Hướng dẫn]({base}/README.md) · [Thiết kế]({base}/GDD.md) · [Kiểm thử AI]({base}/QA/VN15B/RECHECK.md)"
+    )
+
+
 def publish(n):
     folder = Path("Releases", f"VN-{n.label}")
     paths = [folder/name for name in NAMES]
@@ -140,7 +161,7 @@ def publish(n):
     if tag(n) not in json.loads(output(*gh,"list",*opts,"--limit","100","--json","tagName","--jq","map(.tagName)")):
         run(*gh,"create",tag(n),*opts,"--target",sha,"--draft","--prerelease",
             "--title",f"Lạc Hồng · VN-{n.label} · Android và Windows Preview" + (" 2 · Luật thế chỗ" if n.label=="15-1" else ""),
-            "--notes","Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
+            "--notes",release_notes(n))
     def view():
         data = json.loads(output(*gh,"view",tag(n),*opts,"--json","assets,targetCommitish,isDraft,isPrerelease"))
         check(data["targetCommitish"] == sha and data["isPrerelease"], "Unexpected release target")

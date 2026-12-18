@@ -2,7 +2,17 @@
 
 Bản tải gần nhất · **VN-15-1 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện, 28 thế cờ và 10 tình huống học thuyết trong VN-15-1.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện, 28 thế cờ và 22 tình huống học thuyết trong VN-15B.
+
+## VN-15B · Học thuyết của 11 quốc gia
+
+[Thử 22 lệnh](http://127.0.0.1:8765/?review=15b) · [Video 6 quốc gia](QA/VN15B/Highlights.mp4) · [Tình huống thử](QA/VN15B/) · [Kiểm thử cân bằng sau cập nhật](QA/VN15B/RECHECK.md)
+
+Trên Android, Windows hoặc WebGL, chọn **Chơi mới → Chiến thuật nâng cao → Học thuyết quốc gia → Thử 22 năng lực**. Chọn tên nội tại ◇ để đọc điều kiện, chọn I hoặc II để vào thế mẫu. Nhấn **Xem gần** rồi kích hoạt. [Bảng kết quả](QA/VN15B/debrief-5.jpg) so sánh hiệu quả với lệnh thường khi có thể, gợi ý khắc chế và cho phép chuyển sang nhánh kia. Các lệnh chia sẻ hồi chiêu 5 vòng. Hai bản cài chơi ngoại tuyến. Với WebGL trên máy, chạy `StartGame.bat` trước khi mở liên kết Thao trường.
+
+**AI chuẩn bị thế cờ.** Dân quân Ấn Độ ưu tiên đồi có đường xuống chéo thông thoáng giúp tiến gần mục tiêu, kể cả khi phải đi qua một ô trung gian. Pháo binh Israel tìm vị trí kề công sự địch đã phát hiện gần mục tiêu hoặc quân phòng thủ. AI tính thời gian hồi lệnh và tránh đường có sát thương cảnh giới đã biết khi chuẩn bị. Giữ nguyên chỉ số, sát thương và các điều kiện dùng lệnh.
+
+**Kiểm thử phát hành.** 29.996 ván AI hoàn tất, gồm 4.536 ván đối chiếu, 24.200 ván trên 100 bản đồ mới và 1.260 ván Thường, Khó bổ sung. Ở mức Dễ trên bản đồ mới, Ấn Độ đạt 48,9% và Israel 50,65% trong 2.000 ván khác quốc gia mỗi nước. Phá chốt vẫn hiếm. Anh đạt 46,2%, cần theo dõi thêm trước khi thay đổi chỉ số.
 
 ## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
 
@@ -21,11 +31,11 @@ Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người 
 
 Mở **Luật và video** để xem chương 10–15, rồi chọn **Thực hành** ngay bên dưới video. Bốn thế cuối của **Giải thế cờ** dùng ô vừa chiếm để tìm Tư lệnh trong sương mù.
 
-## VN-15-1 · Học thuyết quốc gia
+## Năm học thuyết đầu tiên từ VN-15-1
 
-[Thao trường 10 năng lực](http://127.0.0.1:8765/?review=15a) · [Kết quả sau điều chỉnh](QA/VN15-1/) · [Ảnh và số liệu gốc](QA/VN15A/) · [Thiết kế](VN-15-REVIEW.md)
+[Kết quả sau điều chỉnh](QA/VN15-1/) · [Ảnh và số liệu gốc](QA/VN15A/) · [Thiết kế](VN-15-REVIEW.md)
 
-Chọn **Chơi mới → Chiến thuật nâng cao → Học thuyết quốc gia** khi đấu máy hoặc chơi hai người cùng máy. Chọn Việt Nam, Hoa Kỳ, Liên Xô, Đức hoặc Nhật Bản. Chạm đồng hồ hai phe để so sánh. Chọn quân có lệnh đặc biệt rồi chạm ✦ để xem ô hợp lệ. Chạm lại để hủy. Năng lực chính và dự phòng cùng hồi sau 5 vòng. Thao trường cho thử từng lệnh từ ván AI mà không thay đổi ván tự lưu.
+Chọn **Chơi mới → Chiến thuật nâng cao → Học thuyết quốc gia** khi đấu máy hoặc chơi hai người cùng máy. Chọn hai trong 11 quốc gia hoặc cùng một quốc gia cho cả hai phe. Chạm đồng hồ hai phe để so sánh. Chọn quân có lệnh đặc biệt rồi chạm ✦ để xem ô hợp lệ. Chạm lại để hủy. Năng lực chính và dự phòng cùng hồi sau 5 vòng. Thao trường có 20 tình huống từ ván AI và hai thế dựng theo luật. Thử lệnh tại đây vẫn giữ nguyên ván tự lưu.
 
 Công binh Việt Nam gia cố cầu, tường, bao cát và công sự nguyên vẹn thêm 2 độ bền một lần. Dân quân Nhật Bản có thể đổ bộ chéo. AI kiểm tra bãi xuống quân trước khi ghép và di chuyển phương tiện. Đức giữ nguyên thông số. Học thuyết chưa bật cho phòng IP.
 

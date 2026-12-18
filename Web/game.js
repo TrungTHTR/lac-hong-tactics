@@ -274,7 +274,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15-1 · ${t("Bản thử","Preview")}</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15B · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -315,7 +315,7 @@ function setup() {
 }
 function launch(data, replay = false) {
   if(data.advanced && !data.seed && !replay && !data.moves.length)
-    data={...data,version:data.version===6?6:5,seed:1+Math.floor(Math.random()*2147483646)};
+    data={...data,version:data.version>=6?data.version:5,seed:1+Math.floor(Math.random()*2147483646)};
   animating = false;
   turn = -1;
   lastFrame = -1;
@@ -393,7 +393,7 @@ function galleryScenes() {
 }
 let reviewOpened = false;
 function openReview() {
-  if(!reviewOpened && ready && unity && new URLSearchParams(location.search).get("review")==="15a"){
+  if(!reviewOpened && ready && unity && new URLSearchParams(location.search).get("review")?.match(/^15[ab]$/)){
     reviewOpened=true;pilotLibrary();return;
   }
   const link = new URLSearchParams(location.search);
@@ -516,7 +516,7 @@ async function importSave(file) {
     if (!file || file.size > 650000) throw 0;
     let d = JSON.parse(await file.text());
     if (
-      ![1,2,3,4,5,6].includes(d.version) ||
+      ![1,2,3,4,5,6,7].includes(d.version) ||
       d.lesson !== -1 ||
       !Array.isArray(d.moves) ||
       d.moves.length > 4000 ||
@@ -706,7 +706,9 @@ function mark() {
     if(hit && skillMode){
       const regular=info.moves.findIndex(m=>!m.skill && m.op===info.moves[index].op && m.to===p);
       const from=regular>=0?info.damage[regular]:state.durability[p];
-      text='<span class="pilot-target">✦'+(info.moves[index].op>=6 ? " "+from+"→"+info.damage[index] : "")+"</span>";
+      const attack=info.moves[index].op===2;
+      const delta=attack?" −"+info.damage[index]+" HP":info.moves[index].op>=6?" "+from+"→"+info.damage[index]:"";
+      text+='<span class="pilot-target">✦'+delta+'</span>';
     }
     if(hit && working) text='<span class="toolmark">◆</span>';
     if(hit && !working && info.sel && state.units[info.sel].k===9 && flightRisk(p) && !hazard)

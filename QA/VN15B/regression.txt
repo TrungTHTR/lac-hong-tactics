@@ -1,0 +1,11 @@
+VN-15-1 capture and garrison tests passed
+AI ridge, artillery approach, siege, ownership and cooldown passed
+33 doctrine branch and counter scenarios passed
+VN-15B doctrine positions passed
+All 22 practice actions and replays passed
+VN-14 field exercises and combinations passed
+VN-13 sortie OK
+VN10 positions and 1000 maps passed
+Frontier positions passed
+VN-12 positions and 250 weather/replay seeds passed
+Position checks passed

@@ -1,0 +1,178 @@
+[
+  {
+    "file": "order-0-1.ogg",
+    "duration": 1.883,
+    "sr": 22050,
+    "rms_db": -12.98,
+    "peak_db": -1.99,
+    "sha256": "0809f2ad75f70ba11ca5a63c66a7637156df4f062e2a4dd4a21e88baec116f3d"
+  },
+  {
+    "file": "order-0-2.ogg",
+    "duration": 0.928,
+    "sr": 22050,
+    "rms_db": -12.76,
+    "peak_db": -2.15,
+    "sha256": "2f8ddbb7a271e5c1d68eed4547b39fdfd3c89fc4cad1a498b234011e8242040c"
+  },
+  {
+    "file": "order-1-1.ogg",
+    "duration": 2.107,
+    "sr": 22050,
+    "rms_db": -12.92,
+    "peak_db": -1.67,
+    "sha256": "18f21b4a1141064388af7818e903a0e7b75088db74e03010fe4c2721e37357db"
+  },
+  {
+    "file": "order-1-2.ogg",
+    "duration": 1.344,
+    "sr": 22050,
+    "rms_db": -12.93,
+    "peak_db": -1.83,
+    "sha256": "302daf3c17783209de807b2dfc586090c7b0a05d10d79d9aa9177c80071eb44f"
+  },
+  {
+    "file": "order-10-1.ogg",
+    "duration": 1.439,
+    "sr": 22050,
+    "rms_db": -12.96,
+    "peak_db": -1.45,
+    "sha256": "ac13b0c0088b427573f19a488972167964bfcd49cb6e7ac7bbeb878cdb10a7b9"
+  },
+  {
+    "file": "order-10-2.ogg",
+    "duration": 1.173,
+    "sr": 22050,
+    "rms_db": -14.72,
+    "peak_db": -2.63,
+    "sha256": "de57d6a8538aca6b661eca53e5fc13bad22248d557631eaeabc4ca6a5f762e91"
+  },
+  {
+    "file": "order-2-1.ogg",
+    "duration": 0.903,
+    "sr": 22050,
+    "rms_db": -13.65,
+    "peak_db": -1.87,
+    "sha256": "53e9a386040f3fd4207380ea93745519c321b436a0c35f4735335db36c098318"
+  },
+  {
+    "file": "order-2-2.ogg",
+    "duration": 0.926,
+    "sr": 22050,
+    "rms_db": -12.9,
+    "peak_db": -1.85,
+    "sha256": "41a4438cd9c4f5b43fa082207d50c9a834e1a213f6c960e95c397723b87372ee"
+  },
+  {
+    "file": "order-3-1.ogg",
+    "duration": 0.855,
+    "sr": 22050,
+    "rms_db": -13.07,
+    "peak_db": -1.92,
+    "sha256": "7ce65c160560d61674c68fdb1de380d699298de2bd31e9bc6a65d578e275eb44"
+  },
+  {
+    "file": "order-3-2.ogg",
+    "duration": 0.795,
+    "sr": 22050,
+    "rms_db": -12.8,
+    "peak_db": -1.71,
+    "sha256": "78d31501b435ec9db296ab37718decf53a00599923ada82362480cbe7c0b4b5c"
+  },
+  {
+    "file": "order-4-1.ogg",
+    "duration": 0.937,
+    "sr": 22050,
+    "rms_db": -12.9,
+    "peak_db": -1.95,
+    "sha256": "5e60f15c4635241826420831311eab817b88ba3edc7b10f2bce88e8e99be6169"
+  },
+  {
+    "file": "order-4-2.ogg",
+    "duration": 0.727,
+    "sr": 22050,
+    "rms_db": -12.75,
+    "peak_db": -2.0,
+    "sha256": "bafd057b929b59fb61ca7b80eb9301dd92f94be7dd6ce2f3efe209c45d900209"
+  },
+  {
+    "file": "order-5-1.ogg",
+    "duration": 0.903,
+    "sr": 22050,
+    "rms_db": -12.76,
+    "peak_db": -1.96,
+    "sha256": "39c5cee1fec8a5fa585f07430807ef5a2c834f7be9797b62a6beafc81a9a5c46"
+  },
+  {
+    "file": "order-5-2.ogg",
+    "duration": 0.908,
+    "sr": 22050,
+    "rms_db": -12.86,
+    "peak_db": -1.96,
+    "sha256": "2ffaeab47395e5de07da4ce36bb1da0e09bc634799a3d882101184199fe09e98"
+  },
+  {
+    "file": "order-6-1.ogg",
+    "duration": 1.023,
+    "sr": 22050,
+    "rms_db": -13.03,
+    "peak_db": -2.02,
+    "sha256": "34cbb7a8ec9cfc4578ce32be00bf50cb042a9058c26456db42f874a9042bceb4"
+  },
+  {
+    "file": "order-6-2.ogg",
+    "duration": 1.009,
+    "sr": 22050,
+    "rms_db": -12.84,
+    "peak_db": -1.99,
+    "sha256": "872d911b0a57bd39bf49a2add751681ebad0eb13790d3bee12b09f8626ef56e3"
+  },
+  {
+    "file": "order-7-1.ogg",
+    "duration": 1.187,
+    "sr": 22050,
+    "rms_db": -12.81,
+    "peak_db": -1.91,
+    "sha256": "8936988a932281071c043aaa5224416e3a23b42b6b9f83ec53b0ae6530415688"
+  },
+  {
+    "file": "order-7-2.ogg",
+    "duration": 1.029,
+    "sr": 22050,
+    "rms_db": -12.9,
+    "peak_db": -1.92,
+    "sha256": "aefe68259e82f5040de4a5c15186778328b5b215e9b482069716b1d24b518210"
+  },
+  {
+    "file": "order-8-1.ogg",
+    "duration": 1.784,
+    "sr": 22050,
+    "rms_db": -13.0,
+    "peak_db": -1.87,
+    "sha256": "f2555625fca8498ea220e6911e184e0db31c88d01dd2525d982a9d10020af32c"
+  },
+  {
+    "file": "order-8-2.ogg",
+    "duration": 1.633,
+    "sr": 22050,
+    "rms_db": -12.99,
+    "peak_db": -2.0,
+    "sha256": "adedc3f736b4b77a8723d11dbd17a3fc5f75176bde8272aa8e99134d6693933f"
+  },
+  {
+    "file": "order-9-1.ogg",
+    "duration": 1.271,
+    "sr": 22050,
+    "rms_db": -12.77,
+    "peak_db": -1.97,
+    "sha256": "eef6c3c7a70f8ed34cc01b9e5651ce2403b2bbb9a8f4b21efb906d4ba5402fce"
+  },
+  {
+    "file": "order-9-2.ogg",
+    "duration": 1.141,
+    "sr": 22050,
+    "rms_db": -12.9,
+    "peak_db": -1.95,
+    "sha256": "fec67b6b37bd80eacce067ff39b141592c4e81e9dda9c8de787fc22af79b3b20"
+  }
+]

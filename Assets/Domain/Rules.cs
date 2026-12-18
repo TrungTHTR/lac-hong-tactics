@@ -136,6 +136,7 @@ namespace Game.Rules
                 bool walk = true, intercepted = false;
                 int prev = a.pos;
                 int cost=s.monsoon?s.Cost(a,a.pos,true):0;
+                if(special==2 && k==Tank) cost=0;
                 for (int n = 1; n <= limit; n++)
                 {
                     int x = a.pos % 11 + dx * n, y = a.pos / 11 + dy * n;
@@ -152,7 +153,7 @@ namespace Game.Rules
                         continue;
                     }
                     if(s.monsoon) cost|=s.Cost(a,p,false);
-                    bool inStride=!s.monsoon || n<=Math.Max(1,range-State.Penalty(special==0?cost:cost & ~(k==Tank?1:4)));
+                    bool inStride=!s.monsoon || n<=Math.Max(1,range-State.Penalty(special==0 || k==Tank && special==2 ? cost : cost & ~(k==Tank?1:4)));
                     if(s.monsoon && swim && n==2 && (!water && !waterStart || s.board[p]!=0)) inStride=false;
                     if(!s.monsoon && swim && n==2 && (!water && !waterStart || s.board[p]!=0)) break;
                     if(k==Navy && ground==Ground.Reef) break;
@@ -390,7 +391,8 @@ namespace Game.Rules
                 {
                     if(s.advanced && s.Tile(a.pos)==Ground.Grove) s.units[i].exposed=true;
                     bool exchange = a.k == Plane && Zone(s, p, a.side);
-                    int hit = s.tactical ? Math.Max(1,a.Power-s.Shield(p)) : 100;
+                    int bonus=m.skill==1 && a.k==Missile ? 1 : 0;
+                    int hit = s.tactical ? Math.Max(1,a.Power+bonus-s.Shield(p)) : 100;
                     if(s.doctrine && hit>1 && s.Absorb(s.units[t],a,m.op)) hit--;
                     s.units[t].hp -= hit;
                     if (s.units[t].hp <= 0)
@@ -457,7 +459,10 @@ namespace Game.Rules
                 s.units[w.id].watching=false;
                 s.units[w.id].exposed=true;
                 s.reaction=w.id; s.reacted=id;
-                s.reactionDamage=Math.Min(target.hp,Math.Max(1,w.Power-s.Shield(target.pos)));
+                s.reactionDamage=Math.Max(1,w.Power-s.Shield(target.pos));
+                if(s.doctrine && target.k==Infantry && s.Nation(target.side)==6 && Stats.Mixed(target.pos) &&
+                    s.Shield(target.pos)==0 && s.reactionDamage>1 && s.Spend(target.side)) s.reactionDamage--;
+                s.reactionDamage=Math.Min(target.hp,s.reactionDamage);
                 s.units[id].hp-=s.reactionDamage;
                 if(!s.units[id].Alive) Remove(s,id);
                 if(target.k==Commander) s.units[w.id].hero=true;

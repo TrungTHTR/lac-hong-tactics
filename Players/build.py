@@ -53,7 +53,7 @@ def prepare():
             shutil.copyfile(source,target)
     assert set(f for f in stage.rglob("*") if f.is_file())==set(current), "Unexpected files in staging"
     menu = stage/"game.js"
-    menu.write_bytes(re.sub(rb"VN \xc2\xb7 \d+(?:-\d+)?", f"VN · {version.label}".encode(), menu.read_bytes()))
+    menu.write_bytes(re.sub(rb"VN \xc2\xb7 (?:15B|\d+(?:-\d+)?)(?= )", f"VN · {version.label}".encode(), menu.read_bytes()))
     # The game crest in launcher icon sizes.
     icon = Image.new("RGB",(512,512),"#0b202b")
     d=ImageDraw.Draw(icon)
@@ -120,7 +120,7 @@ def windows():
 
 parser = argparse.ArgumentParser()
 parser.add_argument("platform", nargs="?", choices=["android","windows","both"], default="both")
-parser.add_argument("--version", help="VN-14 or VN-13-1")
+parser.add_argument("--version", help="VN-15B or VN-13-1")
 parser.add_argument("--local", action="store_true")
 parser.add_argument("--public-preview", action="store_true", help="Publish to the public Lạc Hồng repository")
 parser.add_argument("--resume", action="store_true")

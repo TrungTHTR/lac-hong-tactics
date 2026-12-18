@@ -1,5 +1,28 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
+## VN-15B · Học thuyết của 11 quốc gia
+
+[Thử 22 lệnh](http://127.0.0.1:8765/?review=15b) · [Video 6 quốc gia](QA/VN15B/Highlights.mp4) · [Tình huống thử](QA/VN15B/) · [Kiểm thử cân bằng sau cập nhật](QA/VN15B/RECHECK.md)
+
+Trên Android, Windows hoặc WebGL, chọn **Chơi mới → Chiến thuật nâng cao → Học thuyết quốc gia → Thử 22 năng lực**. Chọn tên nội tại ◇ để đọc điều kiện, chọn I hoặc II để vào thế mẫu. Nhấn **Xem gần** rồi kích hoạt. Thao trường ghi lại dự báo theo tầm nhìn của phe ra lệnh trước khi đổi lượt. Sau hoạt cảnh, bảng kết quả nêu chỉ số thay đổi, kết quả lệnh thường nếu có và một cách khắc chế. Đổi nhánh mở thế mẫu riêng và giữ nguyên ván tự lưu. Các lệnh chia sẻ hồi chiêu 5 vòng. Hai bản cài chơi ngoại tuyến. Với WebGL trên máy, chạy `StartGame.bat` trước khi mở liên kết Thao trường.
+
+**AI chuẩn bị thế cờ.** Dân quân Ấn Độ ưu tiên đồi có đường xuống chéo thông thoáng giúp tiến gần mục tiêu, kể cả khi phải đi qua một ô trung gian. Pháo binh Israel tìm vị trí kề công sự địch đã phát hiện gần mục tiêu hoặc quân phòng thủ. AI tính thời gian hồi lệnh và tránh đường có sát thương cảnh giới đã biết khi chuẩn bị. Giữ nguyên chỉ số, sát thương và các điều kiện dùng lệnh.
+
+**Kiểm thử phát hành.** 29.996 ván AI hoàn tất, gồm 4.536 ván đối chiếu, 24.200 ván trên 100 bản đồ mới và 1.260 ván Thường, Khó bổ sung. Ở mức Dễ trên bản đồ mới, Ấn Độ đạt 48,9% và Israel 50,65% trong 2.000 ván khác quốc gia mỗi nước. Phá chốt vẫn hiếm. Anh đạt 46,2%, cần theo dõi thêm trước khi thay đổi chỉ số.
+
+| Quốc gia | Nội tại | I · Chủ động | II · Dự phòng |
+|---|---|---|---|
+| Anh | Hải đăng mở thêm ô biển thứ tư dọc tàu trống ban đêm | Hải trình dài cho tàu trống đi 5 ô biển theo cột thông suốt | Quan sát bờ tăng một ô nhìn cho Phòng không cảnh giới, tối đa 4 |
+| Pháp | Đo đạc trận địa cho Pháo trên đồi thấy ô thứ tư theo hàng và cột ban ngày | Pháo công thành trừ 7 độ bền vật cản kề còn từ 6 | Dọn vật cản trừ 4 độ bền bao cát, bụi hoặc móng kề bằng Công binh |
+| Trung Quốc | Giữ đầu cầu giảm 1 sát thương cảnh giới đầu mỗi vòng khi Bộ binh dừng ở ô hỗn hợp không có che chắn | Vượt bãi lầy bỏ phí bùn hoặc ngập nông khi bơi 2 ô | Mở đường cho Công binh trống đi 2 ô thẳng trên đất bằng khô cùng bờ |
+| Hàn Quốc | Trực đêm cho Phòng không cảnh giới trên đất bằng thấy 3 ô ban đêm | Phản pháo dùng Tên lửa bắn tại chỗ bỏ 1 che chắn của Pháo hoặc Tên lửa đang thấy | Hỏa điểm cộng 1 ô nhìn cho Pháo cảnh giới, tối đa 3 |
+| Ấn Độ | Quan sát sườn giúp Dân quân trên đồi thấy ô thứ ba theo đường chéo ban đêm | Đường sườn núi đi chéo 2 ô từ đồi trên đất khô cùng bờ, không cắt góc núi | Qua hào bỏ phí hào xuất phát của Xe tăng trống, vẫn tính mọi phí tiếp theo |
+| Israel | Xác định mục tiêu cho Tên lửa cảnh giới trên đất bằng thấy ô thứ ba theo hàng và cột ban ngày | Công kích sở chỉ huy dùng Tên lửa bắn tại chỗ với sức mạnh 5 trước che chắn | Phá chốt dùng Pháo kề công sự kiên cố trừ 6 độ bền |
+
+Bản ghi v7 dùng 11 học thuyết. V6 tiếp tục giới hạn 5 nước. V5 là đối chứng tắt thẻ. Trường captureRevision độc lập với lựa chọn học thuyết. Không tăng tầm cấm bay hoặc tầm phản ứng khi cộng tầm nhìn. Lệnh phá chỉ tác động địa hình. Phá Sở chỉ huy bằng tên lửa vẫn bảo toàn Tư lệnh trong đồn.
+
+Thao trường dựng từ 20 lịch sử AI và hai thế được đi theo kịch bản hợp lệ. Hai thế này cho xem Đường sườn núi và Phá chốt ngay cả khi AI không chọn. Tư thế, cử động thân tàu, nòng pháo, nhịp chạy và góc xoay được điều khiển trên mô hình hiện có. Hiệu ứng theo lệnh dùng sóng tàu và quét bờ, bụi phá vật cản, vệt bơi và bước chân, vòng ngắm, bụi đá, tín hiệu mục tiêu. Giọng ngắn được tổng hợp ngoại tuyến bằng eSpeak NG. Có thể tắt thoại và hiệu ứng độc lập.
+
 ## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
 
 Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người hoặc qua phòng IP. Trong Chiến thuật, chỉ tiến vào sau khi hạ mục tiêu và ô đã trống. Khi mục tiêu còn máu, cả hai giữ ô.
@@ -21,7 +44,7 @@ Ván mới ghi `captureRevision=1` trong dữ liệu lưu và ảnh chụp phòn
 
 Cập nhật sau VN-15A. Giữ tuyến sửa tối đa 4 khi thiếu ít nhất 3 độ bền hoặc tăng cả trần và độ bền hiện tại thêm 2 cho cầu, tường, bao cát và công sự nguyên vẹn chưa gia cố. Hai đầu cầu dùng chung mức gia cố. Không cộng dồn với bao cát 6 của Đức. Phá hủy xóa gia cố. Đổ bộ nhanh cho phép hai bước cùng hướng chéo trên đất bằng khô, cùng bờ, cả đường trống. Rời xe giữ hướng thẳng. AI Nhật Bản đánh giá đường tách khi ghép quân và chọn vị trí vận chuyển. Thông số Đức giữ nguyên. [Đối chiếu sau cân bằng](QA/VN15-1/).
 
-Bật tùy chọn trong Chiến thuật nâng cao, đội hình đầy đủ khi đấu AI hoặc hai người trên máy. Các phe có thể cùng quốc gia. Chọn công khai trước khi sinh bản đồ. Ngoài năm quốc gia đã triển khai, các nước khác vẫn chơi được khi tắt tùy chọn. [Chi tiết năng lực](VN-15-REVIEW.md) · [Dữ liệu và tình huống review](QA/VN15A/).
+Bật tùy chọn trong Chiến thuật nâng cao, đội hình đầy đủ khi đấu AI hoặc hai người trên máy. Các phe có thể cùng quốc gia. Chọn công khai trước khi sinh bản đồ. Ván v6 dùng năm nước bên dưới. Ván mới v7 bổ sung sáu nước trong bảng VN-15B đầu tài liệu. [Chi tiết năng lực](VN-15-REVIEW.md) · [Dữ liệu và tình huống review](QA/VN15A/).
 
 | Quốc gia | Nội tại | Lệnh chính | Lệnh dự phòng |
 |---|---|---|---|

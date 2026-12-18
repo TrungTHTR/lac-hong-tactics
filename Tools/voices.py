@@ -54,11 +54,18 @@ rallies={
   1: ((9,"Flight window open. Let's fly!"),(2,"Scouts, eyes forward!")),
   2: ((5,"Танки, вперёд!"),(6,"Орудия на позицию!")),
   4: ((4,"Stellung verstärken!"),(7,"Stellung halten!")),
+  3: ((10,"Full speed ahead!"),(7,"Eyes on the coast!")),
+  5: ((6,"Feu sur la muraille !"),(4,"Dégagez le passage !")),
+  6: ((2,"全队渡河！"),(4,"工兵开路！")),
+  8: ((8,"목표 확인! 발사!"),(6,"포병대, 경계 개시!")),
+  9: ((3,"पहाड़ी से आगे बढ़ो!"),(5,"खाई से बाहर निकलो!")),
+  10: ((8,"המטרה זוהתה, אש!"),(6,"פרצו את הביצור!")),
   7: ((3,"じょうりく、かいし！"),(2,"ぜんいん、こうしゃ！"))
 }
 def lines():
     if "--doctrine" in sys.argv:
         for n,orders in rallies.items():
+            if "--new" in sys.argv and n in (0,1,2,4,7):continue
             for i,(k,text) in enumerate(orders,1):
                 yield n,k,i,scripts[n][0],text
         return
@@ -116,6 +123,14 @@ def main():
         seen.add(sig)
         filename=f"order-{n}-{i}.ogg" if "--doctrine" in sys.argv else f"{n}-{k}-{i}.ogg"
         sf.write(out/filename,a,sr,subtype="VORBIS",compression_level=.32)
+        # Check the decoded signal. Vorbis can overshoot the pre-encode limiter.
+        if "--doctrine" in sys.argv:
+            for _ in range(4):
+                peak=np.max(np.abs(sf.read(out/filename)[0]))
+                if peak<=.94: break
+                a*=.84/peak
+                sf.write(out/filename,a,sr,subtype="VORBIS",compression_level=.32)
+            assert np.max(np.abs(sf.read(out/filename)[0]))<=.94,filename
         if k==10 and i==2: print(lang,len(seen),round(len(a)/sr,2),flush=True)
-    assert len(seen)==(10 if "--doctrine" in sys.argv else 33 if "--he" in sys.argv else 363)
+    assert len(seen)==((12 if "--new" in sys.argv else 22) if "--doctrine" in sys.argv else 33 if "--he" in sys.argv else 363)
 if __name__=="__main__":main()
