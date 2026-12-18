@@ -12,12 +12,12 @@ using static Game.Core.Stats;
 static class DoctrineTests
 {
     static readonly int[] nations={0,1,2,4,7};
-    static Record New(int red,int blue,int seed,int v=6)=>new Record{version=v,tactics=true,advanced=true,red=red,blue=blue,seed=seed};
+    static Record New(int red,int blue,int seed,int v=6)=>new Record{captureRevision=1,version=v,tactics=true,advanced=true,red=red,blue=blue,seed=seed};
     public static void Series(int seeds)
     {
         var pairs=new List<(int red,int blue,int seed,int version)>();
         for(int map=1;map<=seeds;map++) {
-            if(Environment.GetEnvironmentVariable("VN15_EXAMPLES")=="1" && !new[]{1,21,22,40,61}.Contains(map)) continue;
+
             pairs.Add((0,0,map,5));
             foreach(int red in nations)foreach(int blue in nations) if(red!=blue)pairs.Add((red,blue,map,6));
         }
@@ -36,7 +36,7 @@ static class DoctrineTests
                 var m=ai.Best;
                 if(m.skill>0)counts[side*2+m.skill-1]++;
                 if(m.skill!=0 && Environment.GetEnvironmentVariable("VN15_EXAMPLES")=="1"){
-                    var file=$"QA/tmp/{s.Nation(side)}-{m.skill}.json";
+                    var file=$"QA/tmp/laws-{s.Nation(side)}-{m.skill}.json";
                     lock(nations) {
                         var json=System.Text.Json.JsonSerializer.Serialize(new {g.data,order=m,side},new System.Text.Json.JsonSerializerOptions{IncludeFields=true});
                         if(!System.IO.File.Exists(file)||System.IO.File.ReadAllText(file).Length>json.Length) System.IO.File.WriteAllText(file,json);

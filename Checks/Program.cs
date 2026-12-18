@@ -22,6 +22,48 @@ class Tests
         s.Add(Commander, 1, Cell("g12"));
         return s;
     }
+    static void CapturePositions()
+    {
+        foreach(bool tactical in new[]{false,true}) {
+            var r=new BoardRules(tactical);
+            void Duel(Kind unit,Kind victim,string start,string end,bool enter,bool stay,bool screen=false) {
+                var s=Pair(tactical);
+                int p=Cell(end), i=s.Add(unit,0,Cell(start));
+                int j=s.Add(victim,1,p,1);
+                if(screen) s.Add(Infantry,0,Cell("f4"));
+                var actions=r.Legal(s).Where(m=>m.id==i && m.to==p).ToArray();
+                Check(actions.Any(m=>m.op==Order.Stay)==stay && actions.Any(m=>m.op==Order.Capture)==enter,unit+" vs "+victim+" "+end);
+                foreach(var m in actions){
+                    var n=r.Apply(s,m);
+                    Check(!n.units[j].Alive && n.units[i].pos==(m.op==Order.Stay?Cell(start):p) && n.Key()==r.Preview(s,m).Key(),"occupation "+end);
+                }
+                if(!stay) {
+                    try {r.Apply(s,new Move(i,p,Order.Stay));throw new Exception("illegal stay");}
+                    catch(ArgumentException){}
+                }
+            }
+            Duel(Plane,Plane,"e4","e5",true,false);
+            Duel(Plane,Tank,"e4","e5",true,true);
+            Duel(Artillery,Tank,"d4","g4",true,false,true);
+            Duel(Artillery,Navy,"d4","b4",false,true);
+            Duel(Artillery,Tank,"e4","e6",true,true);
+            Duel(Artillery,Tank,"e4","c4",true,false);
+            Duel(Artillery,Tank,"f4","f6",true,true);
+            Duel(Navy,Navy,"b3","b6",true,false);
+            Duel(Navy,Infantry,"b3","b6",true,true);
+            Duel(Navy,Infantry,"b3","c4",true,false);
+            Duel(Navy,Tank,"b3","e3",false,true);
+            var x=Pair(tactical);
+            int h=x.Add(Base,1,Cell("g12"),1);
+            x.units[2].carrier=h;
+            int a=x.Add(Artillery,0,Cell("g10"));
+            Check(!BoardRules.Threat(x,1),"sheltered");
+            var next=r.Apply(x,new Move(a,Cell("g12"),Order.Capture));
+            Check(next.board[Cell("g12")]==2 && next.units[2].hp==8 && next.units[2].carrier==0 &&
+                next.units[a].pos==Cell("g10") && !next.units[h].Alive && next.check==!tactical,"HQ first");
+        }
+        Console.WriteLine("VN-15-1 capture and garrison tests passed");
+    }
     static void FieldExercises()
     {
         for(int i=Study.FieldStart;i<Study.Count;i++) {
@@ -49,6 +91,7 @@ class Tests
     static void Main()
     {
         if(int.TryParse(Environment.GetEnvironmentVariable("VN15_SERIES"),out int seeds)){DoctrineTests.Series(seeds);return;}
+        CapturePositions();
         DoctrineTests.Positions();
         FieldExercises();
         SortieTests.Run();
@@ -86,10 +129,10 @@ class Tests
             a = s.Add(Artillery, 0, Cell("e6"));
             Check(!r.Legal(s).Any(m => m.id == a && m.to == Cell("e7")), "river");
             b = s.Add(Infantry, 1, Cell("e5"));
-            var mv = new Move(a, Cell("e5"), Order.Stay);
+            var mv = new Move(a, Cell("e5"), Order.Capture);
             var p = r.Preview(s, mv);
             s = r.Apply(s, mv);
-            Check(s.Key() == p.Key() && s.units[b].hp == (t ? 2 : 0) && s.units[a].pos == Cell("e6"), "damage");
+            Check(s.Key() == p.Key() && s.units[b].hp == (t ? 2 : 0) && s.units[a].pos == Cell(t?"e6":"e5"), "damage");
             s = Pair(t);
             a = s.Add(Plane, 0, Cell("e3"));
             b = s.Add(Tank, 1, Cell("e5"));
@@ -133,7 +176,7 @@ class Tests
             Record shortestWin = null;
             Parallel.For(0, 100, new ParallelOptions { MaxDegreeOfParallelism = 3 }, index =>
             {
-                var game = new Match(new Record { version=3, advanced=advanced, seed=advanced?index+1:0, tactics = t, minimal = minimal });
+                var game = new Match(new Record { captureRevision=1, version=3, advanced=advanced, seed=advanced?index+1:0, tactics = t, minimal = minimal });
                 var ai = new Search(game.rules, index * 19 + 4);
                 for (int i = 0; i < 1200 && game.S.result == 0; i++)
                 {

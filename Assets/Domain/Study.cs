@@ -29,7 +29,7 @@ namespace Game.Core
                     s.Add(Infantry, 1, Cell("e6"));
                 if (i == 10)
                     s.Add(Militia, 0, Cell("e7"));
-                goal = new Move(id, Cell(king[i]), i == 3 || i == 9 ? Order.Stay : Order.Capture);
+                goal = new Move(id, Cell(king[i]), Order.Capture);
             }
             else
             {
@@ -55,6 +55,7 @@ namespace Game.Core
                     case 4:
                         id = s.Add(Artillery, 0, Cell("d4"));
                         s.Add(Tank, 1, Cell("d7"));
+                        s.Add(Infantry, 0, Cell("d5"));
                         goal = new Move(id, Cell("d7"), Order.Stay);
                         break;
                     case 5:

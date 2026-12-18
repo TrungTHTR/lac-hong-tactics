@@ -1,5 +1,5 @@
 // Official academy captures. No state edits, only UI actions on a running Unity build.
-// node Tools/record.cjs [stills|0..8] then python Tools/films.py
+// node Tools/record.cjs [stills|0..14] then python Tools/films.py
 const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
 const dir="Web/academy/", work="QA/tmp/academy/";
 for(const d of [dir,work])fs.mkdirSync(d,{recursive:true});
@@ -60,7 +60,7 @@ const sq=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1);
      if(recording)frames.push({data,time:metadata.timestamp});
    });
    async function clip(i,fn){
-     if(process.argv[2] && process.argv[2]!==String(i))return;
+     if(process.argv[2] && !process.argv.slice(2).includes(String(i)))return;
      console.log("chapter",i);
      await fn[0]();
      frames=[]; recording=true;
@@ -93,7 +93,7 @@ const sq=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1);
      await order("g12","f12");
      await caption("Từ f1, chọn Sở chỉ huy f2 để vào trú ẩn.");
      await order("f1","f2",3);
-     await caption("Dấu +1 cho biết có một quân bên trong.");
+     await caption("Đồn còn đứng vững, Tư lệnh không thể bị chiếu hay bắt.");
    }]);
    await clip(1,[()=>start({lesson:1}),async()=>{
      await select("e4");await caption("Dân quân có thể đi chéo một ô.");
@@ -158,7 +158,35 @@ const sq=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1);
      await select("e4");await caption("Hai Xe tăng ở e4 và i4. Không quân đứng ở g2.",1600);
      await order("e4","e6");await caption("Một nước mỗi lượt. Bắt hoặc chiếu hết Tư lệnh để thắng.",1600);
    }]);
-   if(!process.argv[2]||process.argv[2]==="stills"){
+   const field=(id)=>async()=>{await start({lesson:id,tactics:true});await delay(550)};
+   for(const [index,lesson,from,to,gun,goal,first,second] of [
+     [9,40,"h5","h8","f10","i10","Không chiến · Hạ máy bay địch tại h8.","Máy bay phải chiếm h8. Từ đây đã thấy Tư lệnh ở i10."],
+     [10,41,"b3","b6","d6","d9","Đấu tàu · Đánh chìm tàu ở b6.","Tàu bắt buộc tiến vào b6 và phát hiện mục tiêu d9."],
+     [11,42,"b3","c4","d5","d8","Hải quân · Cột c là bờ biển.","Chiếm c4 sau khi hạ quân trên bờ. Đã thấy d8."],
+     [12,43,"d4","g4","f9","i6","Pháo binh · Bắn qua quân chắn ở f4.","Pháo chiếm g4. Quân chắn vẫn còn ở f4."]
+   ]){
+     await clip(index,[field(lesson),async()=>{
+       await select(from);await caption(first,1850);
+       await order(from,to,1);assert(await go("state.board["+sq(to)+"] && state.board["+sq(goal)+"]"));
+       await caption(second,2100);await select(gun);
+       await caption("Pháo "+gun+" kết thúc trận bằng đòn đánh vào "+goal+".",1750);
+       await order(gun,goal,1);assert(await go("state.result===1"));await delay(650);
+     }]);
+   }
+   await clip(13,[field(35),async()=>{
+     await select("g6");await caption("Tư lệnh trú trong Sở chỉ huy g8. Đồn còn 5 HP.",2000);
+     await order("g6","g8",1);
+     assert(await go("state.units[state.board["+sq("g8")+"]].k===0"));
+     await caption("Đồn bị phá. Tư lệnh vẫn còn đủ 8 HP và giữ ô g8.",2000);
+     await select("d8");await caption("Dành hai lệnh còn lại cho Pháo binh và Dân quân.",1600);
+     await order("d8","g8",1);await order("h7","g8",1);assert(await go("state.result===1"));
+   }]);
+   await clip(14,[()=>start({lesson:4}),async()=>{
+     await select("d4");await caption("Pháo ở d4 có thể bắn vượt qua Bộ binh d5.",2000);
+     await caption("Mục tiêu nằm ở cửa sông d7. Pháo được giữ vị trí.",2150);
+     await order("d4","d7",2);await caption("Hạ mục tiêu, Pháo vẫn ở d4.",1400);
+   }]);
+   if(!process.argv[2]||process.argv.slice(2).includes("stills")){
      await go("home()");await wait("screenName==='menu'");
      for(let i=0;i<11;i++){
        await go("gallery.kind="+i+";showGallery()");

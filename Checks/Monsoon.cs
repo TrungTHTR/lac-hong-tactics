@@ -48,7 +48,7 @@ static class MonsoonTests
             s=Pair(Tank,"e4");s.tiles[Cell("f4")]=g;
             Check(!Has(s,M(3,"g4")) && Has(s,M(3,"f4")),"entry cost");
             s=Pair(Artillery,"e4",g);s.Add(Infantry,0,Cell("h5"));s.Add(Tank,1,Cell("i4"));
-            Check(Has(s,M(3,"i4",Order.Stay)),"spotter");
+            Check(Has(s,M(3,"i4",Order.Capture)),"spotter");
         }
         s=Pair(Infantry,"e4",Ground.Hill);s.Add(Tank,1,Cell("g4"));
         Check(Has(s,M(3,"g4",Order.Stay)) && !Has(s,M(3,"e2")),"foot range");

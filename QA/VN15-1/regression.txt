@@ -1,0 +1,12 @@
+VN-15-1 capture and garrison tests passed
+VN-15A doctrine positions passed
+VN-14 field exercises and combinations passed
+VN-13 sortie OK
+VN10 positions and 1000 maps passed
+Frontier positions passed
+VN-12 positions and 250 weather/replay seeds passed
+Position checks passed
+advanced=True, tactics=True, minimal=False, unfinished/red/blue/draw 0,38,40,22
+advanced=False, tactics=True, minimal=False, unfinished/red/blue/draw 0,39,46,15
+advanced=False, tactics=False, minimal=False, unfinished/red/blue/draw 0,0,2,98
+advanced=False, tactics=False, minimal=True, unfinished/red/blue/draw 0,0,0,100

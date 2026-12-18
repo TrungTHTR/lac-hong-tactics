@@ -3,18 +3,18 @@ const fs=require("node:fs")
 ;(async()=>{
   const browser=await chromium.launch({channel:"chrome",headless:true,args:["--enable-webgl","--disable-background-timer-throttling"]})
   const page=await browser.newPage({viewport:{width:1280,height:800}})
-  fs.mkdirSync("QA/VN14",{recursive:true})
+  fs.mkdirSync("QA/VN15-1",{recursive:true})
   const errors=[], report={lessons:0, puzzles:0, gallery:0, previews:0, sequences:[], errors}
   page.on("pageerror",e=>errors.push(e.message))
   page.on("console",m=>{if(m.type()==="error"||/Exception|Failed to load/i.test(m.text())) errors.push(m.text())})
-  const save=()=>fs.writeFileSync("QA/VN14/interaction.json",JSON.stringify(report,null,2))
+  const save=()=>fs.writeFileSync("QA/VN15-1/interaction.json",JSON.stringify(report,null,2))
   const wait=expression=>page.waitForFunction(expression,null,{timeout:35000})
   try{
     await page.goto("http://127.0.0.1:8765/")
     await wait("ready && unity!=null")
     await page.evaluate(()=>{options.en=true;options.speed=4;options.cinema=false;apply();menu()})
     const list=await page.evaluate(()=>[...trainingIds,...puzzleIds])
-    if(list.length!==40 || new Set(list).size!==40)throw Error("Lesson list")
+    if(list.length!==44 || new Set(list).size!==44)throw Error("Lesson list")
     for(const i of list){
       await page.evaluate(i=>study(i),i)
       await wait("state && !state.result && info.data.lesson==="+i)
@@ -49,7 +49,7 @@ const fs=require("node:fs")
       save()
     }
     await page.reload()
-    await wait("ready && mem.done?.length===40")
+    await wait("ready && mem.done?.length===44")
     await page.evaluate(()=>home())
     await wait("!state")
     report.replays = {}

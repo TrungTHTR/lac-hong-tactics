@@ -158,6 +158,13 @@ namespace Game.Rules
                     if(k==Navy && ground==Ground.Reef) break;
                     if(k!=Plane && !swim && (ground==Ground.Gap || ground==Ground.Scaffold)) {
                         walk=false;
+                        if(k==Artillery && !s.oldCaptures && s.board[p]!=0) {
+                            var swimmer=s.units[s.board[p]];
+                            if(swimmer.side!=a.side) {
+                                if(test==p) return true;
+                                if(test<0) output.Add(new Move(a.id,p,Order.Stay));
+                            }
+                        }
                         if(k==Artillery || k==Missile) continue;
                         break;
                     }
@@ -188,6 +195,16 @@ namespace Game.Rules
                         bool remote = k == Artillery || k == Plane || k == Missile || k == Navy && n <= 3 || Sea(p) && (k == Guard || k == Tank);
                         if(s.monsoon && n>attack) break;
                         if(s.monsoon && !canWalk && walk && stop && k!=Commander && k!=Plane && k!=Navy) remote=true;
+                        // A capture advances only on a kill. Artillery can clear screens
+                        // on a capture, but cannot use that trajectory for an empty move.
+                        if(!s.oldCaptures) {
+                            if(k==Plane && b.k==Plane) remote=false;
+                            if(k==Artillery) {
+                                remote=Sea(p) || Mixed(p) && x>2 || State.Span(p);
+                                if(!remote) canWalk=true;
+                            }
+                            if(k==Navy) remote=b.k!=Navy && x!=2 && (Sea(p) || n<=3);
+                        }
                         bool hit = (k != Commander || n == 1) && (canWalk || remote);
                         if (hit)
                         {
@@ -197,7 +214,7 @@ namespace Game.Rules
                             {
                                 if (canWalk)
                                     output.Add(new Move(a.id, p, Order.Capture));
-                                if (remote && (!canWalk || k != Navy || !Sea(p)))
+                                if (remote && (!s.oldCaptures || !canWalk || k != Navy || !Sea(p)))
                                     output.Add(new Move(a.id, p, Order.Stay));
                             }
                         }
@@ -232,6 +249,7 @@ namespace Game.Rules
             Unit a = s.units[s.Commander(team)];
             if (!a.Alive)
                 return true;
+            if (!s.oldCaptures && a.carrier!=0 && s.units[a.carrier].k==Base) return false;
             Unit b = s.units[s.Commander(1 - team)];
             if (a.carrier == 0 && b.Alive && b.carrier == 0 && (a.pos % 11 == b.pos % 11 || a.pos / 11 == b.pos / 11))
             {
@@ -290,7 +308,7 @@ namespace Game.Rules
             for (int j = 1; j < 39; j++)
             if (s.units[j].carrier == i)
                 {
-                    if(s.modern && s.tactical && u.k==Base) {
+                    if((!s.oldCaptures || s.modern && s.tactical) && u.k==Base) {
                         s.units[j].carrier=0;
                         s.board[u.pos]=j;
                     } else s.units[j].hp = 0;
@@ -310,6 +328,7 @@ namespace Game.Rules
         {
             if(!s.frontier || m.op==Order.Stay || m.op>=Order.Intercept) return -1;
             var u=s.units[m.id];
+            if(!s.oldCaptures && u.k==Artillery && m.op==Order.Capture) return -1;
             int from=u.pos;
             int step=Math.Sign(m.to%11-from%11)+11*Math.Sign(m.to/11-from/11);
             if(step==0) return -1;

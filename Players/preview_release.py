@@ -68,7 +68,7 @@ def versions():
 
 
 def tag(n):
-    return f"vn{n.label}-preview-1"
+    return "vn15-1-preview-2" if n.label=="15-1" else f"vn{n.label}-preview-1"
 
 
 def render(text):
@@ -139,7 +139,7 @@ def publish(n):
     opts = ["--repo",REPO]
     if tag(n) not in json.loads(output(*gh,"list",*opts,"--limit","100","--json","tagName","--jq","map(.tagName)")):
         run(*gh,"create",tag(n),*opts,"--target",sha,"--draft","--prerelease",
-            "--title",f"Lạc Hồng · VN-{n.label} · Android và Windows Preview",
+            "--title",f"Lạc Hồng · VN-{n.label} · Android và Windows Preview" + (" 2 · Luật thế chỗ" if n.label=="15-1" else ""),
             "--notes","Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64.")
     def view():
         data = json.loads(output(*gh,"view",tag(n),*opts,"--json","assets,targetCommitish,isDraft,isPrerelease"))

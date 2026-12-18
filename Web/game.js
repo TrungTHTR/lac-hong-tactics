@@ -284,7 +284,7 @@ function fullscreen() {
       .catch(() => toast("Fullscreen"));
 }
 const fresh = () => ({
-  version: 3, minimal:false, advanced:false, seed:0,
+  version: 3, captureRevision:1, minimal:false, advanced:false, seed:0,
   local: false,
   red: 0,
   blue: 0,
@@ -355,8 +355,8 @@ function doneSettings() {
 }
 const tutorials = () =>
   t(
-    "Đưa Bộ binh đến e5|Dùng Dân quân bắt quân ở f5|Đưa Pháo qua cầu đến f7|Đưa Hải quân đến b6|Bắn tại chỗ vào d7|Cho Bộ binh lên Xe tăng ở g4|Chọn Bộ binh trong nhóm và tách tới g5|Xem sát thương rồi đánh e5",
-    "Move infantry to e5|Capture f5 with militia|Cross the bridge to f7 with artillery|Move the ship to b6|Stay and capture d7|Embark infantry at g4|Select the passenger and move to g5|Preview damage and attack e5",
+    "Đưa Bộ binh đến e5|Dùng Dân quân bắt quân ở f5|Đưa Pháo qua cầu đến f7|Đưa Hải quân đến b6|Pháo vượt d5, bắn tại chỗ vào cửa sông d7|Cho Bộ binh lên Xe tăng ở g4|Chọn Bộ binh trong nhóm và tách tới g5|Xem sát thương rồi đánh e5",
+    "Move infantry to e5|Capture f5 with militia|Cross the bridge to f7 with artillery|Move the ship to b6|Fire over d5 and stay to hit the river at d7|Embark infantry at g4|Select the passenger and move to g5|Preview damage and attack e5",
   ).split("|");
 function study(i) {
   stopFilm();
@@ -365,8 +365,8 @@ function study(i) {
 function manual() {
   stopFilm();
   const rows = t(
-    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Đứng yên và chứa Tư lệnh. Trong Chiến thuật, khi đồn bị phá, Tư lệnh giữ nguyên HP và ở lại ô này.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, có thể bắt qua quân chắn.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Tối đa bốn điểm theo tám hướng. Bắn tại chỗ là bay đến thả bom rồi quay về ô cũ. Gặp vùng cấm trên đường bay, máy bay rơi trước khi thả bom.|Bốn điểm trên nước và ven sông.",
-    "Slide straight, capture one step.|Stationary shelter. In Tactical, the commander survives in place with unchanged HP when it falls.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can capture over pieces.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Up to four steps in eight directions. Fire in place flies out, drops a bomb and returns home. Entering a no-fly zone downs the aircraft before release.|Four steps on water and coastal cells.",
+    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Bảo vệ Tư lệnh khỏi chiếu và bắt. Phá đồn trước, Tư lệnh ở lại ô này với nguyên HP.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, bắn vượt quân chắn. Hạ mục tiêu trên đất phải thế chỗ. Trên biển, cửa sông và cầu được bắn tại chỗ.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Tối đa bốn điểm theo tám hướng. Hạ máy bay phải thế chỗ. Với mục tiêu khác, bắn tại chỗ là bay đến thả bom rồi quay về ô cũ. Gặp vùng cấm trên đường bay, máy bay rơi trước khi thả bom.|Bốn ô trên nước. Hạ tàu hoặc chiếm bờ c phải thế chỗ. Được bắn tại chỗ vào quân khác trên biển hoặc vào đất liền trong ba ô.",
+    "Slide straight, capture one step.|Blocks check and capture. Destroy HQ first. The commander stays with unchanged HP.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can fire over pieces. Advance on land kills. May stay on sea, river mouth or bridge hits.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Up to four steps in eight directions. Air duels require occupation. Against other units, fire in place flies out, drops a bomb and returns home. Entering a no-fly zone downs the aircraft before release.|Four cells on water. Occupy ship kills and coastal file c. May stay against other sea targets or fire inland up to three cells.",
   ).split("|");
   modal(
     t("Sổ tay luật chơi", "Field manual"),

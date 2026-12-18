@@ -7,7 +7,7 @@ namespace Game.Core
     public static partial class Study
     {
         // Never renumber earlier lessons. Completion IDs persist on the device.
-        public const int FieldStart=20, CombinationStart=28, Count=40;
+        public const int FieldStart=20, CombinationStart=28, Count=44;
         static State FieldSetup(int lesson,out Move goal)
         {
             var s=new State { tactical=true,modern=true,advanced=true,monsoon=true,
@@ -70,6 +70,19 @@ namespace Game.Core
                 case 39:
                     Blue(Commander,"g8"); Tile("g8",Ground.Pit); Tile("i8",Ground.Pit);
                     Red(Artillery,"g5"); Red(Guard,"i8"); Red(Tank,"e8"); break;
+                // The first kill moves the observer into sight of the wounded commander.
+                case 40:
+                    Blue(Commander,"i10",5); Blue(Plane,"h8",4);
+                    Red(Plane,"h5"); Red(Artillery,"f10"); break;
+                case 41:
+                    Blue(Commander,"d9",5); Blue(Navy,"b6",5);
+                    Red(Navy,"b3"); Red(Artillery,"d6"); break;
+                case 42:
+                    Blue(Commander,"d8",5); Blue(Infantry,"c4",5);
+                    Red(Navy,"b3"); Red(Artillery,"d5"); break;
+                case 43:
+                    Blue(Commander,"i6",5); Blue(Tank,"g4",5); Blue(Infantry,"f4");
+                    Red(Artillery,"d4"); Red(Artillery,"f9"); Red(Infantry,"g1"); break;
                 default: throw new System.ArgumentOutOfRangeException(nameof(lesson));
             }
             s.InitFrontier();

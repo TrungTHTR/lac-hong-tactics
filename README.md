@@ -2,7 +2,24 @@
 
 Bản tải gần nhất · **VN-15-1 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện và 24 thế cờ và 10 tình huống học thuyết trong VN-15-1.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện, 28 thế cờ và 10 tình huống học thuyết trong VN-15-1.
+
+## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
+
+Bản tải lần 2 có luật và video mới. [Bản đầu](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn15-1-preview-1) vẫn được lưu trong lịch sử. Hai gói Android cùng mã 15001.
+
+Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người hoặc qua phòng IP. Trong Chiến thuật, chỉ tiến vào sau khi hạ mục tiêu và ô đã trống. Khi mục tiêu còn máu, cả hai giữ ô.
+
+| Tình huống | Sau khi hạ mục tiêu |
+|---|---|
+| Máy bay đánh máy bay | Bắt buộc thế chỗ. Không thả bom rồi quay về. Vùng cấm vẫn có hiệu lực. |
+| Pháo binh bắn trên đất hoặc bờ biển c | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
+| Pháo binh bắn ra biển a, b, cửa sông d6–e7 hoặc ô cầu f6–f7, h6–h7 | Được bắn tại chỗ. Không tiến xuống biển hoặc cầu gãy. |
+| Tàu đánh tàu hoặc hạ quân trên bờ c | Phải thế chỗ. Đá ngầm và tàu chắn vẫn cản đường. |
+| Tàu đánh quân khác ngoài biển hoặc trên đất liền | Có thể giữ vị trí ngoài biển. Bắn vào đất liền trong tầm ba ô, tàu không lên đất. |
+| Tư lệnh trong Sở chỉ huy | Phải phá đồn mới được chiếu hoặc bắt Tư lệnh. Không tràn sát thương. Tư lệnh ở lại ô đồn, quân phá đồn không tiến vào. Chiến thuật vẫn không có chiếu. |
+
+Mở **Luật và video** để xem chương 10–15, rồi chọn **Thực hành** ngay bên dưới video. Bốn thế cuối của **Giải thế cờ** dùng ô vừa chiếm để tìm Tư lệnh trong sương mù.
 
 ## VN-15-1 · Học thuyết quốc gia
 
@@ -25,7 +42,7 @@ Khi phóng to, kéo hai ngón để dịch bàn hoặc chụm và tách hai ngó
 [Tải APK và Windows ZIP](#phiên-bản-và-tải-bản-chơi-thử) · Video có chớp sáng. Hai gói chơi thử chạy ngoại tuyến.
 
 - Mở **Luật và video → Sổ tay nâng cao**. Mười chương có sơ đồ và nút mở bài thực hành. Đổi ngôn ngữ trong Cài đặt để đọc bằng tiếng Anh.
-- **Huấn luyện** có 8 bài cơ bản và 8 bài thực địa. **Giải thế cờ** có 12 thế một nước và 12 thế phối hợp trong một lượt. Chọn **Đến phần nâng cao** để đi thẳng tới nội dung mới. Gợi ý thay đổi sau mỗi lệnh. Hoàn thành theo cách khác vẫn được ghi nhận nếu hạ được Tư lệnh trong lượt.
+- **Huấn luyện** có 8 bài cơ bản và 8 bài thực địa. **Giải thế cờ** có 12 thế một nước và 16 thế phối hợp trong một lượt. Chọn **Đến phần nâng cao** để đi thẳng tới nội dung mới. Gợi ý thay đổi sau mỗi lệnh. Hoàn thành theo cách khác vẫn được ghi nhận nếu hạ được Tư lệnh trong lượt.
 - Bật hiệu ứng ở mức **Vừa** hoặc **Cao** để xem ánh lửa phản chiếu trên mặt nước và kim loại, khói cuộn, mưa tạt, chớp và sương tầng thấp. Thử **Phòng trưng bày → Xe tăng → Xem hoạt cảnh**, hoặc mở các thế **Trinh sát đêm** và **Ba mũi trong bão**.
 - [Kế hoạch năng lực cho 11 quốc gia](TACTICS-ROADMAP.md) đang chờ duyệt. VN-14 giữ cân bằng hiện tại.
 
@@ -87,7 +104,7 @@ Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy ho�
 
 ## Điểm nổi bật của VN-08
 
-- Mở **Luật và video** để xem 9 đoạn ghi trực tiếp từ WebGL, kèm chú thích tiếng Việt, bảng thông số và ảnh của 11 loại quân.
+- Mở **Luật và video** để xem 15 đoạn ghi trực tiếp từ WebGL, kèm chú thích tiếng Việt, bảng thông số và ảnh của 11 loại quân.
 - Chọn **Tối giản** trong Chơi mới hoặc Chơi qua IP. Mỗi bên có 13 quân, đủ 11 loại. Vẫn áp dụng luật chiếu của Cổ điển.
 - Không quân đi tối đa 4 ô kể cả bên kia sông. Khi chọn máy bay, dấu × báo trước mất quân. Vùng tròn của Tên lửa đối phương có bán kính 2 ô. Vào hoặc đi xuyên vùng sẽ rơi ở ô bị phủ đầu tiên, kể cả khi ô đích nằm ngoài vòng.
 - Huy hiệu Anh hùng được giữ đến hết ván. Mở **Phòng trưng bày → ★ Anh hùng** để xem từng mẫu và nút **Thoại** để nghe giọng quốc gia. Tùy chọn đồ họa và âm lượng được lưu trên thiết bị.
@@ -235,7 +252,7 @@ dotnet run --project Checks -c Release
 python Tools/serve.py
 ```
 
-Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để kiểm thử 40 bài và mở lần lượt 121 mẫu bằng trình duyệt.
+Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để kiểm thử 44 bài và mở lần lượt 121 mẫu bằng trình duyệt.
 
 ### Kiểm tra và đóng gói
 

@@ -41,7 +41,7 @@ def check():
     assert len({(media/f"unit-{k}.jpg").read_bytes() for k in range(11)})==11
     report["portraits"]=11
     report["lessons"]=[]
-    for n in range(9):
+    for n in range(15):
         path=media/f"{n}.webm"
         with Image.open(media/f"{n}.jpg") as im: im.verify()
         r=subprocess.run([get_ffmpeg_exe(),"-v","error","-xerror","-threads","2","-i",str(path),"-filter_threads","1","-vf","fps=3,scale=80:45,format=gray","-f","rawvideo","-"],capture_output=True,check=True)

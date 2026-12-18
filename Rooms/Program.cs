@@ -137,7 +137,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
             if ((q.Advanced && !q.Tactics) || (q.Minimal && q.Tactics) || rooms.Count >= 32 || q.Red is <0 or >10 || q.Blue is <0 or >10)
                 return Results.BadRequest();
             do { code = Convert.ToHexString(RandomNumberGenerator.GetBytes(4)); } while (rooms.ContainsKey(code));
-            room = rooms[code] = new Room(new Record {version=q.Advanced?5:3, advanced=q.Advanced, seed=q.Advanced ? RandomNumberGenerator.GetInt32(1,int.MaxValue) : 0, local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
+            room = rooms[code] = new Room(new Record {captureRevision=1, version=q.Advanced?5:3, advanced=q.Advanced, seed=q.Advanced ? RandomNumberGenerator.GetInt32(1,int.MaxValue) : 0, local=true, tactics=q.Tactics, minimal=q.Minimal, red=q.Red, blue=q.Blue});
             key = Room.Key();
             room.Keys[0] = Room.Hash(key);
         } else {
@@ -199,7 +199,7 @@ app.MapPost("/api/room", IResult (Request q, HttpContext ctx) => {
             online = now - room.Seen[1-side] < TimeSpan.FromSeconds(20),
             links = snapshot && IPAddress.IsLoopback(ctx.Connection.RemoteIpAddress) ? inviteUrls : null,
             visible, view=privateBoard && snapshot ? room.Game.S.View(side) : null,
-            record = snapshot ? new Record { local=true, advanced=data.advanced, seed=data.seed, human=side, version=data.version, minimal=data.minimal, tactics=data.tactics, red=data.red, blue=data.blue,
+            record = snapshot ? new Record { captureRevision=data.captureRevision, local=true, advanced=data.advanced, seed=data.seed, human=side, version=data.version, minimal=data.minimal, tactics=data.tactics, red=data.red, blue=data.blue,
                 moves=privateBoard ? new() : new(data.moves), resign=data.resign } : null,
             count=data.moves.Count, move, data.resign
         });

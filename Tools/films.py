@@ -4,7 +4,7 @@ import json,bisect,shutil,subprocess,sys
 from imageio_ffmpeg import get_ffmpeg_exe
 work=Path("QA/tmp/academy")
 out=Path("Web/academy")
-for i in map(int,sys.argv[1:] or range(9)):
+for i in map(int,sys.argv[1:] or range(15)):
     frames,stamp=zip(*json.loads((work/f"{i}.json").read_text()))
     assert len(frames)>10 and 4<stamp[-1]<60
     fps=24

@@ -101,7 +101,7 @@ static class Positions
             }
             x = Setup(tactics:tactical);
             int hero=x.Add(Artillery,0,Cell("e10"));
-            var reward=rules.Apply(x, tactical ? new Move(hero,Cell("g12"),Order.Stay) : new Move(hero,Cell("g10"),Order.Move));
+            var reward=rules.Apply(x, tactical ? new Move(hero,Cell("g12"),Order.Capture) : new Move(hero,Cell("g10"),Order.Move));
             Assert(reward.units[hero].hero && reward.check==!tactical && reward.units[hero].checking==!tactical,"merit");
             if(!tactical)
             {

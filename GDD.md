@@ -1,5 +1,22 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
+## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
+
+Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người hoặc qua phòng IP. Trong Chiến thuật, chỉ tiến vào sau khi hạ mục tiêu và ô đã trống. Khi mục tiêu còn máu, cả hai giữ ô.
+
+| Tình huống | Sau khi hạ mục tiêu |
+|---|---|
+| Máy bay đánh máy bay | Bắt buộc thế chỗ. Không thả bom rồi quay về. Vùng cấm vẫn có hiệu lực. |
+| Pháo binh bắn trên đất hoặc bờ biển c | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
+| Pháo binh bắn ra biển a, b, cửa sông d6–e7 hoặc ô cầu f6–f7, h6–h7 | Được bắn tại chỗ. Không tiến xuống biển hoặc cầu gãy. |
+| Tàu đánh tàu hoặc hạ quân trên bờ c | Phải thế chỗ. Đá ngầm và tàu chắn vẫn cản đường. |
+| Tàu đánh quân khác ngoài biển hoặc trên đất liền | Có thể giữ vị trí ngoài biển. Bắn vào đất liền trong tầm ba ô, tàu không lên đất. |
+| Tư lệnh trong Sở chỉ huy | Phải phá đồn mới được chiếu hoặc bắt Tư lệnh. Không tràn sát thương. Tư lệnh ở lại ô đồn, quân phá đồn không tiến vào. Chiến thuật vẫn không có chiếu. |
+
+Mở **Luật và video** để xem chương 10–15, rồi chọn **Thực hành** ngay bên dưới video. Bốn thế cuối của **Giải thế cờ** dùng ô vừa chiếm để tìm Tư lệnh trong sương mù.
+
+Ván mới ghi `captureRevision=1` trong dữ liệu lưu và ảnh chụp phòng. Bản ghi cũ thiếu trường này dùng luật cũ đến hết ván để giữ lịch sử. Các thế 40–43 dùng mã mới, giữ nguyên mã tiến độ của 40 bài trước. Kiểm thử hai loại sát thương, cấm lệnh đứng yên trái luật, HP sau khi phá đồn và trạng thái chiếu ngay khi lộ diện.
+
 ## VN-15-1 · Học thuyết quốc gia
 
 Cập nhật sau VN-15A. Giữ tuyến sửa tối đa 4 khi thiếu ít nhất 3 độ bền hoặc tăng cả trần và độ bền hiện tại thêm 2 cho cầu, tường, bao cát và công sự nguyên vẹn chưa gia cố. Hai đầu cầu dùng chung mức gia cố. Không cộng dồn với bao cát 6 của Đức. Phá hủy xóa gia cố. Đổ bộ nhanh cho phép hai bước cùng hướng chéo trên đất bằng khô, cùng bờ, cả đường trống. Rời xe giữ hướng thẳng. AI Nhật Bản đánh giá đường tách khi ghép quân và chọn vị trí vận chuyển. Thông số Đức giữ nguyên. [Đối chiếu sau cân bằng](QA/VN15-1/).
@@ -77,7 +94,7 @@ Các bước đi, giới hạn đường chéo, địa hình, nhóm và tình hu
 
 ### VN-13 · Không kích rồi quay về
 
-**Bắn tại chỗ** của Không quân là một lượt bay khứ hồi, tính một lệnh. Trên bàn cờ, máy bay giữ ô xuất phát và không chiếm ô đích ngay cả khi hạ mục tiêu. Lệnh **Tiến vào** vẫn có thể chiếm ô sau khi hạ quân theo luật hiện hành.
+**Bắn tại chỗ** của Không quân khi đánh mục tiêu khác máy bay là một lượt bay khứ hồi, tính một lệnh. Trên bàn cờ, máy bay giữ ô xuất phát và không chiếm ô đích ngay cả khi hạ mục tiêu. Lệnh **Tiến vào** vẫn có thể chiếm ô sau khi hạ quân theo luật hiện hành.
 
 1. Duyệt các ô trên đường thẳng hoặc chéo từ ô kế tiếp tới cả ô đích. Giữ giới hạn thời tiết, núi và tán cây của từng phiên bản. Trong luật hiện hành, Phòng không độc lập có vòng cấm bán kính 1 ô, Tên lửa độc lập có vòng cấm bán kính 2 ô.
 2. Gặp vùng cấm thì máy bay rơi ở ô đầu tiên lọt vào vùng. Mục tiêu không mất máu. Đường đã biết nguy hiểm hiện dấu ×. Khi có sương mù, bản xem trước chỉ dùng dữ liệu bên ra lệnh thấy được. Trạng thái thật quyết định đánh chặn. Nguồn phòng thủ chưa lộ không hiện đường bắn từ vị trí bí mật.
@@ -90,7 +107,7 @@ Chỉ ván nâng cao mới chọn bộ luật 5. AI, hai người và phòng IP 
 
 #### Tầm đi, đánh và nhìn
 
-Quân chiến đấu mặt đất gồm Bộ binh, Dân quân, Công binh, Xe tăng, Pháo binh, Phòng không và Tên lửa. Thưởng tầm giữ nguyên các hướng đi đặc trưng. Phần đánh ngoài khả năng di chuyển dùng lệnh tại chỗ. Ví dụ, Xe tăng trên đồi đi 2, đánh 3, thấy 4 vào ban ngày. Dưới hào, Xe tăng đi 1, đánh 3, thấy 3. Không cộng tầm cho Tư lệnh, Sở chỉ huy, Không quân hay Hải quân.
+Quân chiến đấu mặt đất gồm Bộ binh, Dân quân, Công binh, Xe tăng, Pháo binh, Phòng không và Tên lửa. Thưởng tầm giữ nguyên các hướng đi đặc trưng. Phần đánh ngoài khả năng di chuyển dùng lệnh tại chỗ, trừ Pháo binh khi hạ mục tiêu trên đất. Ví dụ, Xe tăng trên đồi đi 2, đánh 3, thấy 4 vào ban ngày. Dưới hào, Xe tăng đi 1, đánh 3, thấy 3. Không cộng tầm cho Tư lệnh, Sở chỉ huy, Không quân hay Hải quân.
 
 | Địa hình | Chi phí trên bộ | Tầm đánh | Tầm nhìn | Giảm sát thương |
 |---|---|---:|---:|---:|
@@ -185,7 +202,7 @@ Bộ binh, Dân quân và Công binh đứng riêng trong rừng tự ẩn nếu
 - Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
 - Hai người cùng máy luân phiên theo lượt.
 - Hai người trên hai trình duyệt có thể chơi cả ba bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
-- 16 bài hướng dẫn và 24 thế cờ có mục tiêu, gợi ý, làm lại và lưu thành tích.
+- 16 bài hướng dẫn và 28 thế cờ có mục tiêu, gợi ý, làm lại và lưu thành tích.
 - Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
 - Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
 
