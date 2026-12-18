@@ -159,7 +159,7 @@ namespace Game.Rules
                     if(k==Navy && ground==Ground.Reef) break;
                     if(k!=Plane && !swim && (ground==Ground.Gap || ground==Ground.Scaffold)) {
                         walk=false;
-                        if(k==Artillery && !s.oldCaptures && s.board[p]!=0) {
+                        if(k==Artillery && s.riverStay && s.board[p]!=0) {
                             var swimmer=s.units[s.board[p]];
                             if(swimmer.side!=a.side) {
                                 if(test==p) return true;
@@ -201,7 +201,9 @@ namespace Game.Rules
                         if(!s.oldCaptures) {
                             if(k==Plane && b.k==Plane) remote=false;
                             if(k==Artillery) {
-                                remote=Sea(p) || Mixed(p) && x>2 || State.Span(p);
+                                // Only open sea permits a stationary shot. A broken
+                                // bridge cannot be occupied (handled above).
+                                remote=Sea(p) || s.riverStay && (Mixed(p) && x>2 || State.Span(p));
                                 if(!remote) canWalk=true;
                             }
                             if(k==Navy) remote=b.k!=Navy && x!=2 && (Sea(p) || n<=3);

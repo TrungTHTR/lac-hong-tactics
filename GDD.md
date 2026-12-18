@@ -1,5 +1,15 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
+## VN-15-3 · HUD chiến trường
+
+Cả bốn bộ luật dùng thanh lệnh dưới màn hình. Khi chọn quân, bạn thấy tên, tọa độ, máu nếu có và các lệnh hợp lệ. Nhấn giữ biểu tượng để đọc tác dụng. Mở ⓘ để xem địa hình, chỉ số và nội tại. Mức Vừa và Cao hiển thị chân dung 3D có chuyển động. Mức Thấp dùng ảnh tĩnh theo loại quân.
+
+Trong **Chiến thuật nâng cao**, góc trên trái hiển thị thời tiết hiện tại và biểu tượng nhỏ cho vòng sau. Chạm vào để xem tầm bay, bùn và vùng ngập. Thời tiết đổi khi cả hai phe đã đi xong. Để thử **Đào hố cá nhân**, bật học thuyết Việt Nam rồi chọn Bộ binh trên đồng bằng khô.
+
+Khi bỏ chọn, thực hiện lệnh hoặc xem hoạt cảnh, thanh kỹ năng tự ẩn. Khi xem lại và khi kiểm tra quân đối phương, người chơi chỉ xem thông tin. Thẻ mục tiêu thu gọn được. Nhật ký tôn trọng giới hạn tầm nhìn để tránh lộ vị trí trong sương mù.
+
+Bản thử ngoại tuyến Android 0.15.3-preview (15003) và Windows x64 dùng chung WebGL. [Kiểm thử](QA/VN15-3/) gồm Windows WebView2, Android 15 giả lập, 17 bài huấn luyện, 33 thế cờ và hai bản ghi. Chưa đo hiệu năng trên điện thoại thật.
+
 ## VN-15B · Học thuyết của 11 quốc gia
 
 [Thử 22 lệnh](http://127.0.0.1:8765/?review=15b) · [Video 6 quốc gia](QA/VN15B/Highlights.mp4) · [Tình huống thử](QA/VN15B/) · [Kiểm thử cân bằng sau cập nhật](QA/VN15B/RECHECK.md)
@@ -23,22 +33,22 @@ Bản ghi v7 dùng 11 học thuyết. V6 tiếp tục giới hạn 5 nước. V5
 
 Thao trường dựng từ 20 lịch sử AI và hai thế được đi theo kịch bản hợp lệ. Hai thế này cho xem Đường sườn núi và Phá chốt ngay cả khi AI không chọn. Tư thế, cử động thân tàu, nòng pháo, nhịp chạy và góc xoay được điều khiển trên mô hình hiện có. Hiệu ứng theo lệnh dùng sóng tàu và quét bờ, bụi phá vật cản, vệt bơi và bước chân, vòng ngắm, bụi đá, tín hiệu mục tiêu. Giọng ngắn được tổng hợp ngoại tuyến bằng eSpeak NG. Có thể tắt thoại và hiệu ứng độc lập.
 
-## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
+## Luật thế chỗ và bảo vệ Tư lệnh · VN-15-3
 
 Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người hoặc qua phòng IP. Trong Chiến thuật, chỉ tiến vào sau khi hạ mục tiêu và ô đã trống. Khi mục tiêu còn máu, cả hai giữ ô.
 
 | Tình huống | Sau khi hạ mục tiêu |
 |---|---|
 | Máy bay đánh máy bay | Bắt buộc thế chỗ. Không thả bom rồi quay về. Vùng cấm vẫn có hiệu lực. |
-| Pháo binh bắn trên đất hoặc bờ biển c | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
-| Pháo binh bắn ra biển a, b, cửa sông d6–e7 hoặc ô cầu f6–f7, h6–h7 | Được bắn tại chỗ. Không tiến xuống biển hoặc cầu gãy. |
+| Pháo binh bắn trên đất, bờ biển c, cửa sông d6–e7 hoặc cầu còn nguyên | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
+| Pháo binh bắn ra biển a, b | Bắn tại chỗ. Đây là ngoại lệ duy nhất theo địa hình. Không thể chiếm ô cầu gãy. |
 | Tàu đánh tàu hoặc hạ quân trên bờ c | Phải thế chỗ. Đá ngầm và tàu chắn vẫn cản đường. |
 | Tàu đánh quân khác ngoài biển hoặc trên đất liền | Có thể giữ vị trí ngoài biển. Bắn vào đất liền trong tầm ba ô, tàu không lên đất. |
 | Tư lệnh trong Sở chỉ huy | Phải phá đồn mới được chiếu hoặc bắt Tư lệnh. Không tràn sát thương. Tư lệnh ở lại ô đồn, quân phá đồn không tiến vào. Chiến thuật vẫn không có chiếu. |
 
-Mở **Luật và video** để xem chương 10–15, rồi chọn **Thực hành** ngay bên dưới video. Bốn thế cuối của **Giải thế cờ** dùng ô vừa chiếm để tìm Tư lệnh trong sương mù.
+Mở **Luật thế chỗ** ở góc phải menu chính hoặc trong **Luật và video**, **Huấn luyện** hoặc **Giải thế cờ**. Trong ván mới, mở menu trong trận để tra luật mà không rời bàn. Trận qua IP vẫn tiếp diễn. Khi chọn quân, bảng thông tin nhóm các ô theo kết quả dự kiến của đòn đánh. Bài huấn luyện 05 yêu cầu Pháo chiếm d7. Bài 09 dạy phá đồn để chiếu. Các thế 25–28 mở tầm quan sát sau khi thế chỗ. Các thế 29–32 lần lượt luyện pháo bắn ra biển, chiếm cửa sông, chiếm đầu cầu và tàu yểm trợ máy bay từ ngoài khơi. Thế 33 yêu cầu giữ trống b4 để tàu a3 chiếm bờ c5.
 
-Ván mới ghi `captureRevision=1` trong dữ liệu lưu và ảnh chụp phòng. Bản ghi cũ thiếu trường này dùng luật cũ đến hết ván để giữ lịch sử. Các thế 40–43 dùng mã mới, giữ nguyên mã tiến độ của 40 bài trước. Kiểm thử hai loại sát thương, cấm lệnh đứng yên trái luật, HP sau khi phá đồn và trạng thái chiếu ngay khi lộ diện.
+Ván mới ghi `captureRevision=2` trong dữ liệu lưu và ảnh chụp phòng. Bản ghi cũ thiếu trường này hoặc mang giá trị 1 giữ luật cũ đến hết ván. Chơi lại từ đầu sẽ dùng luật mới. Giữ nguyên mã tiến độ 0–43. Các mã 44–47 là thế phối hợp mới, mã 48 là bài phá đồn ở Cổ điển và mã 49 là thế 33 luyện phối hợp hai tàu. Kiểm thử hai loại sát thương, cấm lệnh đứng yên trái luật, HP sau khi phá đồn và trạng thái chiếu ngay khi lộ diện.
 
 ## VN-15-1 · Học thuyết quốc gia
 
@@ -225,7 +235,7 @@ Bộ binh, Dân quân và Công binh đứng riêng trong rừng tự ẩn nếu
 - Đấu máy với ba mức Dễ, Thường, Khó. Tăng dần nỗ lực tìm kiếm và đánh giá thế cờ. Máy dùng cùng tập lệnh hợp lệ như người chơi. Xử lý chia theo khung hình.
 - Hai người cùng máy luân phiên theo lượt.
 - Hai người trên hai trình duyệt có thể chơi cả ba bộ luật qua LAN hoặc VPN riêng. Mỗi người điều khiển một phe và tự chọn góc máy.
-- 16 bài hướng dẫn và 28 thế cờ có mục tiêu, gợi ý, làm lại và lưu thành tích.
+- 17 bài hướng dẫn và 33 thế cờ có mục tiêu, gợi ý, làm lại và lưu thành tích.
 - Lịch sử lưu chuỗi lệnh để dựng lại ván, tua từng bước và đổi góc nhìn. Ba ô lưu thủ công, lưu tự động, xuất nhập và tiến độ lưu tại trình duyệt.
 - Phòng trưng bày tải từng bộ quốc gia. Chọn mẫu, xoay, nghiêng, phóng gần, xem hoạt cảnh hoặc đặt lại. Không ghi đè ván chơi.
 

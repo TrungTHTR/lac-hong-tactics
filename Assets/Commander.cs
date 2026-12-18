@@ -19,8 +19,10 @@ namespace Game.Presentation
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
  [DllImport("__Internal")]static extern void Dispatch(string s);
+ [DllImport("__Internal")]static extern int HudUnit([Out] float[] rect);
  [DllImport("__Internal")]static extern void ProjectBoard(float[] coords);
 #else
+        static int HudUnit(float[] rect) => 0;
         static void Dispatch(string s)
         {
             Debug.Log(s);
@@ -67,6 +69,7 @@ namespace Game.Presentation
         void LateUpdate()
         {
             if (atmosphere == null) return;
+            UpdateFace();
             Shader.SetGlobalFloat("_Breeze",options.fx?vaporClock:0);
             if(!options.fx || loading || mode==0) effects.Hide();
             field.ShiftSky(vaporClock,pause ? 0 : Time.deltaTime,options.fx,options.quality);
@@ -342,8 +345,75 @@ namespace Game.Presentation
             studioDistance = Person(galleryKind) ? 4.05f : 3.83f;
             revolving = true;
         }
+        // The HTML dock leaves a square opening for this camera. Render the
+        // selected nation's mesh directly on the GPU, without a pixel readback.
+        Camera faceCamera;
+        GameObject faceModel;
+        int faceId;
+        readonly float[] faceRect = new float[4];
+        void RemoveFace()
+        {
+            faceId = 0;
+            if (faceCamera) faceCamera.enabled = false;
+            if (faceModel) {
+                faceModel.SetActive(false);
+                Destroy(faceModel);
+                engines[0] = default;
+                lods[0] = null;
+            }
+        }
+        void UpdateFace()
+        {
+            const int layer = 30;
+            int id = !busy && !loading && options.quality > 0 && (mode == 1 || mode == 3)
+                ? HudUnit(faceRect) : 0;
+            if (id <= 0 || id >= S.units.Length || !S.units[id].Alive || Hidden(S,S.units[id])) {
+                if (faceId != 0) RemoveFace();
+                return;
+            }
+            var u = S.units[id];
+            bool human = Person(u.k);
+            if (!faceCamera) {
+                faceCamera = new GameObject("HUD portrait").AddComponent<Camera>();
+                faceCamera.clearFlags = CameraClearFlags.SolidColor;
+                faceCamera.backgroundColor = new Color(.05f,.12f,.15f);
+                faceCamera.cullingMask = 1 << layer;
+                field.cam.cullingMask &= ~(1 << layer);
+                faceCamera.depth = field.cam.depth + 1;
+                faceCamera.nearClipPlane = .05f;
+                faceCamera.farClipPlane = 6;
+                faceCamera.allowHDR = false;
+                faceCamera.allowMSAA = false;
+                faceCamera.useOcclusionCulling = false;
+                var data = faceCamera.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                data.renderShadows = false;
+                data.renderPostProcessing = false;
+            }
+            if (id != faceId) {
+                RemoveFace();
+                faceId = id;
+                // Slot zero is reserved for previews and never holds a board piece.
+                faceModel = Piece(u.side == 0 ? game.data.red : game.data.blue, u.k, null, 2, 0);
+                foreach (var part in faceModel.GetComponentsInChildren<Transform>(true))
+                    part.gameObject.layer = layer;
+                foreach (var r in lods[0]) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                engines[0] = default;
+                if (human) Run(faceModel,"Idle");
+                faceModel.transform.position = new Vector3(90,0,0);
+                faceCamera.fieldOfView = 43;
+                var focus = faceModel.transform.position + Vector3.up * (human ? 1.54f :
+                    u.k == Kind.Plane ? .3f : u.k == Kind.Base ? .88f : .48f);
+                faceCamera.transform.rotation = Quaternion.Euler(human ? 6 : 26,0,0);
+                faceCamera.transform.position = focus - faceCamera.transform.forward * (human ? 1.38f : 3.05f);
+            }
+            faceCamera.rect = new Rect(faceRect[0],faceRect[1],faceRect[2],faceRect[3]);
+            faceCamera.enabled = true;
+            float drift = options.fx ? Mathf.Sin(vaporClock*.76f)*(human ? 3 : 12) : 0;
+            faceModel.transform.rotation = Quaternion.Euler(0, (human ? 153 : 138) + drift, 0);
+        }
         void Clear()
         {
+            RemoveFace();
             effects.Hide();
             atmosphere.Hide();
             UnloadModels();
@@ -901,7 +971,7 @@ namespace Game.Presentation
             skip = false;
             int token = epoch;
             int lesson=game.data.lesson;
-            if (lesson >= 0 && lesson<Study.CombinationStart && !m.Same(goal) &&
+            if (lesson >= 0 && !Study.IsCombination(lesson) && !m.Same(goal) &&
                 !(lesson >= 8 && lesson<Study.FieldStart && game.rules.Preview(S, m).result == Result.Red))
             {
                 Emit("retry");
@@ -916,7 +986,7 @@ namespace Game.Presentation
             if(seat==null) game.Play(m);
             else { game.frames.Add(seat.view); serverFrame=seat.count; }
             frame++;
-            if (lesson>=Study.CombinationStart) {
+            if (Study.IsCombination(lesson)) {
                 if(S.side!=0 && S.result==Result.Playing) S.result=Result.Blue;
                 goal=Study.Guide(S,lesson,game.rules);
             } else if (lesson >= 0) S.result = Result.Red;

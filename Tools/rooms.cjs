@@ -47,6 +47,13 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       }
       await click(b,"Vào phòng");
       await both(0);
+      assert.equal(await a.evaluate(()=>info.data.captureRevision),2);
+      await click(a,"Menu");
+      await click(a,"Luật thế chỗ");
+      await a.locator(".rule-tabs button").last().click();
+      assert.equal(await a.locator(".rule-drills").count(),0);
+      await click(a,"Tiếp tục");
+      await both(0);
       const request = async(p,fields)=>p.evaluate(async fields=>{
         try {await api({code:room.code,key:room.key,frame:0,action:"order",...fields}); return 200;}
         catch(e){return e;}

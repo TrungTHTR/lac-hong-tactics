@@ -812,3 +812,37 @@ button.pilot-clock{font-weight:600;font-size:12px;padding:5px;white-space:normal
 .debrief .practice-actions{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;justify-content:center}
 .debrief button{min-height:42px}.debrief button.alternate{color:#ffdb8b;border-color:#b89a5199}
 @media(max-height:480px){.controls.pilot-example.debrief{font-size:12px;line-height:1.3;padding:6px 10px;gap:6px 12px}.debrief button{min-height:44px;padding:6px 9px}}
+
+.card.capture-guide{width:min(55em,95vw);gap:1em}
+.capture-guide .rule-tabs{gap:6px;flex-wrap:nowrap}
+.capture-guide .rule-tabs button,.capture-link{white-space:normal;text-align:center;padding:.65em .35em}
+.capture-link{font-size:.88em;color:var(--gold);padding:.55em .8em}
+.capture-sheet{display:grid;grid-template-columns:30% 1fr;gap:1.5em}
+.capture-sheet figure{margin:0}
+.capture-sheet img{width:100%;display:block;border-radius:5px;margin-bottom:8px}
+.capture-sheet figure button{width:100%;justify-content:center}
+.capture-sheet h3{color:var(--gold);margin:0;font-size:1.4em}
+.capture-sheet p{line-height:1.52;margin:.6em 0 1em}
+.rule-drills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;margin-top:.35em}
+.rule-drills button{font-size:.9em;white-space:normal;padding:.65em}
+.rule-note{border-top:1px solid var(--line);padding-top:.65em;color:#c6dae1;font-size:.9em}
+.capture-guide>*{flex-shrink:0}
+@media(max-height:530px){
+ .card.capture-guide{padding:9px 15px;gap:.45em;font-size:13px}
+ .capture-sheet{grid-template-columns:23% 1fr;gap:1em}
+ .capture-sheet img{max-height:29vh;object-fit:cover}
+ .capture-sheet p{margin:.3em 0 .55em;line-height:1.33}
+ .capture-guide button{min-height:36px}
+ .capture-sheet h3{font-size:1.18em}
+}
+@media(max-width:560px){
+ .capture-guide .rule-tabs{display:grid;grid-template-columns:1fr 1fr}
+ .capture-sheet{display:block}
+ .capture-sheet figure{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+ .capture-sheet img{width:28%;margin:0}
+}
+
+.scene .tools .capture-link{gap:.5em;background:#102633ea;border-color:#cda65980}
+.capture-summary{font-size:.92em;color:#d4e5eb;border-left:2px solid var(--gold);padding-left:.65em;line-height:1.55}
+.capture-summary b{color:var(--gold);white-space:normal}
+@media(max-height:480px){.scene .tools .capture-link{font-size:12px}}

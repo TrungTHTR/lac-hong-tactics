@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="vn.lachong.tactics.preview" android:versionCode="15002" android:versionName="0.15.2-preview">
+    package="vn.lachong.tactics.preview" android:versionCode="15003" android:versionName="0.15.3-preview">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
     <application android:label="Lạc Hồng" android:icon="@drawable/crest"

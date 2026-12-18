@@ -239,7 +239,7 @@ function menu() {
   if (music) musicFor("lobby");
   const resume = mem.auto && !mem.auto.finished;
   main.innerHTML = `<section class="scene"><div class="mast">${crest}<span>${t("CỜ TƯ LỆNH 3D", "COMMANDER CHESS 3D")}</span></div>
- <div class="tools">${ib("audio", silent ? t("Bật âm thanh", "Unmute") : t("Tắt âm thanh", "Mute"), "prefs.muted=!prefs.muted;apply();menu()")}${ib("settings", t("Cài đặt", "Settings"), "settings()")}${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div>
+ <div class="tools">${btn(t("Luật thế chỗ","Capture rules"),"captureGuide(0,'menu')","capture-link","book")}${ib("audio", silent ? t("Bật âm thanh", "Unmute") : t("Tắt âm thanh", "Mute"), "prefs.muted=!prefs.muted;apply();menu()")}${ib("settings", t("Cài đặt", "Settings"), "settings()")}${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div>
  <div class="hero"><h1>LẠC HỒNG</h1>
  <div class="subtitle">${t("CHIẾN THUẬT THEO LƯỢT", "TURN-BASED TACTICS")}</div>
  <nav>${
@@ -274,7 +274,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15B · ${t("Bản thử","Preview")}</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15-3 · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -284,7 +284,7 @@ function fullscreen() {
       .catch(() => toast("Fullscreen"));
 }
 const fresh = () => ({
-  version: 3, captureRevision:1, minimal:false, advanced:false, seed:0,
+  version: 3, captureRevision:2, minimal:false, advanced:false, seed:0,
   local: false,
   red: 0,
   blue: 0,
@@ -355,18 +355,18 @@ function doneSettings() {
 }
 const tutorials = () =>
   t(
-    "Đưa Bộ binh đến e5|Dùng Dân quân bắt quân ở f5|Đưa Pháo qua cầu đến f7|Đưa Hải quân đến b6|Pháo vượt d5, bắn tại chỗ vào cửa sông d7|Cho Bộ binh lên Xe tăng ở g4|Chọn Bộ binh trong nhóm và tách tới g5|Xem sát thương rồi đánh e5",
-    "Move infantry to e5|Capture f5 with militia|Cross the bridge to f7 with artillery|Move the ship to b6|Fire over d5 and stay to hit the river at d7|Embark infantry at g4|Select the passenger and move to g5|Preview damage and attack e5",
+    "Đưa Bộ binh đến e5|Dùng Dân quân bắt quân ở f5|Đưa Pháo qua cầu đến f7|Đưa Hải quân đến b6|Pháo vượt d5, hạ Xe tăng và chiếm d7|Cho Bộ binh lên Xe tăng ở g4|Chọn Bộ binh trong nhóm và tách tới g5|Xem sát thương rồi đánh e5",
+    "Move infantry to e5|Capture f5 with militia|Cross the bridge to f7 with artillery|Move the ship to b6|Fire over d5 and occupy d7 after defeating the tank|Embark infantry at g4|Select the passenger and move to g5|Preview damage and attack e5",
   ).split("|");
 function study(i) {
   stopFilm();
-  launch({ ...fresh(), lesson: i, local: true, tactics: i === 7 || i>=20 });
+  launch({ ...fresh(), lesson: i, local: true, tactics: i === 7 || (i>=20 && i!==shelterLesson) });
 }
 function manual() {
   stopFilm();
   const rows = t(
-    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Bảo vệ Tư lệnh khỏi chiếu và bắt. Phá đồn trước, Tư lệnh ở lại ô này với nguyên HP.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, bắn vượt quân chắn. Hạ mục tiêu trên đất phải thế chỗ. Trên biển, cửa sông và cầu được bắn tại chỗ.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Tối đa bốn điểm theo tám hướng. Hạ máy bay phải thế chỗ. Với mục tiêu khác, bắn tại chỗ là bay đến thả bom rồi quay về ô cũ. Gặp vùng cấm trên đường bay, máy bay rơi trước khi thả bom.|Bốn ô trên nước. Hạ tàu hoặc chiếm bờ c phải thế chỗ. Được bắn tại chỗ vào quân khác trên biển hoặc vào đất liền trong ba ô.",
-    "Slide straight, capture one step.|Blocks check and capture. Destroy HQ first. The commander stays with unchanged HP.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can fire over pieces. Advance on land kills. May stay on sea, river mouth or bridge hits.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Up to four steps in eight directions. Air duels require occupation. Against other units, fire in place flies out, drops a bomb and returns home. Entering a no-fly zone downs the aircraft before release.|Four cells on water. Occupy ship kills and coastal file c. May stay against other sea targets or fire inland up to three cells.",
+    "Đi thẳng theo hàng hoặc cột, bắt cách một điểm.|Bảo vệ Tư lệnh khỏi chiếu và bắt. Phá đồn trước, Tư lệnh ở lại ô này với nguyên HP.|Một điểm ngang hoặc dọc. Chỉ trong Chiến thuật, Bộ binh được lặn xuống biển và bơi thêm một ô khi đi qua nước hoặc vượt sông. Không tăng tầm bắt.|Một điểm theo tám hướng.|Một điểm ngang hoặc dọc. Chở một Pháo binh, Phòng không hoặc Tên lửa.|Tối đa hai điểm ngang dọc, chở một quân nhẹ.|Ba điểm theo tám hướng, bắn vượt quân chắn. Chỉ bắn tại chỗ khi đánh ra biển a, b. Hạ quân ở bờ c, cửa sông hay cầu phải thế chỗ.|Một điểm ngang hoặc dọc. Tạo vùng cấm bay bán kính một ô khi đứng riêng.|Hai điểm thẳng hoặc một điểm chéo. Khi độc lập, tạo vùng cấm bay bán kính hai ô.|Tối đa bốn điểm theo tám hướng. Hạ máy bay phải thế chỗ. Với mục tiêu khác, bắn tại chỗ là bay đến thả bom rồi quay về ô cũ. Gặp vùng cấm trên đường bay, máy bay rơi trước khi thả bom.|Bốn ô trên nước. Hạ tàu hoặc chiếm bờ c phải thế chỗ. Được bắn tại chỗ vào quân khác trên biển hoặc vào đất liền trong ba ô.",
+    "Slide straight, capture one step.|Blocks check and capture. Destroy HQ first. The commander stays with unchanged HP.|One orthogonal step. Tactical only, infantry can dive into sea cells and swim one extra cell across water or a river. No extra capture range.|One step in eight directions.|One orthogonal step. Carries one heavy unit.|Two straight steps. Carries one light unit.|Three steps in eight directions. Can fire over pieces. Stay only against sea targets on a and b. Occupy kills on land, the coast, the estuary and bridges.|One orthogonal step. Projects a one-cell flight exclusion circle when independent.|Two straight steps or one diagonal. Projects a two-cell flight exclusion circle when independent.|Up to four steps in eight directions. Air duels require occupation. Against other units, fire in place flies out, drops a bomb and returns home. Entering a no-fly zone downs the aircraft before release.|Four cells on water. Occupy ship kills and coastal file c. May stay against other sea targets or fire inland up to three cells.",
   ).split("|");
   modal(
     t("Sổ tay luật chơi", "Field manual"),
@@ -538,6 +538,7 @@ function pauseGame() {
         ? btn(t("Lưu ván", "Save match"), "historyPage(true)", "", "save") +
           btn(t("Đầu hàng", "Resign"), "resign()", "danger")
         : "") +
+      (info?.data?.captureRevision===2 ? btn(t("Luật thế chỗ","Capture rules"),"captureGuide(captureTab(),'paused')","","book") : "") +
       btn(t("Cài đặt", "Settings"), "settings()", "", "settings") +
       btn(t("Về menu", "Main menu"), "home()", "", "back"),
     "narrow",
@@ -559,7 +560,9 @@ function outcome() {
     const won=state.result===1;
     if(won) store("done", [...new Set([...(mem.done || []), l])]);
     const list=course(l),next=list[list.indexOf(l)+1];
-    const report=l<20?"":l<28?fieldCards()[l-20][2]:tips()[l-28];
+    const report=l===shelterLesson ? t("Đồn đã bị phá. Tư lệnh còn ở g10 và bị Pháo g7 chiếu.", "HQ is down. The commander remains on g10, in check from g7.") :
+      l===4 ? t("Cửa sông d7 không phải ô biển. Pháo vượt d5 và chiếm d7.", "The river mouth on d7 is outside the sea. The gun fires over d5 and advances to d7.") :
+      l<20?"":l<28?fieldCards()[l-20][2]:tips()[combinationIndex(l)];
     modal(
       won?t("Hoàn thành", "Completed"):t("Đã hết lượt","Turn over"),
       (report?"<p>"+report+"</p>":"")+
@@ -582,7 +585,7 @@ function outcome() {
       winner,
       `<p>${d.resign >= 0 ? t("Đầu hàng", "Resignation") : state.result === 3 ? t("Lặp thế hoặc không còn nước đi", "Repetition or stalemate") : state.check ? t("Chiếu hết", "Checkmate") : t("Tư lệnh bị loại", "Commander lost")} · ${d.moves.length} ${t("lệnh", "orders")}</p>` +
         (online ? btn(t("Phòng mới", "New room"), "invitePending=true;home()", "primary") :
-          btn(t("Chơi lại", "Rematch"), "launch({...info.data,moves:[],resign:-1,seed:0})", "primary")) +
+          btn(t("Chơi lại", "Rematch"), "launch({...info.data,captureRevision:fresh().captureRevision,moves:[],resign:-1,seed:0})", "primary")) +
         btn(t("Xem lại", "Replay"), "launch(info.data,true)") +
         btn(t("Về menu", "Menu"), "home()"),
       "narrow",
@@ -606,6 +609,8 @@ function target(cell) {
       if (op===2 && state.units[info.sel]?.k===9)
         n += t(" · Thả bom rồi quay về", " · Bomb and return");
       if(op>=6) n=workLabel(op,cell,i);
+      if (op===1 && info.data.captureRevision===2 && protectedHQ(b))
+        n=t("Phá đồn · giữ ô", "Break HQ · hold");
       if (op === 1 && state.tactical && info.damage[i] < b.hp)
         n = t("Tấn công", "Attack");
       if (op<6 && info.damage[i] && state.tactical)
@@ -633,7 +638,8 @@ function target(cell) {
 function hint() {
   if (!info.sourceId) return toast(t("Không còn gợi ý cho thế này. Thử làm lại.","No hint remains for this position. Try resetting."));
   toast(
-    (info.data.lesson>=20?names()[info.goalOrder]+" · ":"")+
+    (info.data.lesson===shelterLesson?t("Phá đồn · ","Break HQ · "):
+      info.data.lesson>=20 || info.data.lesson===4?names()[info.goalOrder]+" · ":"")+
     kinds()[state.units[info.sourceId].k] +
       " · " +
       coordinate(info.source) +
@@ -666,7 +672,7 @@ function selectPiece(id, chosen=false) {
 function mark() {
   labels.innerHTML = "";
   if (!state || animating) return;
-  const cells = new Set(info.moves.filter(available).map((m) => m.to));
+  const cells = new Set((inspectId ? [] : info.moves.filter(available)).map((m) => m.to));
   for (let p = 0; p < 132; p++) {
     const u = state.units[state.board[p]],
       hit = cells.has(p),
@@ -750,7 +756,12 @@ window.project = (arr) => {
   projectOrders();
   for (const el of preview) {
     if (el.dataset.axis !== undefined) {
-      const p=2*Number(el.dataset.axis),q=2*Number(el.dataset.inner);
+      // Anchor files to the far rank even when playing Blue.
+      let p=2*Number(el.dataset.axis),q=2*Number(el.dataset.inner);
+      if (p>=242 && q===p-22 && points[p+1]>points[p-241]) {
+        p-=242;
+        q=p+22;
+      }
       el.style.left=(100*points[p]+58*(points[p]-points[q]))+"%";
       el.style.top=(100*points[p+1]+58*(points[p+1]-points[q+1]))+"%";
       continue;
@@ -760,55 +771,32 @@ window.project = (arr) => {
     el.style.top = (points[p + 1] * 100 + (el.classList.contains("dot") ? 0 : 1.23)) + "%";
   }
 };
-function hud() {
-  const d = info.data,
-    l = d.lesson,
-    r = screenName === "replay",
-    s = state,
-    a = s.units[inspectId || info.sel],
-    side = sides()[s.side],
-    klass = s.side ? "blue" : "red";
-  const lesson = objective(l);
-  const cluster = a.id
-    ? s.units.filter(
-        (u) =>
-          u.hp > 0 && (u.id === s.board[a.pos] || u.carrier === s.board[a.pos]),
-      )
-    : [];
-  main.innerHTML = `<header class="bar"><div class="controls2">${ib("pause", t("Tạm dừng", "Pause"), "pauseGame()")}　<b>${r ? t("Xem lại", "Replay") : modeName(s.tactical,s.minimal,s.advanced)}</b></div>
- <div><small>${t("Lượt", "Turn")} ${s.turn}</small>　<b class="${klass}"><i class="flag"></i>${side} · ${countries()[s.side ? d.blue : d.red]}</b>　${s.check ? t("CHIẾU", "CHECK") : info.ai ? t("Máy đang tính…", "Thinking…") : s.tactical ? 3 - s.steps + t(" lệnh", " orders") : ""}</div>
- <div>${s.tactical && !r && s.steps && !info.ai && myTurn() ? btn(t("Kết thúc lượt", "End turn"), "cmd('end')", "primary") : ""} ${ib("settings", t("Cài đặt", "Settings"), "settings()")} ${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div></header>
- <section class="panel left stack"><small>${l >= 0 ? t("Mục tiêu", "Objective") : t("Thông tin", "Overview")}</small>
- ${room ? roomBadge() : ""}
- ${pilotHud(s,r)}
- ${s.advanced?forecastCard(s,a):""}
- ${s.frontier?frontierControls(s,a,r):""}
- ${lesson ? `<h3>${lesson}</h3><div class="row">${btn(t("Gợi ý", "Hint"), "hint()") + btn(t("Làm lại", "Reset"), "study(" + l + ")")}</div>` : ""}
- ${
-   a.id
-     ? `<h3>${a.hero?"★ "+t("Anh hùng","Hero")+" · ":""}${kinds()[a.k]} · ${coordinate(a.pos)}</h3><p>${inspectId ? sides()[a.side] : info.moves.length+" "+t("lệnh hợp lệ", "legal orders")}${s.tactical ? " · " + a.hp + " HP" : ""}</p>
- ${cluster.length > 1 ? cluster.map((u) => btn(kinds()[u.k], "selectPiece(" + u.id + ",true)", a.id === u.id ? "on" : "")).join("") : ""}
- <div class="hint">${inspectId ? "" : t("Chạm điểm sáng để đi. × là mất quân.", "Tap a lit cell to play. × means unit lost.")}</div>`
-     : `<p>${r ? t("Dùng mũi tên để xem từng lệnh.", "Use arrows to step through orders.") : t("Chọn quân trên bản đồ để xem nước đi.", "Choose a unit to see its moves.")}</p>`
- }
- <hr><span class="hint">${handheld ? t("Kéo để xoay. Dùng hai ngón để dịch và thu phóng.", "Drag to orbit. Use two fingers to pan and zoom.") : t("Kéo để xoay · WASD / phím mũi tên / kéo chuột phải để dịch · Cuộn để zoom", "Drag to orbit · WASD / arrows / right-drag to pan · Scroll to zoom")}</span></section>
- ${
-   l < 0 && (!s.advanced || (r && !s.perspective))
-     ? `<section class="panel right"><small>${t("Nhật ký", "Orders")}</small><hr><div class="history">${
-         d.moves
-           .slice(0, info.frame)
-           .map(
-             (m, i) =>
-               `<div>${i + 1}　${m.skill?"✦ ":""}${m.id ? kinds()[s.units[m.id].k] + " " + (["→", "×", "⊙", "+","—","↘ ×"][m.op]||names()[m.op]) + " " + coordinate(m.to) : "—"}${info.checks.includes(i+1)?t(" · Chiếu"," · Check"):""}</div>`,
-           )
-           .reverse()
-           .join("") || "—"
-       }</div></section>`
-     : ""
- }
- <div class="controls">${r ? btn("◀", "cmd('seek " + (info.frame - 1) + "')") + `<span>${info.frame} / ${d.moves.length}</span>` + btn("▶", "cmd('seek " + (info.frame + 1) + "')") : ""}
- ${ib("minus", t("Thu nhỏ", "Zoom out"), "cmd('zoom 2')") + ib("plus", t("Phóng to", "Zoom in"), "cmd('zoom -2')") + btn(t("Toàn cảnh", "Reset view"), "cmd('reset')") + btn(t("Lưới", "Grid"), "options.grid=!options.grid;apply();mark()") + btn(t("Menu", "Menu"), "pauseGame()")}</div>`;
-  mark();
+// Only describe orders already visible and legal for the current selection.
+// A capture order does not guarantee relocation when the defender survives.
+function protectedHQ(unit) {
+  return unit.k===1 && unit.id && state.units.some(u=>u.k===0 && u.hp>0 && u.carrier===unit.id);
+}
+function captureSummary(){
+  if(info.data.captureRevision!==2 || !info.sel || inspectId || info.ai || screenName!=="board" || working || watchPreview)return "";
+  const groups=new Map(), cells=new Map();
+  info.moves.forEach((m,i)=>{
+    if(!available(m) || (m.op!==1 && m.op!==2))return;
+    const b=state.units[state.board[m.to]];
+    if(!b.id || b.side===state.side || info.loss[i])return;
+    if(!cells.has(m.to))cells.set(m.to,{target:b,damage:info.damage[i],orders:new Set()});
+    cells.get(m.to).orders.add(m.op);
+  });
+  for(const [cell,{target,damage,orders}] of cells){
+    const label=state.tactical && damage<target.hp ? t("Chưa hạ · giữ ô","Survives · hold") :
+      protectedHQ(target) ? t("Phá đồn · giữ ô","Break HQ · hold") :
+      orders.size===2 ? t("Tiến hoặc giữ ô","Advance or stay") :
+      orders.has(1) ? t("Phải thế chỗ","Must advance") : t("Bắn tại chỗ","Fire in place");
+    if(!groups.has(label))groups.set(label,[]);
+    groups.get(label).push(coordinate(cell));
+  }
+  if(!groups.size)return "";
+  return '<div class="capture-summary">'+[...groups].map(([label,targets])=>
+    '<div>'+label+' <b>'+targets.join(", ")+'</b></div>').join("")+'</div>';
 }
 window.delta = (msg) => {
   switch (msg.type) {
@@ -862,8 +850,7 @@ window.delta = (msg) => {
       state = info.state;
       dialog.innerHTML = "";
       scoreFrame();
-      if (handheld && turn === -1 && innerWidth/innerHeight>1.72)
-        setTimeout(()=>cmd("zoom -1.45"),0);
+      if (turn === -1 && !pilotExample) setTimeout(()=>fitBoard(false),0);
       if (turn !== state.turn) {
         sound(11, state.check ? 0 : 2);
         turn = state.turn;
@@ -940,6 +927,10 @@ canvas.onwheel = (e) => {
   cmd("zoom " + Math.sign(e.deltaY));
 };
 document.onkeydown = (e) => {
+  if(e.key==="Escape" && !dialog.firstChild && !pilotExample && state && !animating){
+    if($("#orders")){$("#orders").remove();return;}
+    if(skillMode || working || watchPreview){orderMode("reset");return;}
+  }
   if(e.key==="Escape" && pilotExample){if(!animating)endExample();return;}
   if (e.key === "Escape") {
     if (dialog.innerHTML) {

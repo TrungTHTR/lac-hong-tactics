@@ -80,27 +80,6 @@ function chooseSkill(k){
  working=watchPreview=false;flightEnd=-1;
  hud();
 }
-function pilotHud(s,r){
- if(!s.doctrine)return "";
- const waits=[s.redWait,s.blueWait], nations=[s.redNation,s.blueNation],n=nations[s.side];
- let out=btn(nations.map((x,i)=>'<span class="'+(i?"blue":"red")+'">'+sides()[i]+' · '+pilotMarks[x]+' '+(waits[i]?waits[i]+'↻':'✦')+'</span>').join(" / "),"comparePilot()","pilot-clock");
- if(r || info.ai || inspectId || !info.sel || !myTurn())return out;
- const card=doctrine(n),u=s.units[info.sel];
- if(u.stance)out+='<small>✦ '+card[2][0]+'</small>';
- out+='<small>◇ '+card[0][0]+((s.spent&(1<<s.side))?t(" · Đã dùng"," · Used"):"")+'</small>';
- if(waits[s.side])return out+'<span class="hint">'+t("Hồi sau ","Ready in ")+waits[s.side]+t(" vòng"," rounds")+'</span>';
- for(const k of [1,2]){
-   const move=info.moves.find(m=>m.skill===k);
-   if(!move)continue;
-   out+=btn((skillMode===k?"× ":"✦ ")+card[k][0],"chooseSkill("+k+")",skillMode===k?"primary":"on");
-   if(skillMode===k){
-     out+='<span class="hint">'+card[k][1]+'</span>';
-     if(move.op===11)out+=btn(t("Kích hoạt · 1 lệnh","Activate · 1 order"),"cmd('play "+info.moves.indexOf(move)+"')","primary");
-     else out+='<span class="hint">'+t("Chạm ô ✦ để dùng một lệnh.","Tap a ✦ cell to spend one order.")+'</span>';
-   }
- }
- return out;
-}
 function rallyCue(line){
  const [n,k,side]=line.split(",").map(Number);
  document.querySelector(".pilot-cue")?.remove();

@@ -27,7 +27,7 @@ sealed class DoctrineAudit : IRuleSet
         Console.WriteLine("seed,layer,nation,opponent,side,result,orders,cycles,emptyCycles,firstOpportunity,firstBackup,main,backup,missedMain,rainRounds,hillOrders,seaOrders");
         Parallel.For(0,11*maps*8,new ParallelOptions{MaxDegreeOfParallelism=4},i=>{
             int side=i%2,layer=i/2%4,n=i/8%11,seed=i/88+1,other=(n+1+(seed-1)%10)%11;
-            var g=new Match(new Record{captureRevision=1,version=layer==0?5:7,tactics=true,advanced=true,
+            var g=new Match(new Record{captureRevision=Record.CurrentCaptures,version=layer==0?5:7,tactics=true,advanced=true,
                 red=side==0?n:other,blue=side==0?other:n,seed=seed});
             var rules=new DoctrineAudit(g.rules,layer);
             var routes=new[]{new HashSet<ulong>(),new HashSet<ulong>()};

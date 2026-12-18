@@ -1,0 +1,15 @@
+Capture, garrison, river rules and previous replay passed
+AI ridge, artillery approach, siege, ownership and cooldown passed
+33 doctrine branch and counter scenarios passed
+VN-15B doctrine positions passed
+All 22 practice actions and replays passed
+VN-14 field exercises and combinations passed
+VN-13 sortie OK
+VN10 positions and 1000 maps passed
+Frontier positions passed
+VN-12 positions and 250 weather/replay seeds passed
+Position checks passed
+advanced=True, tactics=True, minimal=False, unfinished/red/blue/draw 0,44,42,14
+advanced=False, tactics=True, minimal=False, unfinished/red/blue/draw 0,39,41,20
+advanced=False, tactics=False, minimal=False, unfinished/red/blue/draw 0,2,4,94
+advanced=False, tactics=False, minimal=True, unfinished/red/blue/draw 0,0,0,100

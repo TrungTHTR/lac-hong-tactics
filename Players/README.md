@@ -1,6 +1,6 @@
 # Lạc Hồng · Bản chơi thử ngoại tuyến
 
-VN-15B có mã Android 15002 (0.15.2-preview) và giữ mã gói của VN-15-1. Bản tải gần nhất được ghi ở README gốc. Để đóng gói thử mà không phát hành, chạy `python Players/build.py --version VN-15B --local`. Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13-1](../QA/VN13-1/README.md).
+VN-15-3 có mã Android 15003 (0.15.3-preview) và giữ mã gói của VN-15-1. Bản tải gần nhất được ghi ở README gốc. Để đóng gói thử mà không phát hành, chạy `python Players/build.py --version VN-15-3 --local`. Giữ bản lưu bằng chức năng xuất JSON. Chạm một điểm hợp lệ để đi ngay. Tìm video trong **Luật và video** và giọng tổng hợp trong **Phòng trưng bày**. Xem [hướng dẫn kiểm thử VN-13-1](../QA/VN13-1/README.md).
 
 ## Tự động lưu và phát hành
 

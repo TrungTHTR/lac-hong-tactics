@@ -55,7 +55,7 @@ namespace Game.Core
     public partial class State
     {
         public Unit[] units = new Unit[39]; public int[] board = new int[132];
-        public int side, steps, turn = 1; public bool oldCaptures, tactical, check, minimal, legacy; public Result result; public long used;
+        public int side, steps, turn = 1; public bool oldCaptures, riverStay, tactical, check, minimal, legacy; public Result result; public long used;
         public State Copy()
         {
             var s = (State)MemberwiseClone();

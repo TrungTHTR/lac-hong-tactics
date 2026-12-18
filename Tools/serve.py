@@ -6,6 +6,10 @@ import sys
 import webbrowser
 from urllib.request import urlopen
 
+class GameServer(http.ThreadingHTTPServer):
+    # Concurrent requests for the board, unit packs and audio on reload.
+    request_queue_size = 64
+
 class Server(http.SimpleHTTPRequestHandler):
     def guess_type(self, path):
         p = path.removesuffix('.gz')
@@ -26,7 +30,7 @@ os.chdir(base)
 lan = '--lan' in sys.argv
 url = 'http://127.0.0.1:8765/'
 try:
-    server = http.ThreadingHTTPServer(('0.0.0.0' if lan else '127.0.0.1',8765),Server)
+    server = GameServer(('0.0.0.0' if lan else '127.0.0.1',8765),Server)
 except OSError:
     if '--open' in sys.argv and not lan:
         with urlopen(url,timeout=3) as page:

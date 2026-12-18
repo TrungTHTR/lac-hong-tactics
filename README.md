@@ -2,7 +2,17 @@
 
 Bản tải gần nhất · **VN-15B · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện, 28 thế cờ và 22 tình huống học thuyết trong VN-15B.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 17 bài huấn luyện, 33 thế cờ và 22 tình huống học thuyết trong VN-15-3.
+
+## VN-15-3 · HUD chiến trường
+
+Cả bốn bộ luật dùng thanh lệnh dưới màn hình. Khi chọn quân, bạn thấy tên, tọa độ, máu nếu có và các lệnh hợp lệ. Nhấn giữ biểu tượng để đọc tác dụng. Mở ⓘ để xem địa hình, chỉ số và nội tại. Mức Vừa và Cao hiển thị chân dung 3D có chuyển động. Mức Thấp dùng ảnh tĩnh theo loại quân.
+
+Trong **Chiến thuật nâng cao**, góc trên trái hiển thị thời tiết hiện tại và biểu tượng nhỏ cho vòng sau. Chạm vào để xem tầm bay, bùn và vùng ngập. Thời tiết đổi khi cả hai phe đã đi xong. Để thử **Đào hố cá nhân**, bật học thuyết Việt Nam rồi chọn Bộ binh trên đồng bằng khô.
+
+[Tải APK và Windows ZIP](#phiên-bản-và-tải-bản-chơi-thử) · [Ảnh Android](QA/VN15-3/android-unit.png) · [Kiểm thử](QA/VN15-3/) · [SHA-256](QA/VN15-3/checksums.json)
+
+![Bộ binh Việt Nam trên Windows](QA/VN15-3/windows-hud.jpg)
 
 ## VN-15B · Học thuyết của 11 quốc gia
 
@@ -14,22 +24,22 @@ Trên Android, Windows hoặc WebGL, chọn **Chơi mới → Chiến thuật n�
 
 **Kiểm thử phát hành.** 29.996 ván AI hoàn tất, gồm 4.536 ván đối chiếu, 24.200 ván trên 100 bản đồ mới và 1.260 ván Thường, Khó bổ sung. Ở mức Dễ trên bản đồ mới, Ấn Độ đạt 48,9% và Israel 50,65% trong 2.000 ván khác quốc gia mỗi nước. Phá chốt vẫn hiếm. Anh đạt 46,2%, cần theo dõi thêm trước khi thay đổi chỉ số.
 
-## VN-15-1 · Luật thế chỗ và bảo vệ Tư lệnh
+## Luật thế chỗ và bảo vệ Tư lệnh · VN-15-3
 
-Bản tải lần 2 có luật và video mới. [Bản đầu](https://github.com/TrungTHTR/lac-hong-tactics/releases/tag/vn15-1-preview-1) vẫn được lưu trong lịch sử. Hai gói Android cùng mã 15001.
+VN-15-3 áp dụng luật dưới đây cho mọi ván mới trên Android, Windows và WebGL. Các gói tải VN-15B và ván đã lưu trước đó vẫn áp dụng luật tại thời điểm phát hành.
 
 Các ván mới dùng cùng luật bắt quân khi chơi với AI, hai người hoặc qua phòng IP. Trong Chiến thuật, chỉ tiến vào sau khi hạ mục tiêu và ô đã trống. Khi mục tiêu còn máu, cả hai giữ ô.
 
 | Tình huống | Sau khi hạ mục tiêu |
 |---|---|
 | Máy bay đánh máy bay | Bắt buộc thế chỗ. Không thả bom rồi quay về. Vùng cấm vẫn có hiệu lực. |
-| Pháo binh bắn trên đất hoặc bờ biển c | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
-| Pháo binh bắn ra biển a, b, cửa sông d6–e7 hoặc ô cầu f6–f7, h6–h7 | Được bắn tại chỗ. Không tiến xuống biển hoặc cầu gãy. |
+| Pháo binh bắn trên đất, bờ biển c, cửa sông d6–e7 hoặc cầu còn nguyên | Thế chỗ, kể cả bắn vượt quân chắn hoặc tận dụng tầm cộng thêm. Đi đến ô trống vẫn phải có đường đi hợp lệ. |
+| Pháo binh bắn ra biển a, b | Bắn tại chỗ. Đây là ngoại lệ duy nhất theo địa hình. Không thể chiếm ô cầu gãy. |
 | Tàu đánh tàu hoặc hạ quân trên bờ c | Phải thế chỗ. Đá ngầm và tàu chắn vẫn cản đường. |
 | Tàu đánh quân khác ngoài biển hoặc trên đất liền | Có thể giữ vị trí ngoài biển. Bắn vào đất liền trong tầm ba ô, tàu không lên đất. |
 | Tư lệnh trong Sở chỉ huy | Phải phá đồn mới được chiếu hoặc bắt Tư lệnh. Không tràn sát thương. Tư lệnh ở lại ô đồn, quân phá đồn không tiến vào. Chiến thuật vẫn không có chiếu. |
 
-Mở **Luật và video** để xem chương 10–15, rồi chọn **Thực hành** ngay bên dưới video. Bốn thế cuối của **Giải thế cờ** dùng ô vừa chiếm để tìm Tư lệnh trong sương mù.
+Mở **Luật thế chỗ** ở góc phải menu chính hoặc trong **Luật và video**, **Huấn luyện** hoặc **Giải thế cờ**. Trong ván mới, mở menu trong trận để tra luật mà không rời bàn. Trận qua IP vẫn tiếp diễn. Khi chọn quân, bảng thông tin nhóm các ô theo kết quả dự kiến của đòn đánh. Bài huấn luyện 05 yêu cầu Pháo chiếm d7. Bài 09 dạy phá đồn để chiếu. Các thế 25–28 mở tầm quan sát sau khi thế chỗ. Các thế 29–32 lần lượt luyện pháo bắn ra biển, chiếm cửa sông, chiếm đầu cầu và tàu yểm trợ máy bay từ ngoài khơi. Thế 33 yêu cầu giữ trống b4 để tàu a3 chiếm bờ c5.
 
 ## Năm học thuyết đầu tiên từ VN-15-1
 
@@ -263,7 +273,7 @@ dotnet run --project Checks -c Release
 python Tools/serve.py
 ```
 
-Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để kiểm thử 44 bài và mở lần lượt 121 mẫu bằng trình duyệt.
+Khi chỉ thay đổi FBX, dùng `./Tools/packs.ps1` để cập nhật 11 gói mô hình. Chạy `python Tools/audit.py` để kiểm tra danh mục và `node Tools/verify-content.cjs` để kiểm thử 50 bài và mở lần lượt 121 mẫu bằng trình duyệt.
 
 ### Kiểm tra và đóng gói
 

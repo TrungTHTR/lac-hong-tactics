@@ -70,18 +70,12 @@ function areaName(code){
   return t("Đồng bằng|Đồi · −1|Núi đá|Hố · −2|Bao cát · −1|Tường · −2|Rừng|Đá ngầm|Công sự · −2|Nền công sự|Phế tích|Cầu|Cầu gãy|Giàn giáo",
     "Plain|Hill · −1|Peak|Pit · −2|Sandbags · −1|Wall · −2|Grove|Reef|Fort · −2|Foundation|Rubble|Bridge|Broken bridge|Scaffold").split("|")[code];
 }
-function forecastCard(s,u){
-  const name=t("Quang|Mây|Mưa|Bão|Sương","Clear|Cloud|Rain|Storm|Mist").split("|");
-  const pos=u.id ? "<br>"+areaName(s.tiles[u.pos])+soilLabel(s,u.pos)+(concealed(u,s)?t(" · Đang ẩn"," · Hidden"):"") : "";
-  return '<button class="forecast" onclick="climateInfo()">'+(s.frontier?phaseName(s)+"<br>":"")+name[s.weather]+' · '+t("Bay ","Air ")+[4,4,3,2,4][s.weather]+
-    '<br>'+t("Vòng sau","Next")+' → '+name[s.forecast]+pos+'</button>';
-}
 function climateInfo(){
   cmd("pause 1");
   const list=Array.from({length:state.frontier?13:7},(_,index)=>'<div>'+areaName(index+1)+'　'+
     state.tiles.flatMap((v,p)=>v===index+1?[coordinate(p)+(state.frontier?" ("+state.durability[p]+" HP)":"")]:[]).join(' · ')+'</div>').join('');
   modal(t("Địa hình · Vòng ","Terrain · Round ")+Math.ceil(state.turn/2),
-    '<div class="hint">'+groundReport(state)+list+'</div><p>'+fieldNotes()+'</p>',"wide");
+    '<div class="hint">'+weatherDetails(state)+groundReport(state)+list+'</div><p>'+fieldNotes()+'</p>',"wide");
 }
 function climate(s){
   setMist(s);

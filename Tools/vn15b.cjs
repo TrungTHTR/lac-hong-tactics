@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.locator('.pilot-grid [data-nation="'+n+'"] .example').nth(k-1).click();
   await wait('pilotExample?.stage===2 && document.querySelector(".pilot-example .primary")');
   const before=await go("info.frame");
-  assert(await go("info.data.version===7 && info.data.captureRevision===1 && pilotExample.n==="+n+" && pilotExample.k==="+k));
+  assert(await go("info.data.version===7 && info.data.captureRevision===2 && pilotExample.n==="+n+" && pilotExample.k==="+k));
   await delay(300);await go("focusExample()");await delay(550);
   const film=k===1 && [3,5,6,8,9,10].includes(n);
   if(film){

@@ -46,13 +46,39 @@ class Tests
             Duel(Plane,Tank,"e4","e5",true,true);
             Duel(Artillery,Tank,"d4","g4",true,false,true);
             Duel(Artillery,Navy,"d4","b4",false,true);
-            Duel(Artillery,Tank,"e4","e6",true,true);
+            Duel(Artillery,Tank,"e4","e6",true,false);
+            Duel(Artillery,Tank,"d4","d7",true,false);
             Duel(Artillery,Tank,"e4","c4",true,false);
-            Duel(Artillery,Tank,"f4","f6",true,true);
+            Duel(Artillery,Tank,"f4","f6",true,false);
+            Duel(Artillery,Tank,"h5","h7",true,false);
             Duel(Navy,Navy,"b3","b6",true,false);
             Duel(Navy,Infantry,"b3","b6",true,true);
             Duel(Navy,Infantry,"b3","c4",true,false);
             Duel(Navy,Tank,"b3","e3",false,true);
+            Duel(Navy,Navy,"b3","c4",true,false);
+            Duel(Navy,Infantry,"b3","a4",true,true);
+            Duel(Navy,Infantry,"b2","b6",true,true);
+            Duel(Artillery,Infantry,"d3","a3",false,true);
+            // Entering HQ is a legal escape from a real check, even with the gun in range.
+            var escape=Pair(tactical);
+            int home=escape.Add(Base,0,Cell("f2"),1);
+            int attacker=escape.Add(Artillery,1,Cell("f4"));
+            if(!tactical) Check(BoardRules.Threat(escape,0),"exposed commander");
+            escape=r.Apply(escape,new Move(1,Cell("f2"),Order.Join));
+            Check(escape.units[1].carrier==home && !BoardRules.Threat(escape,0),"garrison blocks check");
+            if(tactical) escape=r.Apply(escape,Move.Pass);
+            escape=r.Apply(escape,new Move(attacker,Cell("f2"),Order.Capture));
+            Check(escape.units[1].Alive && escape.board[Cell("f2")]==1 && escape.check==!tactical,"breach exposes commander");
+            if(tactical) {
+                foreach(var kind in new[]{Plane,Navy,Artillery}) {
+                    var duel=Pair(true);
+                    int from=Cell(kind==Navy?"b3":"e4"),to=Cell(kind==Navy?"b4":"e5");
+                    int piece=duel.Add(kind,0,from);
+                    int target=duel.Add(kind,1,to);
+                    var nextHit=r.Apply(duel,new Move(piece,to,Order.Capture));
+                    Check(nextHit.units[target].Alive && nextHit.board[from]==piece && nextHit.board[to]==target,"surviving target "+kind);
+                }
+            }
             var x=Pair(tactical);
             int h=x.Add(Base,1,Cell("g12"),1);
             x.units[2].carrier=h;
@@ -62,14 +88,47 @@ class Tests
             Check(next.board[Cell("g12")]==2 && next.units[2].hp==8 && next.units[2].carrier==0 &&
                 next.units[a].pos==Cell("g10") && !next.units[h].Alive && next.check==!tactical,"HQ first");
         }
-        Console.WriteLine("VN-15-1 capture and garrison tests passed");
+        // A hit that only damages the HQ cannot displace either piece or spill
+        // damage onto the garrison. Test fire in place and an advance order.
+        var occupied=Pair(true);
+        int baseId=occupied.Add(Base,1,Cell("g12"));
+        occupied.units[2].carrier=baseId;
+        int bomber=occupied.Add(Plane,0,Cell("g9"));
+        var tr=new BoardRules(true);
+        foreach(var op in new[]{Order.Stay,Order.Capture}) {
+            var after=tr.Apply(occupied,new Move(bomber,Cell("g12"),op));
+            Check(after.units[baseId].hp==occupied.units[baseId].hp-occupied.units[bomber].Power &&
+                after.units[2].hp==occupied.units[2].hp && after.units[2].carrier==baseId &&
+                after.board[Cell("g12")]==baseId && after.board[Cell("g9")]==bomber &&
+                !BoardRules.Threat(after,1),"HQ absorbs a non-lethal strike");
+        }
+        var lesson=Study.Setup(Study.ShelterLesson,out var shot);
+        var classic=new BoardRules();
+        Check(!BoardRules.Threat(lesson,1) && classic.Apply(lesson,shot).check,"HQ lesson");
+        var old=Pair();
+        int gun=old.Add(Artillery,0,Cell("d4"));
+        old.Add(Tank,1,Cell("d7"));
+        var stay=new Move(gun,Cell("d7"),Order.Stay);
+        var record=new Record{captureRevision=1,version=3,moves=new List<Move>{stay}};
+        var saved=new Match(record,old.Copy());
+        Check(saved.S.units[gun].pos==Cell("d4"),"previous river replay");
+        record.captureRevision=Record.CurrentCaptures;
+        try { new Match(record,old.Copy());throw new Exception("new match accepted stationary river capture"); }
+        catch(ArgumentException){}
+        Console.WriteLine("Capture, garrison, river rules and previous replay passed");
     }
     static void FieldExercises()
     {
         for(int i=Study.FieldStart;i<Study.Count;i++) {
+            if(!Study.IsField(i)) continue;
             var s=Study.Setup(i,out var g);
             var match=new Match(new Record{lesson=i,tactics=true,local=true,version=3},s);
             Check(s.frontier && s.monsoon && s.View(0).sight.Length==132,"field view");
+            if(i==Study.SeaLane) {
+                Check(g.op==Order.Stay && s.units[g.id].pos==Cell("b2") && g.to==Cell("b4"),"leave b4 open");
+                var wrong=match.rules.Apply(s,new Move(g.id,g.to,Order.Capture));
+                Check(Study.Guide(wrong,i,match.rules).id==0,"ship must not block the coastal approach");
+            }
             for(int step=0;step<3;step++) {
                 Check(g.id!=0 && match.rules.Legal(match.S).Exists(m=>m.Same(g)), $"study {i} step {step}");
                 match.Play(g);
@@ -178,7 +237,7 @@ class Tests
             Record shortestWin = null;
             Parallel.For(0, 100, new ParallelOptions { MaxDegreeOfParallelism = 3 }, index =>
             {
-                var game = new Match(new Record { captureRevision=1, version=3, advanced=advanced, seed=advanced?index+1:0, tactics = t, minimal = minimal });
+                var game = new Match(new Record { captureRevision=Record.CurrentCaptures, version=3, advanced=advanced, seed=advanced?index+1:0, tactics = t, minimal = minimal });
                 var ai = new Search(game.rules, index * 19 + 4);
                 for (int i = 0; i < 1200 && game.S.result == 0; i++)
                 {

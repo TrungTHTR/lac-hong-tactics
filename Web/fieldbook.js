@@ -22,12 +22,17 @@ const fieldCards = () => [
   [t("Phối hợp ba quân","Combine three units"),t("Tính lượng sát thương sau che chắn của từng đòn.","Calculate each attack after cover."),
    t("Mỗi lượt có ba lệnh cho ba quân khác nhau. Đòn đánh luôn gây ít nhất 1 sát thương. Trước mục tiêu 8 HP dưới hào, hai đòn sức mạnh 5 chỉ gây tổng cộng 6. Một đòn sức mạnh 4 còn lại sẽ vừa đủ. Tư lệnh trong đồn sống sót nếu đồn bị phá.","Each turn allows three orders by distinct pieces. Every hit deals at least 1 damage. Two power-5 hits against 8 HP in a trench deal only 6 total. One more power-4 hit finishes the job. A garrisoned commander survives a destroyed HQ."),"g5 h5 i5",5,0],
 ];
-const combinations=()=>t("Mũi giáp công|Đường chéo mở|Hải pháo ven sông|Hai gọng kìm|Vượt tuyến hào|Mưa trên đường băng|Dọn vùng cấm|Đồn cuối cùng|Phá tường trước|Bắn từ cao điểm|Trinh sát đêm|Ba mũi trong bão|Không chiến mở tầm|Đấu tàu trên biển|Giành bờ biển|Pháo vượt tuyến",
- "Pincer attack|Open diagonal|River guns|Double armour|Trench line|Rain on the runway|Silence the guard|Last headquarters|Breach first|High ground|Night scouting|Three in a storm|Air duel|Ship to ship|Seize the coast|Over the screen").split("|");
-const tips=()=>t("Xe tăng và Bộ binh cộng đủ 8 sát thương.|Phối hợp đường chéo của Dân quân với pháo tầm xa.|Cho Hải quân và Pháo binh cùng đánh vào bờ.|Đồi giảm 1 sát thương mỗi lần trúng.|Hào giảm 2 mỗi đòn. Cần cả ba quân.|Trời mưa, máy bay chỉ đi được 3 ô.|Dùng Xe tăng hạ Phòng không trước khi bay.|Đồn còn 5 HP. Để dành hai lệnh đánh Tư lệnh.|Dùng Công trình để phá tường g8 trước khi tấn công.|Đánh từ đồi, đừng rời vị trí cao.|Đưa Xe tăng tới i9 để tìm địch trong sương.|Dùng tầm đánh cộng thêm của Phòng không dưới hào.|Hạ máy bay tại h8 để mở tầm cho Pháo binh f10.|Đánh chìm tàu b6, rồi quan sát d9.|Chiếm bờ c4 để thấy mục tiêu ở d8.|Vượt quân chắn f4, chiếm g4 để soi i6.",
- "Combine tank and infantry for 8 damage.|Pair diagonal militia with distant artillery.|Use naval and artillery fire on the coast.|The hill absorbs 1 per hit.|The trench absorbs 2 per hit. Use all three units.|Rain limits the plane to 3 cells.|Destroy the air guard before flying.|HQ has 5 HP. Save two orders for the commander.|Use Field works to break the wall at g8 before attacking.|Shoot from the hill instead of moving off it.|Move the tank to i9 to spot the enemy in mist.|Use the extra range of the entrenched guard.|Win the duel at h8 to spot for the guns at f10.|Sink the ship at b6 to spot d9.|Take the coast at c4 to reveal d8.|Shoot over f4 and occupy g4 to spot i6.").split("|");
-const trainingIds=[0,1,2,3,4,5,6,7,20,21,22,23,24,25,26,27];
-const puzzleIds=[8,9,10,11,12,13,14,15,16,17,18,19,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43];
+const combinations=()=>t("Mũi giáp công|Đường chéo mở|Hải pháo ven sông|Hai gọng kìm|Vượt tuyến hào|Mưa trên đường băng|Dọn vùng cấm|Đồn cuối cùng|Phá tường trước|Bắn từ cao điểm|Trinh sát đêm|Ba mũi trong bão|Không chiến mở tầm|Đấu tàu trên biển|Giành bờ biển|Pháo vượt tuyến|Mở luồng vào bờ|Vượt cửa sông|Chiếm đầu cầu|Hải pháo mở đường|Giữ trống luồng tàu",
+ "Pincer attack|Open diagonal|River guns|Double armour|Trench line|Rain on the runway|Silence the guard|Last headquarters|Breach first|High ground|Night scouting|Three in a storm|Air duel|Ship to ship|Seize the coast|Over the screen|Clear the sea lane|Across the estuary|Secure the bridge|Naval fire support|Keep the sea lane clear").split("|");
+const tips=()=>t("Xe tăng và Bộ binh cộng đủ 8 sát thương.|Phối hợp đường chéo của Dân quân với pháo tầm xa.|Cho Hải quân và Pháo binh cùng đánh vào bờ.|Đồi giảm 1 sát thương mỗi lần trúng.|Hào giảm 2 mỗi đòn. Cần cả ba quân.|Trời mưa, máy bay chỉ đi được 3 ô.|Dùng Xe tăng hạ Phòng không trước khi bay.|Đồn còn 5 HP. Để dành hai lệnh đánh Tư lệnh.|Dùng Công trình để phá tường g8 trước khi tấn công.|Đánh từ đồi, đừng rời vị trí cao.|Đưa Xe tăng tới i9 để tìm địch trong sương.|Dùng tầm đánh cộng thêm của Phòng không dưới hào.|Hạ máy bay tại h8 để mở tầm cho Pháo binh f10.|Đánh chìm tàu b6, rồi quan sát d9.|Chiếm bờ c4 để thấy mục tiêu ở d8.|Vượt quân chắn f4, chiếm g4 để soi i6.|Pháo e4 bắn tại chỗ để hạ tàu b4. Tàu a3 theo đường chéo chiếm c5.|Hạ Xe tăng ở d7. Pháo d4 phải tới d7 để thấy f9.|Pháo f4 vượt quân ở f5, chiếm f7 để thấy h9.|Tàu b3 bắn tại chỗ vào Phòng không e3. Máy bay e2 có thể xuất kích.|Tàu b2 bắn tại chỗ vào Bộ binh b4. Nếu tiến vào b4, chính tàu mình sẽ chặn đường a3–c5.",
+ "Combine tank and infantry for 8 damage.|Pair diagonal militia with distant artillery.|Use naval and artillery fire on the coast.|The hill absorbs 1 per hit.|The trench absorbs 2 per hit. Use all three units.|Rain limits the plane to 3 cells.|Destroy the air guard before flying.|HQ has 5 HP. Save two orders for the commander.|Use Field works to break the wall at g8 before attacking.|Shoot from the hill instead of moving off it.|Move the tank to i9 to spot the enemy in mist.|Use the extra range of the entrenched guard.|Win the duel at h8 to spot for the guns at f10.|Sink the ship at b6 to spot d9.|Take the coast at c4 to reveal d8.|Shoot over f4 and occupy g4 to spot i6.|Fire from e4 to sink the ship at b4, then sail from a3 to c5.|The gun at d4 must take d7 to spot f9.|Shoot over f5 and occupy the bridge at f7 to spot h9.|Fire inland from b3 to clear the air guard at e3. Launch from e2.|Fire from b2 at the infantry on b4 and stay put. Advancing would block your other ship from a3 to c5.").split("|");
+// Keep all previously saved course IDs stable.
+const shelterLesson=48;
+const shelterTask=()=>t("Phá đồn g10 để chiếu Tư lệnh","Break HQ on g10 to give check");
+const trainingIds=[0,1,2,3,4,5,6,7,shelterLesson,20,21,22,23,24,25,26,27];
+const puzzleIds=[8,9,10,11,12,13,14,15,16,17,18,19,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49];
+// IDs persist across versions. The HQ tutorial sits between two puzzle IDs.
+const combinationIndex=id=>puzzleIds.indexOf(id)-12;
 const course=i=>trainingIds.includes(i)?trainingIds:puzzleIds;
 function fieldGuide(index=0){
   stopFilm();
@@ -47,22 +52,23 @@ function fieldGuide(index=0){
   current.parentElement.scrollTop=current.offsetTop-current.parentElement.offsetTop-current.parentElement.clientHeight/2+current.clientHeight/2;
 }
 function objective(id){
+  if(id===shelterLesson)return shelterTask();
   if(id<0)return "";
   if(id<8)return tutorials()[id];
   if(id<20)return t("Bắt Tư lệnh trong một nước.","Capture the commander in one move.");
   if(id<28)return fieldCards()[id-20][1];
-  return combinations()[id-28]+" · "+t("Hạ Tư lệnh trong lượt này.","Defeat the commander this turn.");
+  return combinations()[combinationIndex(id)]+" · "+t("Hạ Tư lệnh trong lượt này.","Defeat the commander this turn.");
 }
 function lessons(start) {
- const list=start?puzzleIds:trainingIds, done=mem.done||[], cut=start?12:8;
- const label=id=>id<8?tutorials()[id]:id<20?kinds()[[2,3,5,6,9,4,8,7,10,6,9,5][id-8]]:id<28?fieldCards()[id-20][0]:combinations()[id-28];
+ const list=start?puzzleIds:trainingIds, done=mem.done||[], cut=start?12:9;
+ const label=id=>id===shelterLesson?shelterTask():id<8?tutorials()[id]:id<20?kinds()[[2,3,5,6,9,4,8,7,10,6,9,5][id-8]]:id<28?fieldCards()[id-20][0]:combinations()[combinationIndex(id)];
  function group(ids,offset,title){
    return '<div class="split"><h3>'+title+'</h3><small>'+ids.filter(i=>done.includes(i)).length+'/'+ids.length+'</small></div><div class="levels">'+
     ids.map((id,i)=>btn('<b>'+String(offset+i+1).padStart(2,"0")+'</b>'+label(id)+(done.includes(id)?'<em>✓</em>':''),'study('+id+')')).join("")+'</div>';
  }
  modal(start?t("Giải thế cờ","Puzzles"):t("Huấn luyện","Training"),
-   '<div class="row">'+btn(t("Sổ tay nâng cao","Advanced manual"),"fieldGuide()","on")+
+   '<div class="row">'+btn(t("Luật thế chỗ","Capture rules"),"captureGuide(0,'"+(start?"puzzle":"training")+"')","primary")+btn(t("Sổ tay nâng cao","Advanced manual"),"fieldGuide()","on")+
    btn(t("Đến phần nâng cao","Jump to advanced"),"document.getElementById('advanced-list').scrollIntoView()")+'</div>'+
    group(list.slice(0,cut),0,start?t("Một nước quyết định","One move"):t("Cơ bản","Basics"))+
-   '<div id="advanced-list">'+group(list.slice(cut,start?24:undefined),cut,start?t("Phối hợp 2–3 lệnh trong một lượt","Combine 2–3 orders in one turn"):t("Thực địa","Field practice"))+(start?group(list.slice(24),24,t("Thế chỗ để trinh sát","Capture to scout")):"")+'</div>',"wide");
+   '<div id="advanced-list">'+group(list.slice(cut,start?24:undefined),cut,start?t("Phối hợp 2–3 lệnh trong một lượt","Combine 2–3 orders in one turn"):t("Thực địa","Field practice"))+(start?group(list.slice(24,28),24,t("Thế chỗ để trinh sát","Capture to scout"))+group(list.slice(28),28,t("Biển, cửa sông và cầu","Sea, estuary and bridges")):"")+'</div>',"wide");
 }

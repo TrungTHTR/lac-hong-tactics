@@ -117,6 +117,7 @@ function roomMenu() {
   modal(t("Phòng ", "Room ") + room.code,
     `<p>${t("Trận vẫn diễn ra. Có thể trở lại từ mục Chơi qua IP trong tab này.", "Play continues. Rejoin via Play over IP in this tab.")}</p>` +
     btn(t("Tiếp tục", "Resume"), "closeModal()", "primary") +
+    (info?.data?.captureRevision===2 ? btn(t("Luật thế chỗ","Capture rules"),"captureGuide(captureTab(),'paused')","","book") : "") +
     btn(t("Cài đặt", "Settings"), "settings()") +
     (myTurn() ? btn(t("Đầu hàng","Resign"), "resign()", "danger") : "") +
     btn(t("Về menu","Main menu"), "home()"), "narrow");

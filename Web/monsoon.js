@@ -1,8 +1,12 @@
 "use strict";
 let watchPreview=false, flightEnd=-1, rainBed=null;
 function monsoonRules(){
-  return t("VN-15B · Mỗi lượt có ba lệnh. Hạ Tư lệnh để thắng. Mỗi Sở chỉ huy có 12 HP. Đồi cộng 1 tầm đánh, 1 tầm nhìn và giảm 1 sát thương. Hào cộng 1 tầm đánh và giảm 2 sát thương. Tầm cộng thêm chỉ cho đánh tại chỗ với quân mặt đất, trừ Tư lệnh và Sở chỉ huy. Pháo hạ mục tiêu trên đất vẫn tiến vào. Không chiến và đấu tàu cũng phải thế chỗ. Đi vào đồi, đi qua hoặc rời hào, bùn và ngập nông tốn thêm một ô mỗi loại, luôn được đi tối thiểu một ô hợp lệ. Bùn và ngập nông tính chung một lần. Mở dự báo để xem các ô theo vòng. Máy bay đi 4 ô khi quang, mây hoặc sương, 3 khi mưa và 2 khi bão. Bắn tại chỗ là bay tới thả bom rồi trở về. Gặp vùng cấm, máy bay rơi trước khi thả bom. Máy bay vượt quân và rừng, không vào núi, không dừng, phát hiện hay đánh quân trong rừng. Tên lửa có thể phá rừng kể cả khi trống. Lệnh phá chỉ làm hỏng địa hình. Rừng che Bộ binh, Dân quân và Công binh đến khi lộ. Cảnh giới tốn một lệnh của quân chiến đấu mặt đất đứng riêng. Quân phản ứng một lần khi đối thủ dừng trong vùng quan sát được đánh dấu. Mỗi lần dừng có tối đa một phản ứng. Cảnh giới hết hạn khi đến lượt phe mình. ",
-  "VN-15B · Three orders per turn. Defeat the commander to win. Each HQ has 12 HP. Hills grant +1 attack range, +1 sight and 1 cover. Trenches grant +1 attack range and 2 cover. Bonus range allows stationary attacks by ground units except HQ and commander. Artillery on land, air duels and ship duels require occupation on a kill. Entering hills, crossing or leaving trenches, and muddy or flooded ground cost one extra cell per category, with a minimum of one legal step. Mud and shallow flooding count together. Open the forecast for affected cells. Air range is 4 in clear, cloudy or misty weather, 3 in rain and 2 in storms. Fire in place flies out, drops a bomb and returns. A no-fly zone downs the aircraft before release. Aircraft can cross units and trees, never peaks. They cannot stop in, spot or attack into groves. Missiles can clear even empty groves. Clearing damages terrain only. Groves conceal infantry, militia and engineers until revealed. Overwatch costs one ground unit order. Respond once when an opponent stops inside the visible marked area. Only one response per arrival, expiring at the team's next turn. ")+frontierRules();
+  const captures=state && info?.data?.captureRevision!==2
+    ? t("Ván cũ giữ luật khi lưu. ", "Old matches use their original rules. ")
+    : t("Máy bay hạ máy bay, tàu hạ tàu hoặc hạ quân ở bờ c phải thế chỗ. Tàu có thể bắn tại chỗ vào đất liền và quân khác ngoài biển. Pháo chỉ được bắn tại chỗ ra biển a, b. Đồn bị phá thì Tư lệnh ở lại, không mất máu. ",
+        "Advance after air duels, ship duels and naval kills on coastal file c. Ships may hold when firing inland or at other units at sea. Artillery may stay only against sea targets on a and b. When HQ falls, the commander stays unharmed. ");
+  return captures+t("Mỗi lượt có ba lệnh. Hạ Tư lệnh để thắng. Mỗi Sở chỉ huy có 12 HP. Đồi cộng 1 tầm đánh, 1 tầm nhìn và giảm 1 sát thương. Hào cộng 1 tầm đánh và giảm 2 sát thương. Tầm cộng thêm cho phép quân mặt đất bắn tại chỗ, trừ Pháo binh. Tư lệnh và Sở chỉ huy không được cộng tầm. Đi vào đồi, đi qua hoặc rời hào, bùn và ngập nông tốn thêm một ô mỗi loại, luôn được đi tối thiểu một ô hợp lệ. Bùn và ngập nông tính chung một lần. Mở dự báo để xem các ô theo vòng. Máy bay đi 4 ô khi quang, mây hoặc sương, 3 khi mưa và 2 khi bão. Bắn tại chỗ là bay tới thả bom rồi trở về. Gặp vùng cấm, máy bay rơi trước khi thả bom. Máy bay vượt quân và rừng, không vào núi, không dừng, phát hiện hay đánh quân trong rừng. Tên lửa có thể phá rừng kể cả khi trống. Lệnh phá chỉ làm hỏng địa hình. Rừng che Bộ binh, Dân quân và Công binh đến khi lộ. Cảnh giới tốn một lệnh của quân chiến đấu mặt đất đứng riêng. Quân phản ứng một lần khi đối thủ dừng trong vùng quan sát được đánh dấu. Mỗi lần dừng có tối đa một phản ứng. Cảnh giới hết hạn khi đến lượt phe mình. ",
+  "Three orders per turn. Defeat the commander to win. Each HQ has 12 HP. Hills grant +1 attack range, +1 sight and 1 cover. Trenches grant +1 attack range and 2 cover. Ground units except artillery may fire in place at bonus range. HQ and the commander gain no range. Entering hills, crossing or leaving trenches, and muddy or flooded ground cost one extra cell per category, with a minimum of one legal step. Mud and shallow flooding count together. Open the forecast for affected cells. Air range is 4 in clear, cloudy or misty weather, 3 in rain and 2 in storms. Fire in place flies out, drops a bomb and returns. A no-fly zone downs the aircraft before release. Aircraft can cross units and trees, never peaks. They cannot stop in, spot or attack into groves. Missiles can clear even empty groves. Clearing damages terrain only. Groves conceal infantry, militia and engineers until revealed. Overwatch costs one ground unit order. Respond once when an opponent stops inside the visible marked area. Only one response per arrival, expiring at the team's next turn. ")+frontierRules();
 }
 function soilLabel(s,p){
   if(!s.monsoon || ![0,10].includes(s.tiles[p]))return "";
@@ -27,29 +31,6 @@ function orderMode(type){
   working=type==="work"&&!working;
   flightEnd=-1;
   hud();
-}
-function monsoonControls(s,u){
-  const canAct=!inspectId && !info.ai && myTurn() && info.sel===u.id;
-  const idx=info.moves.findIndex(m=>!m.skill && m.op===11);
-  const work=info.moves.some(m=>m.op>=6&&m.op<=10);
-  const stat=(label,value)=>"<span>"+label+"<b>"+value+"</b></span>";
-  let out='<div class="vitals">'+stat(t("Đi","Move"),info.stride[u.id])+stat(t("Đánh","Attack"),info.reach[u.id])+stat(t("Thấy","Sight"),info.sightRadius[u.id])+'</div>';
-  if(u.k===2)out+='<span class="hint">'+t("Bơi tối đa 2 ô","Swim up to 2 cells")+'</span>';
-  if(u.watching)out+='<small>◎ '+t("Đang cảnh giới","Watching")+'</small>';
-  if(canAct && u.k===4)out+='<small>'+t("Đã xây ","Built ")+s.builders.filter(v=>v===u.side+1).length+'/4</small>';
-  if(canAct && !skillMode && (idx>=0||work)){
-    out+='<div class="field-actions">';
-    if(idx>=0)out+=btn(watchPreview?t("Quay lại","Back"):t("Cảnh giới","Overwatch"),"orderMode('watch')",watchPreview?"on":"");
-    if(work)out+=btn(working?t("Di chuyển","Move"):t("Công trình","Field works"),"orderMode('work')",working?"on":"");
-    out+="</div>";
-    if(watchPreview){
-      out+=btn(t("Cảnh giới · 1 lệnh","Watch · 1 order"),"cmd('play "+idx+"')","primary");
-      out+='<span class="hint">'+t("Phản ứng một lần trong vùng vàng, đến lượt sau.","Respond once in amber cells until next turn.")+'</span>';
-    }
-    if(working)out+='<span class="hint">'+t("Chọn ô ◆ để xem lệnh.","Choose a ◆ to see orders.")+'</span>';
-  }
-  if(canAct && u.k===9)out+='<span class="risk-note">'+t("Núi chắn đường bay. Vùng khuất có thể làm mất quân.","Peaks block flight. Hidden zones may down aircraft.")+'</span>';
-  return out;
 }
 function monsoonLabels(){
   if(!info.sel||inspectId||working||watchPreview||state.units[info.sel].k!==9)return;

@@ -8,7 +8,15 @@ namespace Game.Core
     {
         public static State Setup(int lesson, out Move goal)
         {
-            if(lesson>=FieldStart) return FieldSetup(lesson,out goal);
+            if(lesson==ShelterLesson) {
+                var fort=new State();
+                fort.Add(Commander,0,Cell("k1"));
+                int chief=fort.Add(Commander,1,Cell("g10"));
+                fort.units[chief].carrier=fort.Add(Base,1,Cell("g10"));
+                goal=new Move(fort.Add(Artillery,0,Cell("g7")),Cell("g10"),Order.Capture);
+                return fort;
+            }
+            if(IsField(lesson)) return FieldSetup(lesson,out goal);
             var s = new State { tactical = lesson == 7 };
             int i = lesson - 8;
             string[] cells = { "e7", "d6", "f6", "c5", "f3", "e6", "f5", "d5", "f6", "e5", "c7", "h5" };
@@ -56,7 +64,7 @@ namespace Game.Core
                         id = s.Add(Artillery, 0, Cell("d4"));
                         s.Add(Tank, 1, Cell("d7"));
                         s.Add(Infantry, 0, Cell("d5"));
-                        goal = new Move(id, Cell("d7"), Order.Stay);
+                        goal = new Move(id, Cell("d7"), Order.Capture);
                         break;
                     case 5:
                         id = s.Add(Infantry, 0, Cell("f4"));

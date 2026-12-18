@@ -3,18 +3,18 @@ const fs=require("node:fs")
 ;(async()=>{
   const browser=await chromium.launch({channel:"chrome",headless:true,args:["--enable-webgl","--disable-background-timer-throttling"]})
   const page=await browser.newPage({viewport:{width:1280,height:800}})
-  fs.mkdirSync("QA/VN15-1",{recursive:true})
+  fs.mkdirSync("QA/CaptureRules",{recursive:true})
   const errors=[], report={lessons:0, puzzles:0, gallery:0, previews:0, sequences:[], errors}
   page.on("pageerror",e=>errors.push(e.message))
-  page.on("console",m=>{if(m.type()==="error"||/Exception|Failed to load/i.test(m.text())) errors.push(m.text())})
-  const save=()=>fs.writeFileSync("QA/VN15-1/interaction.json",JSON.stringify(report,null,2))
+  page.on("console",m=>{if(m.type()==="error"||/Exception|Failed to load/i.test(m.text())) errors.push([m.text(), m.location().url].filter(Boolean).join(" "))})
+  const save=()=>fs.writeFileSync("QA/CaptureRules/interaction.json",JSON.stringify(report,null,2))
   const wait=expression=>page.waitForFunction(expression,null,{timeout:35000})
   try{
     await page.goto("http://127.0.0.1:8765/")
     await wait("ready && unity!=null")
     await page.evaluate(()=>{options.en=true;options.speed=4;options.cinema=false;apply();menu()})
     const list=await page.evaluate(()=>[...trainingIds,...puzzleIds])
-    if(list.length!==44 || new Set(list).size!==44)throw Error("Lesson list")
+    if(list.length!==50 || new Set(list).size!==50)throw Error("Lesson list")
     for(const i of list){
       await page.evaluate(i=>study(i),i)
       await wait("state && !state.result && info.data.lesson==="+i)
@@ -31,7 +31,7 @@ const fs=require("node:fs")
             if(info.goalOrder>=6)orderMode("work")
             target(info.goal)
           }
-          const choices=[...document.querySelectorAll("#dialog button,#orders button,.panel.left button")]
+          const choices=[...document.querySelectorAll("#dialog button,#orders button,.unit-dock button,.order-tip button")]
           const pick=choices.find(b=>b.getAttribute("onclick")?.includes("cmd('play "+move+"')"))
           if(pick)pick.click()
           else if(info.goalOrder>=6)throw Error("Work or watch action not found")
@@ -42,14 +42,17 @@ const fs=require("node:fs")
         if(await page.evaluate(()=>!!state.result))break
       }
       await wait("state.result===1 && mem.done.includes("+i+")")
-      if(i>=28 && sequence.length<2)throw Error("Trivial puzzle "+i)
-      if(i<8 || (i>=20&&i<28))report.lessons++
+      if(i===48 && !await page.evaluate(()=>state.check && state.units[state.board[105]].k===0))throw Error("HQ check");
+      if(i===49 && JSON.stringify(sequence)!==JSON.stringify([["b2","b4",2],["a3","c5",1]]))throw Error("Sea lane solution")
+      if(i===4 && sequence[0][2]!==1)throw Error("River shot");
+      if(i>=28 && i!==48 && sequence.length<2)throw Error("Trivial puzzle "+i)
+      if(i===48 || i<8 || (i>=20&&i<28))report.lessons++
       else report.puzzles++
       report.sequences.push({i,sequence})
       save()
     }
     await page.reload()
-    await wait("ready && mem.done?.length===44")
+    await wait("ready && mem.done?.length===50")
     await page.evaluate(()=>home())
     await wait("!state")
     report.replays = {}
@@ -68,7 +71,7 @@ const fs=require("node:fs")
       await wait("!state")
       save()
     }
-    for(let n=0;n<11;n++){
+    if(!process.argv.includes('--courses-only'))for(let n=0;n<11;n++){
       for(let k=0;k<11;k++){
         await page.evaluate(([nation,kind])=>{gallery={nation,kind};showGallery()},[n,k])
         await wait('screenName==="gallery" && !dialog.innerHTML')
@@ -89,7 +92,7 @@ const fs=require("node:fs")
       }
       save()
     }
-  }catch(e){console.error(await page.evaluate(()=>[info?.data?.lesson,info?.frame,document.body.innerText.slice(-320)]));errors.push(e.message);await page.screenshot({path:"QA/tmp/interaction.png"})}
+  }catch(e){console.error(await page.evaluate(()=>[typeof info==="undefined" ? null : info?.data?.lesson,typeof info==="undefined" ? null : info?.frame,document.body.innerText.slice(-320)]));errors.push(e.message);await page.screenshot({path:"QA/tmp/interaction.png"})}
   finally{save();console.log(report);await browser.close();if(errors.length)process.exitCode=1}
 })().catch(e=>{console.error(e);process.exit(1)})
 

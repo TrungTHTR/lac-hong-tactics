@@ -12,7 +12,7 @@ using static Game.Core.Stats;
 static class DoctrineTests
 {
     static readonly int[] nations=Enumerable.Range(0,11).ToArray();
-    static Record New(int red,int blue,int seed,int v=7)=>new Record{captureRevision=1,version=v,tactics=true,advanced=true,red=red,blue=blue,seed=seed};
+    static Record New(int red,int blue,int seed,int v=7)=>new Record{captureRevision=Record.CurrentCaptures,version=v,tactics=true,advanced=true,red=red,blue=blue,seed=seed};
     public static void Series(int seeds)
     {
         int level=int.TryParse(Environment.GetEnvironmentVariable("VN15_LEVEL"),out var lv)?lv:0;
@@ -48,7 +48,7 @@ static class DoctrineTests
                 var m=ai.Best;
                 if(m.skill>0)counts[side*2+m.skill-1]++;
                 if(m.skill!=0 && examples=="1"){
-                    var name=Environment.GetEnvironmentVariable("VN15_INDIA")=="1"?"india":"revised";
+                    var name=Environment.GetEnvironmentVariable("VN15_INDIA")=="1"?"india":"captures2";
                     var file=$"QA/tmp/{name}-{s.Nation(side)}-{m.skill}.json";
                     lock(nations) {
                         var json=System.Text.Json.JsonSerializer.Serialize(new {g.data,order=m,side},new System.Text.Json.JsonSerializerOptions{IncludeFields=true});
@@ -181,7 +181,7 @@ static class DoctrineTests
             var m=System.Text.Json.JsonSerializer.Deserialize<Move>(fixture.GetProperty("order").GetRawText(),opt);
             var g=new Match(data);
             int side=g.S.side;
-            Require(data.version==7 && !g.S.oldCaptures && m.skill==k && g.S.Nation(side)==nation,"example identity");
+            Require(data.version==7 && data.captureRevision==Record.CurrentCaptures && !g.S.oldCaptures && m.skill==k && g.S.Nation(side)==nation,"example identity");
             var forecast=g.rules.Preview(g.S,m);
             g.Play(m);
             Require(g.S.Wait(side)>0 && forecast.Key()==g.S.Key(),"example activation");
@@ -255,9 +255,9 @@ static class DoctrineTests
         var defend=Add(Tank,"g4",1);
         s=rules.Apply(s,Move.Pass);s=Play(defend,"g3",0,Order.Capture);
         Require(s.units[foot].hp==1 && !s.units[foot].stance,"dig in");
-        s=Board(0);int gun=Add(Artillery,"f4");int onBridge=Add(Infantry,"f6",1);
+        s=Board(0);int gun=Add(Missile,"f4");int onBridge=Add(Infantry,"f6",1);
         s=Play(gun,"f6",0,Order.Stay);
-        Require(s.units[onBridge].hp==1 && s.spent==2,"bridge passive");
+        Require(s.units[onBridge].hp==2 && s.spent==2,"bridge passive");
         s=Board(1);int jet=Add(Plane,"d3");s.weather=2;
         Require(Play(jet,"h3",1).units[jet].pos==Cell("h3"),"rain");
         s.weather=0;s.turn=5;s.Observe();Require(s.Radius(s.units[jet])==4,"clear night");

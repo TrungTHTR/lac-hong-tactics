@@ -183,8 +183,10 @@ const sq=s=>s.charCodeAt(0)-97+11*(Number(s.slice(1))-1);
    }]);
    await clip(14,[()=>start({lesson:4}),async()=>{
      await select("d4");await caption("Pháo ở d4 có thể bắn vượt qua Bộ binh d5.",2000);
-     await caption("Mục tiêu nằm ở cửa sông d7. Pháo được giữ vị trí.",2150);
-     await order("d4","d7",2);await caption("Hạ mục tiêu, Pháo vẫn ở d4.",1400);
+     await caption("Cửa sông d7 nằm ngoài hai cột biển a và b.",2150);
+     await order("d4","d7",1);
+     assert(await go("state.board["+sq("d4")+"]===0 && state.units[state.board["+sq("d7")+"]].k===6"));
+     await caption("Hạ Xe tăng, Pháo phải chiếm d7.",2000);
    }]);
    if(!process.argv[2]||process.argv.slice(2).includes("stills")){
      await go("home()");await wait("screenName==='menu'");

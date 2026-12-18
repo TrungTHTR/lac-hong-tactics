@@ -54,7 +54,20 @@ internal static class Program
                     await Wait("info.sel && info.moves.length");
                     await core.ExecuteScriptAsync("target(61)");
                     await Wait("info.frame>=2 && !info.ai && !animating");
-                    File.WriteAllText("windows-check.log","OK WebView2 + academy video + WebGL + direct move + AI reply");
+                    await core.ExecuteScriptAsync("home()");
+                    await Wait("!state && ready");
+                    await core.ExecuteScriptAsync("launch({...fresh(),advanced:true,tactics:true,version:7,seed:1})");
+                    await Wait("state?.doctrine && document.querySelector('.sky-pair')");
+                    await core.ExecuteScriptAsync("selectPiece(state.units.find(u=>u.hp && !u.side && u.k===2 && u.pos%11>2 && !state.tiles[u.pos] && !state.surface[u.pos]).id,true)");
+                    await Wait("info.sel && document.querySelector('.unit-dock .national')");
+                    await Task.Delay(900);
+                    using (var stream = File.Create("windows-hud.jpg"))
+                        await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg,stream);
+                    await core.ExecuteScriptAsync("document.querySelector('.unit-dock .national').click()");
+                    await Wait("document.querySelector('.order-tip .primary')");
+                    await core.ExecuteScriptAsync("document.querySelector('.order-tip .primary').click()");
+                    await Wait("state.redWait===5 && !animating && !document.querySelector('.unit-dock')");
+                    File.WriteAllText("windows-check.log","OK WebView2 + academy video + WebGL + direct move + AI reply + HUD + VN reserve");
                     window.Close();
                 }
             } catch (Exception e) {

@@ -136,6 +136,11 @@ def archive(n):
 
 def release_notes(n):
     intro = "Bản chơi thử ngoại tuyến. Cài APK trên Android hoặc giải nén ZIP và chạy LacHong.exe trên Windows x64."
+    if n.label == "15-3":
+        return ("HUD mới cho cả bốn bộ luật, dự báo vòng sau và kỹ năng theo quân đang chọn. "
+                "Cập nhật luật thế chỗ, bảo vệ Tư lệnh trong đồn, 17 bài huấn luyện và 33 thế cờ.\n\n"
+                + intro + " Android 0.15.3-preview (15003). Windows cần WebView2. "
+                f"[Ảnh và kiểm thử](https://github.com/{REPO}/tree/{tag(n)}/QA/VN15-3)")
     if n.label != "15B":
         return intro
     base = f"https://github.com/{REPO}/blob/{tag(n)}"

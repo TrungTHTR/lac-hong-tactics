@@ -21,20 +21,6 @@ function flightRisk(p){
  }
  return false;
 }
-function frontierControls(s,u,replay){
- if(replay) return '<div class="views">'+[-1,0,1].map(i=>btn(i<0?t("Toàn bàn","All"):sides()[i],"cmd('pov "+i+"')",s.perspective===i+1?"on":"")).join("")+'</div>';
- if(s.monsoon && u.id)return monsoonControls(s,u);
- if(!u.id)return '<small class="observe">'+t("Sương mù · ? vị trí cũ","Fog · ? last contact")+'</small>';
- const range=Math.max(1,[3,3,3,2,2,3,2,3,2,4,4][u.k]-(s.night?1:0));
- let text='<small>'+t("Tầm nhìn ","Sight ")+range+'</small>';
- if(!inspectId && info.moves.some(m=>m.op>=6)) {
-    if(u.k===4)text+='<small>'+t("Đã xây ","Built ")+s.builders.filter(b=>b===u.side+1).length+'/4</small>';
-    text+=btn(working?t("Trở lại di chuyển","Back to moves"):t("Công trình","Field works"),"working=!working;hud()",working?"primary":"on");
-    if(working)text+='<span class="hint">'+t("Chọn ô ◆ để xem độ bền và lệnh.","Tap a ◆ to see durability and orders.")+'</span>';
- }
- if(!inspectId && u.k===9)text+='<span class="risk-note">'+t("Vùng cấm chưa thấy vẫn có thể làm mất quân.","Hidden zones can still down aircraft.")+'</span>';
- return text;
-}
 function setMist(s){
  updateRain(s);
  document.body.classList.toggle("night",!!s?.night);

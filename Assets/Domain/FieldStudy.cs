@@ -7,7 +7,9 @@ namespace Game.Core
     public static partial class Study
     {
         // Never renumber earlier lessons. Completion IDs persist on the device.
-        public const int FieldStart=20, CombinationStart=28, Count=44;
+        public const int FieldStart=20, CombinationStart=28, ShelterLesson=48, SeaLane=49, Count=50;
+        public static bool IsField(int lesson) => lesson>=FieldStart && lesson<Count && lesson!=ShelterLesson;
+        public static bool IsCombination(int lesson) => IsField(lesson) && lesson>=CombinationStart;
         static State FieldSetup(int lesson,out Move goal)
         {
             var s=new State { tactical=true,modern=true,advanced=true,monsoon=true,
@@ -83,6 +85,22 @@ namespace Game.Core
                 case 43:
                     Blue(Commander,"i6",5); Blue(Tank,"g4",5); Blue(Infantry,"f4");
                     Red(Artillery,"d4"); Red(Artillery,"f9"); Red(Infantry,"g1"); break;
+                case 44: // Clear a ship blocking the diagonal approach to the coast.
+                    Blue(Commander,"c5",5); Blue(Navy,"b4",5);
+                    Red(Artillery,"e4"); Red(Navy,"a3"); break;
+                case 45:
+                    Blue(Commander,"f9",5); Blue(Tank,"d7",5);
+                    Red(Infantry,"d5"); Red(Artillery,"d4"); Red(Artillery,"i9"); break;
+                case 46:
+                    Blue(Commander,"h9",5); Blue(Guard,"f7",5);
+                    Red(Infantry,"f5"); Red(Artillery,"f4"); Red(Artillery,"k9"); break;
+                case 47:
+                    Blue(Commander,"e5",4); Blue(Guard,"e3",5);
+                    Red(Navy,"b3"); Red(Plane,"e2"); break;
+                case SeaLane:
+                    // B2 must stay outside B4 so A3 can take the coast at C5.
+                    Blue(Commander,"c5",5); Blue(Infantry,"b4");
+                    Red(Navy,"b2"); Red(Navy,"a3"); break;
                 default: throw new System.ArgumentOutOfRangeException(nameof(lesson));
             }
             s.InitFrontier();
