@@ -1,0 +1,61 @@
+name: Lac Hong - Verify preview assets and upload to LFS
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft preview tag
+        required: true
+        type: string
+      apk:
+        description: Expected SHA-256 of the APK
+        required: true
+        type: string
+      zip:
+        description: Expected SHA-256 of the Windows ZIP
+        required: true
+        type: string
+
+# Git LFS upload requires write access. This job never pushes a ref, publishes
+# a release, extracts binaries or executes code from the release assets.
+permissions:
+  contents: write
+concurrency:
+  group: preview-lfs
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/codex/unity-tactical-game' && github.repository == 'TrungTHTR/lac-hong-tactics'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: |
+            .gitattributes
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - name: Verify draft, copy matching assets into LFS, leave release unpublished
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          APK: ${{ inputs.apk }}
+          ZIP: ${{ inputs.zip }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^vn[0-9]+(b|-[0-9]+)?-preview-[0-9]+$ ]]
+          [[ "$APK" =~ ^[a-f0-9]{64}$ && "$ZIP" =~ ^[a-f0-9]{64}$ ]]
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets > "$RUNNER_TEMP/preview.json"
+          jq -e --arg tag "$TAG" '.tagName==$tag and .isDraft and .isPrerelease and (.assets|length)==2' "$RUNNER_TEMP/preview.json"
+          git lfs install --local
+          verify_asset() {
+            local file="$1" sha="$2" id
+            id=$(jq -er --arg file "$file" --arg digest "sha256:$sha" '.assets[] | select(.name==$file and .state=="uploaded" and .digest==$digest) | .id' "$RUNNER_TEMP/preview.json")
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$RUNNER_TEMP/$file"
+            printf '%s  %s\n' "$sha" "$RUNNER_TEMP/$file" | sha256sum -c -
+            git lfs clean "$file" < "$RUNNER_TEMP/$file" | grep -Fx "oid sha256:$sha"
+          }
+          verify_asset LacHong-Android-Preview.apk "$APK"
+          verify_asset LacHong-Windows-x64-Preview.zip "$ZIP"
+          git lfs push --object-id origin "$APK" "$ZIP"
