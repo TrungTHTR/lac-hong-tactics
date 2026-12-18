@@ -45,8 +45,9 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^vn[0-9]+(b|-[0-9]+)?-preview-[0-9]+$ ]]
           [[ "$APK" =~ ^[a-f0-9]{64}$ && "$ZIP" =~ ^[a-f0-9]{64}$ ]]
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets > "$RUNNER_TEMP/preview.json"
-          jq -e --arg tag "$TAG" '.tagName==$tag and .isDraft and .isPrerelease and (.assets|length)==2' "$RUNNER_TEMP/preview.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -e --arg tag "$TAG" '.[] | select(.tag_name==$tag and .draft and .prerelease and (.assets|length)==2)' > "$RUNNER_TEMP/preview.json"
+          jq -e '.assets[] | [.name,.state,.digest]' "$RUNNER_TEMP/preview.json"
           git lfs install --local
           verify_asset() {
             local file="$1" sha="$2" id
