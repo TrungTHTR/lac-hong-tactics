@@ -116,7 +116,7 @@ Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy ho�
 
 | Phiên bản | Android | Windows x64 |
 |---|---|---|
-| [VN-15-1](Releases/VN-15-1/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-1/LacHong-Android-Preview.apk) · 464 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-1/LacHong-Windows-x64-Preview.zip) · 443 MiB |
+| [VN-15-1](Releases/VN-15-1/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-2/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-2/LacHong-Windows-x64-Preview.zip) · 462 MiB |
 | [VN-14](Releases/VN-14/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn14-preview-1/LacHong-Android-Preview.apk) · 464 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn14-preview-1/LacHong-Windows-x64-Preview.zip) · 443 MiB |
 | [VN-13-1](Releases/VN-13-1/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn13-1-preview-1/LacHong-Android-Preview.apk) · 464 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn13-1-preview-1/LacHong-Windows-x64-Preview.zip) · 443 MiB |
 | [VN-13](Releases/VN-13/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn13-preview-1/LacHong-Android-Preview.apk) · 266 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn13-preview-1/LacHong-Windows-x64-Preview.zip) · 279 MiB |
