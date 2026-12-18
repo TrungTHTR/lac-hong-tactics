@@ -48,7 +48,20 @@ vietnam = [
 ]
 rally = ["", "Let's go!", "Вперёд!", "Let's move!", "Auf geht's!", "En avant !",
          "出发！", "いくぞ！", "가자!", "चलो!", "קדימה!"]
+# Separate recordings for primary and reserve orders. The role selects voice pitch.
+rallies={
+  0: ((4,"Gia cố ngay! Giữ vững tuyến đường!"),(2,"Bám chắc vị trí!")),
+  1: ((9,"Flight window open. Let's fly!"),(2,"Scouts, eyes forward!")),
+  2: ((5,"Танки, вперёд!"),(6,"Орудия на позицию!")),
+  4: ((4,"Stellung verstärken!"),(7,"Stellung halten!")),
+  7: ((3,"じょうりく、かいし！"),(2,"ぜんいん、こうしゃ！"))
+}
 def lines():
+    if "--doctrine" in sys.argv:
+        for n,orders in rallies.items():
+            for i,(k,text) in enumerate(orders,1):
+                yield n,k,i,scripts[n][0],text
+        return
     for n,(lang,names,replies) in enumerate(scripts):
         phrases=replies.split('|')
         for k,role in enumerate(names.split('|')):
@@ -101,7 +114,8 @@ def main():
         sig=hashlib.md5(a.tobytes()).digest()
         assert sig not in seen,text
         seen.add(sig)
-        sf.write(out/f"{n}-{k}-{i}.ogg",a,sr,subtype="VORBIS",compression_level=.32)
+        filename=f"order-{n}-{i}.ogg" if "--doctrine" in sys.argv else f"{n}-{k}-{i}.ogg"
+        sf.write(out/filename,a,sr,subtype="VORBIS",compression_level=.32)
         if k==10 and i==2: print(lang,len(seen),round(len(a)/sr,2),flush=True)
-    assert len(seen)==(33 if "--he" in sys.argv else 363)
+    assert len(seen)==(10 if "--doctrine" in sys.argv else 33 if "--he" in sys.argv else 363)
 if __name__=="__main__":main()

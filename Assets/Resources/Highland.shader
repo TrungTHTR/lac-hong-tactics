@@ -13,7 +13,7 @@ Shader "LacHong/Highland"
             #pragma fragment Frag
             #pragma target 3.0
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "WeatherLight.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -69,6 +69,14 @@ Shader "LacHong/Highland"
                 c*=fill*half3(.93,.97,1.02)+.62*direct*sun.color;
                 c+=.13*grass*sun.color*saturate(dot(-n,sun.direction));
                 c+=glint*(.045+wet*.14)+half3(.13,.19,.21)*puddle;
+                if(_HighlandQuality>1.5) {
+                    half grazing=pow(1-saturate(dot(view,n)),3);
+                    half sky=saturate(reflect(-view,n).y);
+                    c+=half3(.12,.19,.25)*puddle*sky*(.25+grazing);
+                    c+=half3(.16,.20,.065)*grass*sun.shadowAttenuation*
+                        pow(saturate(dot(-view,sun.direction)),4);
+                    c*=lerp(.89,1.,sun.shadowAttenuation);
+                }
                 c*=lerp(half3(1,1,1),half3(.46,.61,.8),_Moonlight);
                 return half4(WeatherLight(c,i.p,n),1);
             }

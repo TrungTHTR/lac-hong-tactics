@@ -410,7 +410,7 @@ namespace Game.Presentation
             choices = game.rules.Legal(S).FindAll(m => m.id == selected);
             foreach (var m in choices)
             {
-                if(m.op>=Order.Sandbags) continue;
+                if(m.skill!=0 || m.op>=Order.Sandbags) continue;
                 string col = m.op == Order.Move ? "9afce0" : m.op == Order.Join ? "efca5a" : "ff643b";
                 markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(m.to) + Vector3.up * .009f, new Vector3(m.op == Order.Move ? .265f : .895f, .011f, m.op == Order.Move ? .265f : .895f), col));
             }
@@ -804,6 +804,46 @@ namespace Game.Presentation
             if (g.activeSelf && !engines[id].body) Pose(g,stride?"Idle":"Travel",0);
         }
 
+        IEnumerator Rally(Move move,Unit actor,int nation)
+        {
+            int token=epoch;
+            var model=views[move.id];
+            var origin=Pos(actor.pos);
+            var facing=actor.side==0?Vector3.forward:Vector3.back;
+            var heading=Pos(move.to)-origin;
+            heading.y=0;
+            if(heading.sqrMagnitude>.01f) facing=heading.normalized;
+            // A rider still belongs to its carrier until disembarkation begins.
+            bool animate=model && actor.carrier==0;
+            var start=animate?model.transform.localPosition:Vector3.zero;
+            var rot=animate?model.transform.localRotation:Quaternion.identity;
+            for(float t=0;t<1 && !skip;) {
+                if(epoch!=token)yield break;
+                if(pause){yield return null;continue;}
+                t=Mathf.Min(1,t+Time.deltaTime*options.speed/.88f);
+                float phase=Mathf.Sin(t*Mathf.PI);
+                if(animate) {
+                    if(Person(actor.k)) Pose(model,"Signal",t);
+                    else {
+                        bool jet=actor.k==Kind.Plane;
+                        model.transform.localPosition=start+Vector3.up*(jet?.19f:.015f)*phase;
+                        model.transform.localRotation=rot*Quaternion.Euler(-phase*(jet?12:4),0,jet?phase*15:0);
+                    }
+                }
+                if(options.fx) {
+                    effects.StartFrame(options.quality);
+                    effects.Rally(origin,facing,nation,move.skill,t);
+                    effects.Show();
+                }
+                yield return null;
+            }
+            if(animate && model) {
+                model.transform.localPosition=start;
+                model.transform.localRotation=rot;
+                if(Person(actor.k)) Pose(model,"Idle",0);
+            }
+            effects.Hide();
+        }
         IEnumerator SiteWork(Move m)
         {
             int token=epoch;
@@ -867,6 +907,14 @@ namespace Game.Presentation
             m=Game.Rules.BoardRules.Resolve(before,m);
             bool shown=m.op!=Order.End && !before.HiddenFrom(observer,before.units[m.id]) &&
                 !S.HiddenFrom(observer,S.units[m.id]);
+            if(m.skill!=0) {
+                int nation=before.Nation(before.side);
+                Emit("doctrine",nation+","+m.skill+","+before.side);
+                if(shown) {
+                    yield return Rally(m,before.units[m.id],nation);
+                    if(epoch!=token) yield break;
+                } else yield return new WaitForSeconds(.7f/options.speed);
+            }
             if(shown && m.op==Order.Watch) {
                 Sound(before.units[m.id].k,0);
             }
@@ -974,7 +1022,10 @@ namespace Game.Presentation
                     if(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
                     {
                         urp.renderScale=Mathf.Clamp(options.resolution,.6f,1);
-                        urp.msaaSampleCount=options.quality==0 ? 1 : 2;
+                        urp.msaaSampleCount=options.quality==0 ? 1 : options.quality==1 ? 2 : 4;
+                        urp.shadowDistance=options.quality==2 ? 37 : 25;
+                        urp.shadowCascadeCount=options.quality==2 ? 2 : 1;
+                        urp.cascade2Split=.5f;
                     }
                     RenderSettings.sun.shadows = !options.shadows || options.quality == 0 ? LightShadows.None : options.quality == 1 ? LightShadows.Hard : LightShadows.Soft;
                     if (mode == 1 || mode == 3)
@@ -1121,7 +1172,13 @@ namespace Game.Presentation
                 }
                 if (cmd == "pan")
                 {
-                    field.focus = Vector3.ClampMagnitude(field.focus + Quaternion.Euler(0, field.yaw, 0) * new Vector3(F(0), 0, F(1)), 6);
+                    float speed = Mathf.Clamp(field.distance*.52f, 3, 9);
+                    field.Pan(Quaternion.Euler(0,field.yaw,0) * new Vector3(F(0),0,F(1)) * speed);
+                    return;
+                }
+                if (cmd == "gesture")
+                {
+                    field.Gesture(F(0),F(1),F(2),F(3),F(4));
                     return;
                 }
                 if (cmd == "zoom")
@@ -1146,7 +1203,7 @@ namespace Game.Presentation
                 {
                     case "pick":
                         int cell = field.Pick(F(0), F(1));
-                        if (cell >= 0 && choices.Exists(m => m.to == cell))
+                        if (cell >= 0 && choices.Exists(m => m.skill==0 && m.to == cell))
                             Emit("target", cell.ToString());
                         else if(cell>=0 && S.View(Viewer).board[cell]!=0) Emit("pick",S.board[cell].ToString());
                         else Choose(0);

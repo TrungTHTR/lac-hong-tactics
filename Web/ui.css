@@ -765,3 +765,28 @@ body.field-light[data-sky="4"] #skyVeil {opacity:.24}
  .touch .handbook .route div {max-width:3.5em;gap:2px}
  .touch .handbook .route div>:first-child {aspect-ratio:1.48}
 }
+.pilot-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pilot-pair section{background:#112733;border:1px solid #b89a514f;padding:10px 13px;border-radius:6px}
+.pilot-setup{color:#ebd4a5;line-height:1.45;font-size:14px}
+.pilot-sheet{width:min(750px,94vw)}
+.pilot-sheet h3{margin:12px 0 4px;color:#fed788;font-size:16px}
+.pilot-sheet p{margin:0;font-size:14px;line-height:1.42}
+button.pilot-clock{font-weight:600;font-size:12px;padding:5px;white-space:normal;display:flex;align-items:center;justify-content:space-evenly;gap:4px}
+.pilot-clock .red{color:#ff9281}.pilot-clock .blue{color:#89daff}
+.pilot-target{padding:5px 9px;border:1px solid #ffe798;border-radius:20px;color:#ffe798;background:#182620ef;font-size:15px;white-space:nowrap}
+.pilot-cue{z-index:40;position:fixed;left:50%;top:16%;transform:translateX(-50%);border-block:1px solid #ffd886;display:flex;align-items:center;gap:12px;color:#ffdf9c;background:linear-gradient(90deg,transparent,#0a1b2afa 16% 84%,transparent);padding:9px 56px;pointer-events:none;white-space:nowrap}
+.pilot-cue b{display:block;font-size:clamp(16px,2vw,26px)}
+.pilot-cue .crest{width:45px;height:49px;margin:0}
+@media(prefers-reduced-motion:no-preference){
+.pilot-cue.pulse{animation:rally-in .34s ease-out}
+@keyframes rally-in{from{opacity:0;transform:translate(-50%,-12px) scale(.88)}}
+}
+@media(max-width:560px){.pilot-pair{grid-template-columns:1fr}}
+.controls.pilot-example{display:flex;gap:10px;max-width:95vw;width:max-content;align-items:center;white-space:normal;flex-wrap:wrap;justify-content:center}
+.controls.pilot-example span{max-width:340px;font-size:14px}
+.pilot-examples section small{display:block;margin-bottom:5px}
+.pilot-examples .example{flex:1}
+.touch .match-options:has(.pilot-setup) .pilot-setup{grid-area:4/1/5/3}
+.touch .match-options:has(.pilot-setup)>.row:last-of-type{grid-area:3/2}
+.touch .controls.pilot-example{pointer-events:auto;max-height:42vh;overflow:auto;background:#102432ef}
+@media(max-height:480px){.controls.pilot-example span{display:none}}

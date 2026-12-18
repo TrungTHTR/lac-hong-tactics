@@ -18,7 +18,7 @@ namespace Game.Core
     public struct Unit
     {
         public Kind k; public int id, side, pos, hp, carrier;
-        public bool hero, checking, exposed, watching; public int capacity;
+        public bool hero, checking, exposed, watching, stance; public int capacity;
         public bool Alive => hp > 0;
         public int Max => capacity>0 ? capacity : Stats.Health[(int)k];
         public int Power => Stats.Damage[(int)k];
@@ -40,14 +40,15 @@ namespace Game.Core
     [Serializable]
     public struct Move
     {
-        public int id, to; public Order op;
+        public int id, to, skill; public Order op;
         public Move(int i, int t, Order o)
         {
+            skill = 0;
             id = i;
             to = t;
             op = o;
         }
-        public bool Same(Move m) => id == m.id && to == m.to && op == m.op;
+        public bool Same(Move m) => id == m.id && to == m.to && op == m.op && skill == m.skill;
         public static Move Pass => new Move(0, -1, Order.End);
     }
     [Serializable]
@@ -98,6 +99,11 @@ namespace Game.Core
                 if(monsoon) {
                     foreach(var u in units) if(u.Alive && u.watching) h=(h^(uint)(100+u.id))*1099511628211UL;
                     foreach(int wet in surface) h=(h^(uint)wet)*1099511628211UL;
+                }
+                if(doctrine) {
+                    h=(h^(uint)(redNation+16*blueNation+256*redWait+2048*blueWait+16384*spent))*1099511628211UL;
+                    foreach(var u in units) if(u.Alive && u.stance) h=(h^(uint)(200+u.id))*1099511628211UL;
+                    for(int p=0;p<132;p++) if(reinforced[p]) h=(h^(uint)(300+p))*1099511628211UL;
                 }
                 return h ^ (ulong)used;
             }

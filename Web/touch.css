@@ -1,5 +1,5 @@
 .touch { -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
-.touch #game,.touch #labels,.touch #labels button { touch-action:none }
+#game,#labels,#labels button { touch-action:none }
 .touch button,.touch select {touch-action:manipulation;min-height:44px;}
 .touch button:active {filter:brightness(1.3)}
 .touch .card,.touch .panel,.touch .scene {overscroll-behavior:contain}

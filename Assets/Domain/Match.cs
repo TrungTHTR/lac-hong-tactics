@@ -18,13 +18,14 @@ namespace Game.Persistence
         public State S => frames[frames.Count - 1];
         public Match(Record record, State start = null)
         {
-            if (record == null || (record.version != 1 && record.version != 2 && record.version != 3 && record.version != 4 && record.version != 5) || (record.version>=4 && !record.advanced) || (record.advanced && (!record.tactics || record.version<3 || record.seed<=0 || record.lesson>=0)) || (record.minimal && (record.tactics || record.lesson >= 0 || record.version == 1)) || record.moves == null || record.moves.Count > 4000 || record.red < 0 || record.red > 10 || record.blue < 0 || record.blue > 10 || record.human < 0 || record.human > 1 || record.level < 0 || record.level > 2 || record.lesson < -1 || record.lesson >= Study.Count)
+            if (record == null || (record.version != 1 && record.version != 2 && record.version != 3 && record.version != 4 && record.version != 5 && record.version != 6) || (record.version>=4 && !record.advanced) || (record.advanced && (!record.tactics || record.version<3 || record.seed<=0 || record.lesson>=0)) || (record.minimal && (record.tactics || record.lesson >= 0 || record.version == 1)) || record.moves == null || record.moves.Count > 4000 || record.red < 0 || record.red > 10 || record.blue < 0 || record.blue > 10 || record.human < 0 || record.human > 1 || record.level < 0 || record.level > 2 || record.lesson < -1 || record.lesson >= Study.Count)
                 throw new ArgumentException();
             if(record.lesson>=Study.FieldStart && (start==null || !start.monsoon || !record.local || !record.tactics || record.moves.Count!=0))
                 throw new ArgumentException("Invalid field exercise");
             data = record;
-            rules = new BoardRules(record.tactics, record.minimal, record.version == 1, record.version>=3 && record.lesson<0, record.advanced ? record.seed : 0, record.version>=4,record.version==5);
+            rules = new BoardRules(record.tactics, record.minimal, record.version == 1, record.version>=3 && record.lesson<0, record.advanced ? record.seed : 0, record.version>=4,record.version>=5);
             frames.Add(start ?? rules.Start());
+            if(record.version==6) S.EnableDoctrine(record.red,record.blue);
             counts[S.Key()]=1;
             foreach (var m in record.moves)
                 Advance(m);

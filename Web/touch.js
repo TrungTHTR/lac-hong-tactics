@@ -1,7 +1,7 @@
 "use strict";
 
 // Track gestures over both the 3D surface and the projected piece buttons.
-if (handheld) {
+{
   const fingers = new Map();
   let tap, moved, boardTouch=false;
   function pair() {
@@ -9,7 +9,7 @@ if (handheld) {
     return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, gap:Math.hypot(a.x-b.x,a.y-b.y)};
   }
   function choose(x,y) {
-    if (!state || animating || dialog.firstChild) return;
+    if (pilotExample || !state || animating || dialog.firstChild) return;
     // Use the closest visible command, including small far-side pieces.
     let best, distance = 21;
     for (const el of labels.querySelectorAll("button[data-p]")) {
@@ -29,19 +29,20 @@ if (handheld) {
       canvas.setPointerCapture(id);
       fingers.set(id,pos);
       if (fingers.size===1) { tap=pos; moved=false; }
-      else moved=true;
+      else { moved=true; tap=null; }
     } else if (!fingers.has(id)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.type==="pointermove") {
+      if (fingers.size>2 || (fingers.size===1 && !tap)) return;
       const before=fingers.size===2 && pair(), prev=fingers.get(id);
       fingers.set(id,pos);
       if (!moved && Math.hypot(tap.x-pos.x,tap.y-pos.y)<7) return;
       moved=true;
       if (before) {
-        const now=pair(), scale=12/innerHeight;
-        if (screenName!=="gallery") cmd("pan "+(before.x-now.x)*scale+","+(now.y-before.y)*scale);
-        cmd("zoom "+(before.gap-now.gap)*(screenName==="gallery" ? .012 : .045));
+        const now=pair();
+        if (screenName==="gallery") cmd("zoom "+(before.gap-now.gap)*.012);
+        else boardGesture(before,now,Math.max(24,before.gap)/Math.max(24,now.gap));
       } else if (fingers.size===1) {
         cmd("drag "+(pos.x-prev.x)*.38+","+(prev.y-pos.y)*.38);
       }
@@ -65,7 +66,7 @@ if (handheld) {
   },true);
   window.addEventListener("blur",()=>fingers.clear());
   document.addEventListener("visibilitychange",()=>{
-    if (document.hidden) {
+    if (handheld && document.hidden && !pilotExample) {
       fingers.clear();
       if (state && !animating && !dialog.firstChild && !state.result && !room) pauseGame();
     }

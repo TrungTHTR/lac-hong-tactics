@@ -1,8 +1,22 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-Bản tải gần nhất · **VN-14 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+Bản tải gần nhất · **VN-15-1 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện và 24 thế cờ trong VN-14.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 16 bài huấn luyện và 24 thế cờ và 10 tình huống học thuyết trong VN-15-1.
+
+## VN-15-1 · Học thuyết quốc gia
+
+[Thao trường 10 năng lực](http://127.0.0.1:8765/?review=15a) · [Kết quả sau điều chỉnh](QA/VN15-1/) · [Ảnh và số liệu gốc](QA/VN15A/) · [Thiết kế](VN-15-REVIEW.md)
+
+Chọn **Chơi mới → Chiến thuật nâng cao → Học thuyết quốc gia** khi đấu máy hoặc chơi hai người cùng máy. Chọn Việt Nam, Hoa Kỳ, Liên Xô, Đức hoặc Nhật Bản. Chạm đồng hồ hai phe để so sánh. Chọn quân có lệnh đặc biệt rồi chạm ✦ để xem ô hợp lệ. Chạm lại để hủy. Năng lực chính và dự phòng cùng hồi sau 5 vòng. Thao trường cho thử từng lệnh từ ván AI mà không thay đổi ván tự lưu.
+
+Công binh Việt Nam gia cố cầu, tường, bao cát và công sự nguyên vẹn thêm 2 độ bền một lần. Dân quân Nhật Bản có thể đổ bộ chéo. AI kiểm tra bãi xuống quân trước khi ghép và di chuyển phương tiện. Đức giữ nguyên thông số. Học thuyết chưa bật cho phòng IP.
+
+### Camera và đồ họa
+
+Khi phóng to, kéo hai ngón để dịch bàn hoặc chụm và tách hai ngón để đổi độ phóng. Trên máy tính, dùng **WASD**, **phím mũi tên** hoặc kéo chuột phải để đi tới góc bàn. Chọn **Toàn cảnh** để trở về vị trí ban đầu. Mức Cao yêu cầu MSAA 4×, bổ sung bóng mềm khi bật Bóng đổ và phản sáng trên nước, địa hình và quân.
+
+
 
 ## VN-14 · Học viện thực địa và hiệu ứng chiến trường
 

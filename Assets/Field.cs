@@ -166,6 +166,29 @@ namespace Game.Presentation
             cam.transform.rotation = Quaternion.Euler(tilt, angle, 0);
             cam.transform.position = target - cam.transform.forward * dist;
         }
+        // Intersect the gesture with the board plane, even between rendered frames.
+        Vector3 PlaneOffset(float x, float y)
+        {
+            float span = 2 * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * .5f);
+            var ray = Quaternion.Euler(pitch, yaw, 0) *
+                new Vector3((x-.5f)*span*cam.aspect, (.5f-y)*span, 1);
+            var offset = ray * (Mathf.Sin(pitch*Mathf.Deg2Rad)*distance/Mathf.Max(.05f,-ray.y))
+                         - Quaternion.Euler(pitch,yaw,0)*Vector3.forward*distance;
+            offset.y = 0;
+            return offset;
+        }
+        public void Pan(Vector3 offset)
+        {
+            focus += offset;
+            focus.x = Mathf.Clamp(focus.x,-5,5);
+            focus.z = Mathf.Clamp(focus.z,-5.5f,5.5f);
+        }
+        public void Gesture(float x, float y, float nextX, float nextY, float ratio)
+        {
+            var anchor = PlaneOffset(x,y);
+            distance = Mathf.Clamp(distance*ratio,4,28);
+            Pan(anchor - PlaneOffset(nextX,nextY));
+        }
         public int Pick(float x, float y)
         {
             var ray = cam.ViewportPointToRay(new Vector3(x, y, 0));

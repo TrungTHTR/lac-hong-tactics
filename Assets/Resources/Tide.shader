@@ -9,6 +9,9 @@ Shader "Delta/Tide"
    #pragma vertex vert
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+   #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    #include "WeatherLight.hlsl"
    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
    struct Vary {float4 clip:SV_POSITION;float3 world:TEXCOORD0;};
@@ -49,6 +52,13 @@ Shader "Delta/Tide"
        color=lerp(color,float3(.17,.44,.365),.41);
        color+=float3(.69,.85,.72)*stream*(.24+.55*foam);
        if(_HighlandQuality>1.5) color+=float3(.79,.91,.83)*pow(saturate(fine*b+.12),7)*.54;
+     }
+     if(_HighlandQuality>1.5) {
+       Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+       float sparkle=saturate(dot(normal,SafeNormalize(view+sun.direction)));
+       float shine=pow(sparkle,96)/(1+48*fwidth(sparkle));
+       color+=sun.color*shine*.42;
+       color*=lerp(.58,1.,sun.shadowAttenuation);
      }
      color=lerp(color,color*float3(.47,.59,.84)+float3(.25,.43,.76)*glint,_Moonlight);
      float haze=smoothstep(15,46,length(i.world.xz-_WorldSpaceCameraPos.xz));

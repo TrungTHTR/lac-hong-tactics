@@ -70,6 +70,53 @@ namespace Game.AI
                     }
                 }
             }
+            if(s.doctrine) {
+                int nation=s.Nation(s.side);
+                if(m.skill!=0) {
+                    // Save the shared charge unless this actually gains tempo or protects a line.
+                    if(m.op==Order.Watch) {
+                        int danger=0;
+                        foreach(var e in s.units) if(e.Alive && e.side!=u.side && State.Distance(e.pos,u.pos)<=3) danger++;
+                        value+=danger>0 ? (nation==1?18:24) : -13;
+                    } else if(m.op==Order.Repair) value+=s.Tile(m.to)==Ground.Bridge?34:15;
+                    else if(m.op==Order.Sandbags) value+=Dist(m.to,goal)<Dist(u.pos,goal)?12:-8;
+                    else value+=Dist(m.to,goal)<Dist(u.pos,goal)?6:-12;
+                }
+                if(nation==7 && s.Wait(s.side)<=1) {
+                    if(m.op==Order.Join && (u.k==Kind.Infantry && b.k==Kind.Tank || u.k==Kind.Militia && b.k==Kind.Navy))
+                        value+=after.LandingPossible(b.pos,b.k==Kind.Navy)?130:34;
+                    if(m.op==Order.Move && u.carrier==0 && (u.k==Kind.Tank || u.k==Kind.Navy || u.k==Kind.Infantry || u.k==Kind.Militia)) {
+                        bool meeting=false; int approach=0;
+                        bool loaded=!s.EmptyHost(u.id);
+                        if(loaded && after.LandingPossible(m.to,u.k==Kind.Navy)) {
+                            foreach(var rider in s.units) if(rider.Alive && rider.carrier==u.id &&
+                                (u.k==Kind.Navy && rider.k==Kind.Militia || u.k==Kind.Tank && rider.k==Kind.Infantry)) value+=59;
+                        }
+                        foreach(var v in s.units) {
+                            if(!v.Alive || v.side!=u.side || v.carrier!=0) continue;
+                            bool land=u.k==Kind.Tank && v.k==Kind.Infantry || u.k==Kind.Infantry && v.k==Kind.Tank;
+                            bool coast=u.k==Kind.Navy && v.k==Kind.Militia || u.k==Kind.Militia && v.k==Kind.Navy;
+                            if(!land && !coast) continue;
+                            int host=u.k==Kind.Tank || u.k==Kind.Navy ? u.id : v.id;
+                            if(!s.EmptyHost(host)) continue;
+                            int pad=host==u.id?m.to:v.pos;
+                            bool ready=after.LandingPossible(pad,coast);
+                            int d=Math.Abs(m.to%11-v.pos%11)+Math.Abs(m.to/11-v.pos/11);
+                            int last=State.Distance(u.pos,v.pos),next=State.Distance(m.to,v.pos);
+                            int gain=land ? Math.Abs(u.pos%11-v.pos%11)+Math.Abs(u.pos/11-v.pos/11)-d : last-next;
+                            if(gain>0 && next<=3 && (!land || s.Dry(m.to))) approach=Math.Max(approach,(ready?44:8)+gain*10-next*4);
+                            if(ready && (land && d==1 || coast && State.Distance(m.to,v.pos)==1)) meeting=true;
+                        }
+                        if(!loaded && s.turn<14) value+=meeting?74:approach;
+                    }
+                    if(m.skill>0) value+=Dist(m.to,goal)<=Dist(u.pos,goal)?94:20;
+                    // Preserve a loaded passenger for a coordinated landing rather than
+                    // dismounting into an ordinary move when the carrier can advance.
+                    if(u.carrier!=0 && m.skill==0 && m.op==Order.Move &&
+                       (u.k==Kind.Infantry && s.units[u.carrier].k==Kind.Tank ||
+                        u.k==Kind.Militia && s.units[u.carrier].k==Kind.Navy)) value-=24;
+                }
+            }
             if(Routes.Contains(after.PositionKey())) value-=190;
             return value;
         }

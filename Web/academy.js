@@ -2,8 +2,8 @@
 // Each chapter uses an unmodified match recorded with Tools/record.cjs.
 const chapters=()=>[
   [t("Làm quen bàn cờ","The board"),
-   t("Đỏ đi trước. Mỗi bên có 19 quân ở Cổ điển và Chiến thuật. Tìm Tư lệnh ở g1 và g12. Chạm một quân để xem tên đầy đủ và các ô có thể đến. Kéo để xoay, dùng hai ngón để dịch và thu phóng. Chọn Toàn cảnh để trở lại.",
-   "Red opens. Classic and Tactical start with 19 units per side. Find the commanders on g1 and g12. Tap a piece for its name and destinations. Drag to rotate, pinch to zoom or pan with two fingers. Reset view restores the board.")],
+   t("Đỏ đi trước. Mỗi bên có 19 quân ở Cổ điển và Chiến thuật. Tìm Tư lệnh ở g1 và g12. Chạm một quân để xem tên đầy đủ và các ô có thể đến. Kéo để xoay, dùng hai ngón để dịch và thu phóng. Trên máy tính, dịch bằng WASD hoặc phím mũi tên. Chọn Toàn cảnh để trở lại.",
+   "Red opens. Classic and Tactical start with 19 units per side. Find the commanders on g1 and g12. Tap a piece for its name and destinations. Drag to rotate, pinch to zoom or pan with two fingers. Pan with WASD or arrows on desktop. Reset view restores the board.")],
   [t("Di chuyển và bắt quân","Moving and capturing"),
    t("Chạm một điểm sáng để đi ngay. Ở Cổ điển, mỗi lượt đi một nước. Khi có hai cách bắt, chọn Tiến vào để chiếm ô hoặc Bắn tại chỗ để giữ vị trí. Pháo binh, Tên lửa, Không quân và Hải quân có thể bắt qua quân chắn theo tầm của mình.",
    "Tap a highlighted point to move immediately. Classic allows one order per turn. If both captures are available, choose Advance to occupy the cell or Stay to keep your position. Artillery, missiles, aircraft and ships may capture over intervening pieces within range.")],

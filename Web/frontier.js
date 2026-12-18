@@ -1,6 +1,6 @@
 "use strict";
 let working=false, nightSounds=null, lastFog="";
-const available=m=>m.op!==11 && !watchPreview && (m.op>=6)===working;
+const available=m=>skillMode?m.skill===skillMode && m.op!==11:!m.skill && m.op!==11 && !watchPreview && (m.op>=6)===working;
 const phaseName=s=>t("☀ Bình minh|☀ Ban ngày|☾ Hoàng hôn|☾ Đêm khuya","☀ Dawn|☀ Day|☾ Dusk|☾ Midnight").split("|")[s.phase];
 function frontierRules(){
  return t(" VN-11 có hai vòng ngày và hai vòng đêm. Tầm nhìn giảm một ô ban đêm, luôn thấy tám ô kề. Vị trí địch mất dấu được đánh ? trong một vòng. Trong sương mù chỉ hiện địa hình đã biết. Vùng cấm chưa phát hiện vẫn có hiệu lực. Chọn quân rồi bật Công trình, chọn ô kề và lệnh. Công binh dựng bao cát trong một lệnh, công sự hoặc cầu trong hai lượt và sửa 2 HP. Mỗi phe giữ tối đa bốn công trình xây thêm, cả hai phe dùng được. Phá địa hình tốn một lệnh, không gây sát thương cho quân. Núi thành đồi. Cầu gãy cần sửa hai giai đoạn. Bộ binh vẫn bơi được.",

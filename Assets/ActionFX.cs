@@ -102,6 +102,39 @@ namespace Game.Presentation
         static Vector3 Scatter(int i)=>new Vector3(Sin(i*8.47f),0,Cos(i*8.47f));
 
         // Render ambient exhaust in one shared mesh. Distances are relative to the token.
+        public void Rally(Vector3 p,Vector3 heading,int nation,int skill,float t)
+        {
+            float fade=Sin(t*PI);
+            Vector3 right=Cross(up,heading);
+            Color tint=skill==1?core:foam;
+            p+=up*.07f;
+            for(int i=0;i<32;i++){
+                float a=2*PI*i/32;
+                var d=heading*Cos(a)+right*Sin(a);
+                Ray(p+d*(.22f+.37f*t),Cross(up,d)*.046f,.012f,tint,fade);
+            }
+            for(int i=0;i<14;i++){
+                float f=Repeat(t+i*.381966f,1);
+                float side=i%2==0?1:-1;
+                float alpha=fade*(1-f);
+                if(nation==0) {
+                    var arc=Scatter(i)*f*.43f+up*(f*(1-f)*1.4f);
+                    if(skill==1) Ray(p+arc,arc*.09f,.009f,core,alpha);
+                    else Puff(p+arc*.76f,.09f,dust,alpha*.68f);
+                } else if(nation==1) {
+                    if(skill==1) Puff(p+right*.11f*side-heading*(.22f+.45f*f)+up*.32f,.11f*(1-f),foam,alpha);
+                    else Ray(p+up*(.08f+f*.55f),heading*.24f,.014f,foam,alpha);
+                } else if(nation==2) {
+                    Puff(p+right*side*.18f-heading*f*.49f+up*f*.23f,.07f+.11f*f,dust,alpha*.57f);
+                } else if(nation==4) {
+                    var edge=heading*Cos(i*.22f-1.43f)+right*Sin(i*.22f-1.43f);
+                    Ray(p+edge*.38f+up*.13f*fade,up*.13f*fade,.026f,tint,fade*.72f);
+                } else {
+                    var wake=right*side*(.13f+.34f*f)+heading*(.47f*f)+up*(f*(1-f)*.62f);
+                    Puff(p+wake,.074f,skill==1?foam:dust,alpha);
+                }
+            }
+        }
         public void Vapor(Transform socket, Vector3 aft, Kind kind, float size, float t, bool studio)
         {
             var origin = socket.position;

@@ -9,7 +9,7 @@ namespace Game.Rules
     {
         State Start(); List<Move> Legal(State s); State Preview(State s, Move m); State Apply(State s, Move m); Result Outcome(State s);
     }
-    public sealed class BoardRules : IRuleSet
+    public sealed partial class BoardRules : IRuleSet
     {
         readonly bool tactics, minimal, legacy, modern, frontier, monsoon; readonly int seed;
         public BoardRules(bool tactical = false, bool minimal = false, bool legacy = false, bool modern=false, int seed=0, bool frontier=false, bool monsoon=false)
@@ -119,11 +119,12 @@ namespace Game.Rules
         }
         public static readonly int[] Ranges = { 12, 0, 1, 1, 1, 2, 3, 1, 2, 4, 4 };
         // Returns true on first attack when testing a commander's square.
-        static bool Generate(State s, Unit a, List<Move> output, int test = -1)
+        static bool Generate(State s, Unit a, List<Move> output, int test = -1, int special = 0)
         {
             Kind k = a.k;
             bool swim=s.modern && s.tactical && k==Infantry;
             int range = swim ? 2 : k==Plane ? s.Flight : Ranges[(int)k];
+            if(special!=0 && k==Plane) range=4;
             int attack=s.monsoon?s.Reach(a):range;
             int limit=Math.Max(range,attack);
             for (int dx = -1; dx <= 1; dx++)
@@ -151,7 +152,7 @@ namespace Game.Rules
                         continue;
                     }
                     if(s.monsoon) cost|=s.Cost(a,p,false);
-                    bool inStride=!s.monsoon || n<=Math.Max(1,range-State.Penalty(cost));
+                    bool inStride=!s.monsoon || n<=Math.Max(1,range-State.Penalty(special==0?cost:cost & ~(k==Tank?1:4)));
                     if(s.monsoon && swim && n==2 && (!water && !waterStart || s.board[p]!=0)) inStride=false;
                     if(!s.monsoon && swim && n==2 && (!water && !waterStart || s.board[p]!=0)) break;
                     if(k==Navy && ground==Ground.Reef) break;
@@ -263,6 +264,7 @@ namespace Game.Rules
                 if(s.frontier) s.Works(a,moves);
                 if(s.monsoon && State.FieldUnit(a) && a.carrier==0) moves.Add(new Move(a.id,a.pos,Order.Watch));
             }
+            if(s.doctrine && s.Wait(s.side)==0) DoctrineOrders(s,moves);
             if (!s.tactical)
             {
                 int j = 0;
@@ -301,7 +303,7 @@ namespace Game.Rules
             // a caller previews a strike directly, without a visibility projection.
             if((s.frontier || m.op==Order.Stay) && m.id>0 && m.op<Order.Intercept &&
                 s.units[m.id].k==Plane && FallCell(s,m)>=0)
-                return new Move(m.id,m.to,Order.Intercept);
+                return new Move(m.id,m.to,Order.Intercept){skill=m.skill};
             return m;
         }
         static int Obstruction(State s, Move m)
@@ -330,6 +332,10 @@ namespace Game.Rules
             {
                 int i = m.id, p = m.to, t = s.board[p];
                 Unit a = s.units[i];
+                if(m.skill!=0) {
+                    if(a.side==0) s.redWait=5; else s.blueWait=5;
+                    if(m.op==Order.Watch) s.units[i].stance=true;
+                }
                 bool advance = m.op != Order.Stay && m.op != Order.Intercept;
                 if (m.op == Order.Intercept)
                     Remove(s, i);
@@ -365,7 +371,9 @@ namespace Game.Rules
                 {
                     if(s.advanced && s.Tile(a.pos)==Ground.Grove) s.units[i].exposed=true;
                     bool exchange = a.k == Plane && Zone(s, p, a.side);
-                    s.units[t].hp -= s.tactical ? Math.Max(1, a.Power - s.Shield(p)) : 100;
+                    int hit = s.tactical ? Math.Max(1,a.Power-s.Shield(p)) : 100;
+                    if(s.doctrine && hit>1 && s.Absorb(s.units[t],a,m.op)) hit--;
+                    s.units[t].hp -= hit;
                     if (s.units[t].hp <= 0)
                         { Remove(s, t); if(s.board[p]!=0) advance=false; }
                     else
@@ -395,9 +403,13 @@ namespace Game.Rules
             {
                 s.side = 1 - s.side;
                 s.turn++; s.contact=0;
+                if(s.doctrine && s.side==0) {
+                    s.redWait=Math.Max(0,s.redWait-1); s.blueWait=Math.Max(0,s.blueWait-1);
+                    s.spent=0;
+                }
                 s.Climate();
                 if(s.advanced) for(int i=1;i<s.units.Length;i++)
-                    if(s.units[i].side==s.side) {s.units[i].exposed=false; s.units[i].watching=false;}
+                    if(s.units[i].side==s.side) {s.units[i].exposed=false; s.units[i].watching=false; s.units[i].stance=false;}
                 s.steps = 0;
                 s.used = 0;
             }

@@ -48,6 +48,8 @@ class Tests
     }
     static void Main()
     {
+        if(int.TryParse(Environment.GetEnvironmentVariable("VN15_SERIES"),out int seeds)){DoctrineTests.Series(seeds);return;}
+        DoctrineTests.Positions();
         FieldExercises();
         SortieTests.Run();
         VN10.Run();

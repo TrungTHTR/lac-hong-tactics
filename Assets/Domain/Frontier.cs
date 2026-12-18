@@ -6,12 +6,13 @@ namespace Game.Core
     // Each frame owns a new observation for each side. Only the projected arrays cross the wire.
     sealed class Observation
     {
-        public bool[] sight=new bool[132];
+        public bool[] sight=new bool[132], upgraded;
         public Ground[] ground;
         public int[] hp, owners;
         public int[] remembered=new int[39], expiry=new int[39];
         public Observation(State s, Observation old, int team)
         {
+            if(s.doctrine) upgraded=(bool[])(old?.upgraded ?? new bool[132]).Clone();
             ground=(Ground[])(old?.ground ?? s.tiles).Clone();
             hp=(int[])(old?.hp ?? s.durability).Clone();
             owners=(int[])(old?.owners ?? s.builders).Clone();
@@ -19,7 +20,7 @@ namespace Game.Core
                 int r=s.Radius(u);
                 for(int y=Math.Max(0,u.pos/11-r);y<=Math.Min(11,u.pos/11+r);y++)
                 for(int x=Math.Max(0,u.pos%11-r);x<=Math.Min(10,u.pos%11+r);x++)
-                    if(!s.monsoon || u.k!=Kind.Plane || s.Tile(11*y+x)!=Ground.Grove)
+                    if((!s.monsoon || u.k!=Kind.Plane || s.Tile(11*y+x)!=Ground.Grove) && s.ObservedBy(u,11*y+x))
                         sight[11*y+x]=true;
             }
             if(s.contact>0 && s.side==team) sight[s.contact-1]=true;
@@ -28,6 +29,7 @@ namespace Game.Core
                 ground[p]=ground[p+11]=s.tiles[p]; hp[p]=hp[p+11]=s.durability[p];
             }
             for(int p=0;p<132;p++) if(sight[p]) {
+                if(s.doctrine) upgraded[p]=s.reinforced[p];
                 ground[p]=s.tiles[p]; hp[p]=s.durability[p]; owners[p]=s.builders[p];
             }
             foreach(var u in s.units) if(u.id>0 && u.side!=team && u.carrier==0) {
@@ -49,7 +51,7 @@ namespace Game.Core
         public bool[] sight;
         [NonSerialized] Observation[] intel;
         static readonly int[] vision={3,3,3,2,2,3,2,3,2,4,4};
-        public int Radius(Unit u) => Math.Max(1,vision[(int)u.k]+(monsoon && FieldUnit(u) && Tile(u.pos)==Ground.Hill ? 1 : 0)-(night?1:0));
+        int OrdinaryRadius(Unit u) => Math.Max(1,vision[(int)u.k]+(monsoon && FieldUnit(u) && Tile(u.pos)==Ground.Hill ? 1 : 0)-(night?1:0));
         public static int Strength(Ground g)
         {
             switch(g) {
@@ -88,7 +90,7 @@ namespace Game.Core
             if(perspective!=0) return this;
             var s=Copy(); var obs=intel[team];
             s.intel=null; s.perspective=team+1;
-            s.tiles=obs.ground; s.builders=obs.owners; s.durability=obs.hp; s.sight=obs.sight;
+            s.reinforced=obs.upgraded; s.tiles=obs.ground; s.builders=obs.owners; s.durability=obs.hp; s.sight=obs.sight;
             s.ghosts=new int[132];
             if(team!=side) {s.used=0; s.contact=0;}
             foreach(var u in units) if(u.id>0 && u.side!=team) {
@@ -134,7 +136,7 @@ namespace Game.Core
                     list.Add(new Move(u.id,p,Order.Fortify));
                 if(g==Ground.Gap || g==Ground.Scaffold)
                     list.Add(new Move(u.id,p,Order.Rebuild));
-                if((g==Ground.Bags || g==Ground.Fort || g==Ground.Bridge || g==Ground.Wall) && durability[p]<Strength(g))
+                if((g==Ground.Bags || g==Ground.Fort || g==Ground.Bridge || g==Ground.Wall) && durability[p]<Limit(p))
                     list.Add(new Move(u.id,p,Order.Repair));
             }
         }
@@ -146,15 +148,20 @@ namespace Game.Core
             Ground g=tiles[p];
             var u=units[m.id];
             int hp=durability[p],owner=builders[p];
+            if(doctrine) reinforced=(bool[])reinforced.Clone();
             if(m.op==Order.Demolish) {
                 hp=Math.Max(0,hp-u.Power);
                 if(hp==0) {
+                    if(doctrine) reinforced[p]=false;
                     owner=0;
                     g=Span(p)?Ground.Gap:g==Ground.Peak?Ground.Hill:
                         g==Ground.Fort || g==Ground.Wall?Ground.Rubble:Ground.Plain;
                     hp=Strength(g);
                 }
-            } else if(m.op==Order.Repair) hp=Math.Min(Strength(g),hp+2);
+             } else if(m.op==Order.Repair) {
+                if(m.skill==1 && CanReinforce(p)) reinforced[p]=true;
+                hp=Math.Min(Limit(p),hp+(m.skill==1?4:2));
+            }
             else {
                 owner=u.side+1;
                 if(m.op==Order.Rebuild) {
@@ -162,10 +169,13 @@ namespace Game.Core
                     owner=0;
                 } else g=m.op==Order.Sandbags?Ground.Bags:g==Ground.Foundation?Ground.Fort:Ground.Foundation;
                 hp=Strength(g);
+                if(doctrine && g==Ground.Foundation && Nation(side)==4 && Spend(side)) hp++;
+                if(m.skill==1 && g==Ground.Bags) {reinforced[p]=true;hp=6;}
             }
             tiles[p]=g; durability[p]=hp; builders[p]=owner;
             if(Span(p)) {
                 int other=p/11==5?p+11:p-11;
+                if(doctrine) reinforced[other]=reinforced[p];
                 tiles[other]=g; durability[other]=hp; builders[other]=owner;
             }
         }

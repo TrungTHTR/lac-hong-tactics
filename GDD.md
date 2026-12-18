@@ -1,5 +1,25 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
+## VN-15-1 · Học thuyết quốc gia
+
+Cập nhật sau VN-15A. Giữ tuyến sửa tối đa 4 khi thiếu ít nhất 3 độ bền hoặc tăng cả trần và độ bền hiện tại thêm 2 cho cầu, tường, bao cát và công sự nguyên vẹn chưa gia cố. Hai đầu cầu dùng chung mức gia cố. Không cộng dồn với bao cát 6 của Đức. Phá hủy xóa gia cố. Đổ bộ nhanh cho phép hai bước cùng hướng chéo trên đất bằng khô, cùng bờ, cả đường trống. Rời xe giữ hướng thẳng. AI Nhật Bản đánh giá đường tách khi ghép quân và chọn vị trí vận chuyển. Thông số Đức giữ nguyên. [Đối chiếu sau cân bằng](QA/VN15-1/).
+
+Bật tùy chọn trong Chiến thuật nâng cao, đội hình đầy đủ khi đấu AI hoặc hai người trên máy. Các phe có thể cùng quốc gia. Chọn công khai trước khi sinh bản đồ. Ngoài năm quốc gia đã triển khai, các nước khác vẫn chơi được khi tắt tùy chọn. [Chi tiết năng lực](VN-15-REVIEW.md) · [Dữ liệu và tình huống review](QA/VN15A/).
+
+| Quốc gia | Nội tại | Lệnh chính | Lệnh dự phòng |
+|---|---|---|---|
+| Việt Nam | Bám trụ trên cầu | Giữ tuyến, sửa tối đa 4 | Đào hố cá nhân |
+| Hoa Kỳ | Máy bay nhìn đêm quang | Cửa sổ bay trong mưa | Tiền sát |
+| Liên Xô | Giáp trước khi xe đủ máu | Đà tiến qua đồi | Kéo pháo qua bùn |
+| Đức | Gia cố móng | Tuyến chắn 6 độ bền | Giữ chốt |
+| Nhật Bản | Bám bờ | Đổ bộ nhanh | Rời xe |
+
+Mỗi phe có một đồng hồ 5 vòng công khai. Dùng lệnh ở vòng R thì dùng lại ở vòng R+5. Một lần dùng chiếm một lệnh và khóa cả hai nhánh. Mỗi vòng có hai lượt, Đỏ rồi Xanh. Nội tại không phụ thuộc hồi chiêu. Thưởng đỡ đòn không cộng với che chắn. Các đơn vị tách vẫn khóa cả phương tiện và hành khách. Tên lửa, vùng cấm, sương mù và điều kiện thắng giữ luật gốc. Lệnh được nhận vẫn tiêu lượt dùng nếu bị chặn hoặc bị bắn rơi.
+
+Bản ghi v6 lưu nhánh lệnh trong skill (0 thường, 1 chính, 2 dự phòng), tái tạo nội tại, hiệu lực, độ bền và hồi chiêu qua từng bước. Bản ghi cũ không có học thuyết. Animation ra hiệu, hiệu ứng hạt, huy hiệu, câu thoại theo quốc gia và thông báo dùng chung cho AI và người chơi. Thao trường dùng mười đoạn ván AI hợp lệ để xem từng lệnh. Đây là bản thử cân bằng, chưa bật trong phòng IP.
+
+## VN-14 · Mốc phát hành
+
 **VN-14 · WebGL và bản chơi thử ngoại tuyến cho Android, Windows x64**
 
 [Gói VN-14](Releases/VN-14/) · [Video và kiểm thử WebGL](QA/VN14/)

@@ -22,6 +22,7 @@ function updateRain(s){
   if(rainBed.paused)rainBed.play().catch(()=>{});
 }
 function orderMode(type){
+  skillMode=0;
   watchPreview=type==="watch"&&!watchPreview;
   working=type==="work"&&!working;
   flightEnd=-1;
@@ -29,14 +30,14 @@ function orderMode(type){
 }
 function monsoonControls(s,u){
   const canAct=!inspectId && !info.ai && myTurn() && info.sel===u.id;
-  const idx=info.moves.findIndex(m=>m.op===11);
+  const idx=info.moves.findIndex(m=>!m.skill && m.op===11);
   const work=info.moves.some(m=>m.op>=6&&m.op<=10);
   const stat=(label,value)=>"<span>"+label+"<b>"+value+"</b></span>";
   let out='<div class="vitals">'+stat(t("Đi","Move"),info.stride[u.id])+stat(t("Đánh","Attack"),info.reach[u.id])+stat(t("Thấy","Sight"),info.sightRadius[u.id])+'</div>';
   if(u.k===2)out+='<span class="hint">'+t("Bơi tối đa 2 ô","Swim up to 2 cells")+'</span>';
   if(u.watching)out+='<small>◎ '+t("Đang cảnh giới","Watching")+'</small>';
   if(canAct && u.k===4)out+='<small>'+t("Đã xây ","Built ")+s.builders.filter(v=>v===u.side+1).length+'/4</small>';
-  if(canAct && (idx>=0||work)){
+  if(canAct && !skillMode && (idx>=0||work)){
     out+='<div class="field-actions">';
     if(idx>=0)out+=btn(watchPreview?t("Quay lại","Back"):t("Cảnh giới","Overwatch"),"orderMode('watch')",watchPreview?"on":"");
     if(work)out+=btn(working?t("Di chuyển","Move"):t("Công trình","Field works"),"orderMode('work')",working?"on":"");

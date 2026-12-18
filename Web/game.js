@@ -223,6 +223,7 @@ function home() {
   cmd("home");
 }
 function menu() {
+  pilotExample=null;
   state=null;
   climate(null);
   stopFilm();
@@ -273,7 +274,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 14 · ${t("Bản thử","Preview")}</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15-1 · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -305,7 +306,8 @@ function setup() {
  <div class="row">${select(t("Bộ luật", "Rules"), ruleNames(), config.advanced?3:config.minimal?2:+config.tactics, "setRule(+this.value);setup()")}
  ${config.local ? "" : select(t("Độ khó", "Difficulty"), t("Dễ|Thường|Khó", "Easy|Normal|Hard").split("|"), config.level, "config.level=+this.value")}</div>
  <p>${config.advanced ? t("Sương mù · Công sự · Hai vòng ngày, hai vòng đêm. Hạ Tư lệnh để thắng.","Fog of war · Field works · Two day and two night rounds. Defeat the commander to win.") : config.minimal ? t("13 quân mỗi phe · Đội hình cơ giới mới. Chiếu hết hoặc bắt Tư lệnh để thắng.","13 pieces each · New vehicle formation. Win by checkmate or capture.") : config.tactics ? t("Tối đa ba lệnh mỗi lượt. Tư lệnh hết máu là thua.", "Up to three orders per turn. Protect your commander’s health.") : t("Một nước mỗi lượt. Bắt hoặc chiếu hết Tư lệnh để thắng.", "One move per turn. Capture or checkmate the commander.")}</p>
- <div class="row">${select(sides()[0], countries(), config.red, "config.red=+this.value") + select(sides()[1], countries(), config.blue, "config.blue=+this.value")}</div>
+ ${doctrineSetup()}
+ <div class="row">${pilotSelect("red",0)+pilotSelect("blue",1)}</div>
  ${config.local ? "" : select(t("Phe của bạn", "Your side"), sides(), config.human, "config.human=+this.value")}
  ${btn(t("Bắt đầu trận", "Start match"), "launch(config)", "primary", "play")}`,
     "match-options",
@@ -313,7 +315,7 @@ function setup() {
 }
 function launch(data, replay = false) {
   if(data.advanced && !data.seed && !replay && !data.moves.length)
-    data={...data,version:5,seed:1+Math.floor(Math.random()*2147483646)};
+    data={...data,version:data.version===6?6:5,seed:1+Math.floor(Math.random()*2147483646)};
   animating = false;
   turn = -1;
   lastFrame = -1;
@@ -333,6 +335,7 @@ function settings() {
     `<div class="row">${select(t("Ngôn ngữ", "Language"), ["Tiếng Việt", "English"], +prefs.en, "prefs.en=!!+this.value;apply();settings()")}
  ${select(t("Đồ họa", "Graphics"), t("Thấp|Vừa|Cao", "Low|Medium|High").split("|"), prefs.quality, "prefs.quality=+this.value;prefs.resolution=[.7,.85,1][prefs.quality];apply();settings()")}</div>
  <div class="row">${select(t("Độ phân giải","Render scale"),["70%","85%","100%"],[.7,.85,1].indexOf(prefs.resolution),"prefs.resolution=[.7,.85,1][this.value];apply()") + select("FPS",["30","60"],+(prefs.fps===60),"prefs.fps=+this.value?60:30;apply()")}</div>
+ ${prefs.quality===2 ? '<span class="hint">'+t("Cao · MSAA 4×, phản sáng bề mặt và bóng mềm khi bật bóng đổ. Nếu máy nóng, chọn Vừa.","High · 4× MSAA, surface highlights and soft shadows when enabled. Switch to Medium if the device gets hot.")+'</span>' : ""}
  ${ck("shadows",t("Bóng đổ","Shadows"))+ck("fx",t("Hiệu ứng hạt","Particles"))+ck("water",t("Mặt nước động","Waves"))}
  ${select(t("Độ nhạy camera", "Camera sensitivity"),["0.5×","1×","1.5×","2×"],prefs.sensitivity*2-1,"prefs.sensitivity=(+this.value+1)/2;apply()")}
  ${select(t("Tốc độ hoạt cảnh", "Animation speed"), ["1×", "2×", "4×"], [1, 2, 4].indexOf(prefs.speed), "prefs.speed=[1,2,4][this.value];apply()")}
@@ -390,6 +393,9 @@ function galleryScenes() {
 }
 let reviewOpened = false;
 function openReview() {
+  if(!reviewOpened && ready && unity && new URLSearchParams(location.search).get("review")==="15a"){
+    reviewOpened=true;pilotLibrary();return;
+  }
   const link = new URLSearchParams(location.search);
   if (reviewOpened || !unity || !ready || !["vn","world"].includes(link.get("review"))) return;
   reviewOpened = true;
@@ -441,7 +447,7 @@ function galleryPage() {
  <div class="row">${btn(t("Nhận lệnh","Acknowledge"),"cmd('signal')") + btn(t("Biểu cảm","Expression"),"cmd('signal');cmd('zoom -3.65')")}</div>` : gallery.kind===9 ? btn(t("Bay một vòng","Fly a circuit"),"cmd('fly')") : ""}${preview}${btn(t("Xem hoạt cảnh", "Preview action"), hasScenes ? "cmd('demo '+galleryScenes()[gallery.preview])" : "cmd('demo')", "primary", "play")}${btn(t("Quay lại", "Back"), "home()", "", "back")}</section>`;
 }
 function archive(data, finished = false) {
-  if (data.lesson >= 0 || (room && !finished)) return;
+  if (pilotExample || data.lesson >= 0 || (room && !finished)) return;
   let item = {
     data,
     finished,
@@ -510,7 +516,7 @@ async function importSave(file) {
     if (!file || file.size > 650000) throw 0;
     let d = JSON.parse(await file.text());
     if (
-      ![1,2,3,4,5].includes(d.version) ||
+      ![1,2,3,4,5,6].includes(d.version) ||
       d.lesson !== -1 ||
       !Array.isArray(d.moves) ||
       d.moves.length > 4000 ||
@@ -637,7 +643,7 @@ function hint() {
 }
 let inspectId = 0;
 function selectPiece(id, chosen=false) {
-  working=false;watchPreview=false;flightEnd=-1;
+  skillMode=0;working=false;watchPreview=false;flightEnd=-1;
   const u = state.units[id];
   if(animating || !u?.hp) return;
   if(!chosen && !u.carrier && screenName==="board" && myTurn() && !info.ai && u.side===state.side){
@@ -697,6 +703,11 @@ function mark() {
           : "")
       : "＋";
     const index=info.moves.findIndex(m=>m.to===p&&available(m)), hazard=hit&&info.loss[index];
+    if(hit && skillMode){
+      const regular=info.moves.findIndex(m=>!m.skill && m.op===info.moves[index].op && m.to===p);
+      const from=regular>=0?info.damage[regular]:state.durability[p];
+      text='<span class="pilot-target">✦'+(info.moves[index].op>=6 ? " "+from+"→"+info.damage[index] : "")+"</span>";
+    }
     if(hit && working) text='<span class="toolmark">◆</span>';
     if(hit && !working && info.sel && state.units[info.sel].k===9 && flightRisk(p) && !hazard)
        text+='<span class="unknown">?</span>';
@@ -705,7 +716,7 @@ function mark() {
     if(concealed(u,state)) text+='<span class="canopy">♣</span>';
     if(u.hero) text+='<span class="medal '+(u.checking?"active":"")+'">★</span>';
     if(hazard) text+='<span class="risk">×</span>';
-    if(hit && !working && state.tactical && info.damage[index]) text+='<span class="loss">−'+info.damage[index]+' → '+(u.hp-info.damage[index])+'</span>';
+    if(hit && !skillMode && !working && state.tactical && info.damage[index]) text+='<span class="loss">−'+info.damage[index]+' → '+(u.hp-info.damage[index])+'</span>';
     let title =
       (hazard?t("Mất quân · ","Unit lost · "):"")+(u.hero?t("Anh hùng · ","Hero · "):"")+
       (u.id ? kinds()[u.k] + " " : "") +
@@ -767,6 +778,7 @@ function hud() {
  <div>${s.tactical && !r && s.steps && !info.ai && myTurn() ? btn(t("Kết thúc lượt", "End turn"), "cmd('end')", "primary") : ""} ${ib("settings", t("Cài đặt", "Settings"), "settings()")} ${ib("full", t("Toàn màn hình", "Fullscreen"), "fullscreen()")}</div></header>
  <section class="panel left stack"><small>${l >= 0 ? t("Mục tiêu", "Objective") : t("Thông tin", "Overview")}</small>
  ${room ? roomBadge() : ""}
+ ${pilotHud(s,r)}
  ${s.advanced?forecastCard(s,a):""}
  ${s.frontier?frontierControls(s,a,r):""}
  ${lesson ? `<h3>${lesson}</h3><div class="row">${btn(t("Gợi ý", "Hint"), "hint()") + btn(t("Làm lại", "Reset"), "study(" + l + ")")}</div>` : ""}
@@ -777,7 +789,7 @@ function hud() {
  <div class="hint">${inspectId ? "" : t("Chạm điểm sáng để đi. × là mất quân.", "Tap a lit cell to play. × means unit lost.")}</div>`
      : `<p>${r ? t("Dùng mũi tên để xem từng lệnh.", "Use arrows to step through orders.") : t("Chọn quân trên bản đồ để xem nước đi.", "Choose a unit to see its moves.")}</p>`
  }
- <hr><span class="hint">${handheld ? t("Kéo để xoay. Dùng hai ngón để dịch và thu phóng.", "Drag to orbit. Use two fingers to pan and zoom.") : t("Kéo để xoay · Chuột phải để dịch chuyển · Cuộn để zoom", "Drag to orbit · Right-drag to pan · Scroll to zoom")}</span></section>
+ <hr><span class="hint">${handheld ? t("Kéo để xoay. Dùng hai ngón để dịch và thu phóng.", "Drag to orbit. Use two fingers to pan and zoom.") : t("Kéo để xoay · WASD / phím mũi tên / kéo chuột phải để dịch · Cuộn để zoom", "Drag to orbit · WASD / arrows / right-drag to pan · Scroll to zoom")}</span></section>
  ${
    l < 0 && (!s.advanced || (r && !s.perspective))
      ? `<section class="panel right"><small>${t("Nhật ký", "Orders")}</small><hr><div class="history">${
@@ -785,7 +797,7 @@ function hud() {
            .slice(0, info.frame)
            .map(
              (m, i) =>
-               `<div>${i + 1}　${m.id ? kinds()[s.units[m.id].k] + " " + (["→", "×", "⊙", "+","—","↘ ×"][m.op]||names()[m.op]) + " " + coordinate(m.to) : "—"}${info.checks.includes(i+1)?t(" · Chiếu"," · Check"):""}</div>`,
+               `<div>${i + 1}　${m.skill?"✦ ":""}${m.id ? kinds()[s.units[m.id].k] + " " + (["→", "×", "⊙", "+","—","↘ ×"][m.op]||names()[m.op]) + " " + coordinate(m.to) : "—"}${info.checks.includes(i+1)?t(" · Chiếu"," · Check"):""}</div>`,
            )
            .reverse()
            .join("") || "—"
@@ -802,11 +814,13 @@ window.delta = (msg) => {
       if(!ready && dialog.querySelector(".preferences")){ ready=true; setTimeout(apply,0);break; }
       ready = true; setTimeout(() => {apply();openReview()}, 0);
       menu();
+      if(returnToPilot){returnToPilot=false;pilotLibrary();}
       if (invitePending) { invitePending=false; roomLobby(); }
       break;
     case "gallery":
       galleryPage();
       break;
+    case "doctrine": rallyCue(msg.reason);break;
     case "sound":
       sound(msg.k, msg.eventId);
       break;
@@ -837,7 +851,7 @@ window.delta = (msg) => {
       break;
     case "board":
     case "replay":
-      working=false;watchPreview=false;flightEnd=-1;
+      skillMode=0;working=false;watchPreview=false;flightEnd=-1;
       const previousTurn=turn;
       animating = false;
       screenName = msg.type;
@@ -853,11 +867,46 @@ window.delta = (msg) => {
         turn = state.turn;
       }
       hud();
+      if(pilotExample) {advanceExample();break;}
       climate(state);
       if (state.result && screenName === "board") outcome();
       else if(screenName==="board" && !room && state.advanced && info.data.local && info.data.lesson<0 && previousTurn!==turn) handover();
   }
 };
+function boardGesture(from,to,ratio=1) {
+  cmd("gesture "+[from.x/innerWidth,from.y/innerHeight,to.x/innerWidth,to.y/innerHeight,ratio].join(","));
+}
+{
+  const keys=new Set(), directions={
+    KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
+    KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]
+  };
+  const enabled=()=>state && (screenName==="board" || screenName==="replay") &&
+    !animating && !dialog.firstChild && !document.hidden &&
+    !document.activeElement?.matches("input,textarea,select,[contenteditable=true]");
+  let frame=0,last;
+  function slide(now) {
+    frame=0;
+    if (!enabled()) keys.clear();
+    if (!keys.size) return;
+    let x=0,y=0;
+    for(const k of keys){x+=directions[k][0];y+=directions[k][1];}
+    const step=Math.max(0,Math.min(80,now-last))*.001/Math.max(1,Math.hypot(x,y));
+    last=now;
+    if(x||y)cmd("pan "+x*step+","+y*step);
+    frame=requestAnimationFrame(slide);
+  }
+  window.addEventListener("keydown",e=>{
+    if(!Object.hasOwn(directions,e.code) || e.altKey || e.ctrlKey || e.metaKey || !enabled())return;
+    e.preventDefault();
+    if(e.repeat)return;
+    keys.add(e.code);
+    if(!frame){last=performance.now()-16;slide(performance.now());}
+  },true);
+  window.addEventListener("keyup",e=>keys.delete(e.code),true);
+  window.addEventListener("blur",()=>keys.clear());
+  document.addEventListener("visibilitychange",()=>keys.clear());
+}
 canvas.onpointerdown = (e) => {
   rotating = {
     x: e.clientX,
@@ -875,15 +924,12 @@ canvas.onpointermove = (e) => {
   rotating.x = e.clientX;
   rotating.y = e.clientY;
   if (rotating.dist > 4)
-    cmd(
-      rotating.pan
-        ? "pan " + -x * 0.012 + "," + y * 0.012
-        : "drag " + x * 0.25 + "," + -y * 0.25,
-    );
+    if(rotating.pan) boardGesture({x:rotating.x-x,y:rotating.y-y},rotating);
+    else cmd("drag " + x * 0.25 + "," + -y * 0.25);
 };
 canvas.onpointerup = (e) => {
   if (rotating && rotating.dist <= 4 && !rotating.pan)
-    cmd("pick " + e.clientX / innerWidth + "," + (1 - e.clientY / innerHeight));
+    if(!pilotExample)cmd("pick " + e.clientX / innerWidth + "," + (1 - e.clientY / innerHeight));
   rotating = null;
 };
 canvas.oncontextmenu = (e) => e.preventDefault();
@@ -892,6 +938,7 @@ canvas.onwheel = (e) => {
   cmd("zoom " + Math.sign(e.deltaY));
 };
 document.onkeydown = (e) => {
+  if(e.key==="Escape" && pilotExample){if(!animating)endExample();return;}
   if (e.key === "Escape") {
     if (dialog.innerHTML) {
       if (joining) return;

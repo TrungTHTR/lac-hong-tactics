@@ -52,6 +52,10 @@ public static class Ship
             pipeline = UniversalRenderPipelineAsset.Create(renderer);
             AssetDatabase.CreateAsset(pipeline, "Assets/River.asset");
         }
+        // Retain the filtered shadow variants for the High preset on WebGL.
+        var settings = new SerializedObject(pipeline);
+        settings.FindProperty("m_SoftShadowsSupported").boolValue = true;
+        settings.ApplyModifiedPropertiesWithoutUndo();
         pipeline.msaaSampleCount = 2;
         pipeline.shadowDistance = 25;
         pipeline.supportsHDR = false;

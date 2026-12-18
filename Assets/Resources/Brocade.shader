@@ -19,7 +19,7 @@ Shader "LacHong/Brocade"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "WeatherLight.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -127,6 +127,13 @@ Shader "LacHong/Brocade"
                         half flecks=SAMPLE_TEXTURE2D(_Weather,sampler_Weather,i.uv.zw*3.82).r;
                         color*=1+.18*(flecks-.5)*(1-skin);
                         color+=half3(.09,.059,.025)*rim*saturate(n.y)*lit;
+                        // Broaden glossy highlights as fine normals recede below a pixel.
+                        float variance=dot(ddx(n),ddx(n))+dot(ddy(n),ddy(n));
+                        half sharpness=rcp(1+min(10.,variance*6));
+                        half coat=saturate(.64*metal+.38*paint+.94*glass+.22*wet);
+                        half lobe=pow(saturate(dot(n,SafeNormalize(v+sun.direction))),16+100*sharpness);
+                        color+=sun.color*lit*coat*sharpness*lobe*.34;
+                        color+=half3(.08,.13,.17)*coat*rim*saturate(reflect(-v,n).y)*i.ao;
                     }
                     color*=lerp(half3(1,1,1),half3(.64,.73,.91),_Moonlight);
                 }
