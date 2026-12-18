@@ -93,8 +93,10 @@ def test():
         blue = call("join", code=red["code"])
         call("order", blue, 409, frame=0, resign=True)
         call("order", red, 400, frame=0, move=dict(id=1, to=131, op=0))
+        # Legacy clients may omit skill. The current wire format always returns it.
         move = dict(id=12 if mode==2 else 17, to=61, op=0)
         response = call("order", red, frame=0, move=move)
+        move = dict(move, skill=0)
         if mode==3:
             assert response["move"] is None and response["view"]["board"][61]==17
             assert response["record"]["moves"]==[] and response["visible"]==move
@@ -136,7 +138,7 @@ def test():
     blue=call("join",code=red["code"])
     first=red["view"]
     assert first["monsoon"] and len(first["surface"])==len(first["outlook"])==132
-    watch=dict(id=16,to=47,op=11)
+    watch=dict(id=16,to=47,op=11,skill=0)
     watched=call("order",red,frame=0,move=watch)
     assert watched["view"]["units"][16]["watching"] and watched["view"]["steps"]==1
     call("order",red,400,frame=1,move=watch)
@@ -186,7 +188,7 @@ def test():
             call("cancel",red)
             continue
         blue = call("join",code=red["code"])
-        move = dict(id=17,to=cell,op=0)
+        move = dict(id=17,to=cell,op=0,skill=0)
         own = call("order",red,frame=0,move=move)
         assert own["view"]["board"][cell]==17
         for frame in [0,-1]:
