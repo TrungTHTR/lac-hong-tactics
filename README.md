@@ -1,8 +1,16 @@
 # Lạc Hồng · Cờ Tư Lệnh 3D
 
-Bản tải gần nhất · **VN-15-3 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
+Bản tải gần nhất · **VN-15-4 · Bản thử nghiệm Android, Windows x64 và WebGL** · [Xem hoạt cảnh chiến đấu](QA/VN13/sortie.mp4) · [Duyệt bộ Việt Nam](QA/VN13/) · [Thiết kế trò chơi](GDD.md) · [Ghi chú duyệt](NOTES.md) · [Kiểm thử VN-12](QA/VN12.md)
 
-Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 17 bài huấn luyện, 33 thế cờ và 22 tình huống học thuyết trong VN-15-3.
+Chỉ huy 19 quân trên bàn cờ 11 × 12 hoặc thử đội hình **Tối giản** với 13 quân. Chọn **Cổ điển** để chơi từng nước hoặc **Chiến thuật** để điều khiển tối đa ba quân mỗi lượt với máu và vật che chắn. Game có 11 quốc gia, 121 mẫu quân, ba mức AI, 17 bài huấn luyện, 33 thế cờ và 22 tình huống học thuyết trong VN-15-4.
+
+## VN-15-4 · Đi lại
+
+Nhấn **Đi lại** trên thanh công cụ, mở menu tạm dừng hoặc nhấn **Ctrl+Z**. Khi đấu máy, chờ AI đi xong để quay về trước lệnh gần nhất của bạn. Trong Chiến thuật, mỗi lần nhấn chỉ lùi một lệnh của bạn. Có thể lùi nhiều lần.
+
+Ván tự lưu cập nhật theo thế cờ mới. Các ô lưu thủ công vẫn giữ nguyên. Bạn cũng có thể thử lại từng nước trong huấn luyện và giải thế cờ. Đi lại bị khóa khi chơi qua IP, xem lại hoặc khi ván đấu đã kết thúc.
+
+[Tải APK và Windows ZIP](#phiên-bản-và-tải-bản-chơi-thử) · [Giao diện cảm ứng](QA/Undo/touch.jpg) · [Windows](QA/Undo/windows-hud.jpg) · [SHA-256](QA/Undo/checksums.json)
 
 ## VN-15-3 · HUD chiến trường
 
@@ -136,7 +144,8 @@ Chọn **Chơi mới → Chiến thuật nâng cao** để thử với máy ho�
 
 | Phiên bản | Android | Windows x64 |
 |---|---|---|
-| [VN-15-3](Releases/VN-15-3/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-3-preview-1/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-3-preview-1/LacHong-Windows-x64-Preview.zip) · 462 MiB |
+| [VN-15-4](Releases/VN-15-4/) · Mới nhất | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-4-preview-1/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-4-preview-1/LacHong-Windows-x64-Preview.zip) · 462 MiB |
+| [VN-15-3](Releases/VN-15-3/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-3-preview-1/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-3-preview-1/LacHong-Windows-x64-Preview.zip) · 462 MiB |
 | [VN-15B](Releases/VN-15B/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15b-preview-1/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15b-preview-1/LacHong-Windows-x64-Preview.zip) · 462 MiB |
 | [VN-15-1](Releases/VN-15-1/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-2/LacHong-Android-Preview.apk) · 483 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn15-1-preview-2/LacHong-Windows-x64-Preview.zip) · 462 MiB |
 | [VN-14](Releases/VN-14/) | [Tải APK](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn14-preview-1/LacHong-Android-Preview.apk) · 464 MiB | [Tải ZIP](https://github.com/TrungTHTR/lac-hong-tactics/releases/download/vn14-preview-1/LacHong-Windows-x64-Preview.zip) · 443 MiB |
