@@ -54,6 +54,8 @@ internal static class Program
                     await Wait("info.sel && info.moves.length");
                     await core.ExecuteScriptAsync("target(61)");
                     await Wait("info.frame>=2 && !info.ai && !animating");
+                    await core.ExecuteScriptAsync("document.querySelector('.undo-action').click()");
+                    await Wait("info.undone && info.frame===0 && state.board[50] && !mem.auto.data.moves.length");
                     await core.ExecuteScriptAsync("home()");
                     await Wait("!state && ready");
                     await core.ExecuteScriptAsync("launch({...fresh(),advanced:true,tactics:true,version:7,seed:1})");
@@ -67,7 +69,9 @@ internal static class Program
                     await Wait("document.querySelector('.order-tip .primary')");
                     await core.ExecuteScriptAsync("document.querySelector('.order-tip .primary').click()");
                     await Wait("state.redWait===5 && !animating && !document.querySelector('.unit-dock')");
-                    File.WriteAllText("windows-check.log","OK WebView2 + academy video + WebGL + direct move + AI reply + HUD + VN reserve");
+                    await core.ExecuteScriptAsync("document.querySelector('.undo-action').click()");
+                    await Wait("info.undone && !state.redWait && !state.steps && !info.frame");
+                    File.WriteAllText("windows-check.log","OK WebView2 + academy video + WebGL + direct move + AI reply + HUD + VN reserve + undo AI and skill");
                     window.Close();
                 }
             } catch (Exception e) {

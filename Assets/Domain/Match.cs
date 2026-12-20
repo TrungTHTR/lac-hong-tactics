@@ -47,6 +47,33 @@ namespace Game.Persistence
             if (n.result == Result.Playing && count>=2)
                 n.result = Result.Draw;
         }
+        // A frame is the position BEFORE the move with the same index.
+        // Undo a player's decision, not an end-turn marker or the AI response.
+        int UndoIndex()
+        {
+            if (data.resign >= 0 || (data.lesson < 0 && S.result != Result.Playing))
+                return -1;
+            for (int i = data.moves.Count - 1; i >= 0; --i)
+                if (data.moves[i].op != Order.End &&
+                    (data.local || frames[i].side == data.human))
+                    return i;
+            return -1;
+        }
+        public bool CanUndo => UndoIndex() >= 0;
+        public bool TryUndo()
+        {
+            int index = UndoIndex();
+            if (index < 0) return false;
+            // A discarded continuation must not count towards a draw on the new line.
+            for (int i = frames.Count - 1; i > index; --i)
+            {
+                ulong key = frames[i].Key();
+                if (--counts[key] == 0) counts.Remove(key);
+            }
+            frames.RemoveRange(index + 1, frames.Count - index - 1);
+            data.moves.RemoveRange(index, data.moves.Count - index);
+            return true;
+        }
         public void Play(Move m)
         {
             Advance(m);

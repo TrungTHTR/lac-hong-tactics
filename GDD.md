@@ -1,5 +1,15 @@
 # Lạc Hồng · Tài liệu thiết kế trò chơi
 
+## VN-15-4 · Đi lại
+
+Bản thử ngoại tuyến [VN-15-4](Releases/VN-15-4/) dành cho Android 0.15.4-preview (15004) và Windows x64. Đã kiểm tra hoàn tác trên WebView2 và Chrome giả lập cảm ứng, đồng bộ phòng IP trên Chrome và Edge. Chưa thử trên điện thoại thật. [Ảnh kiểm thử và mã SHA-256](QA/Undo/)
+
+- Nhấn **Đi lại** trên thanh trên cùng hoặc trong menu tạm dừng. Trên máy tính có thể dùng **Ctrl+Z**. Mỗi lần lùi một lệnh, có thể lùi tiếp đến đầu ván.
+- Đấu máy trả về ngay trước lệnh gần nhất của người chơi, bỏ cả phản hồi của AI. Khi cầm Xanh, người chơi không thể lùi nước khai cuộc của máy. Chờ máy đi xong và hoạt cảnh kết thúc trước khi lùi.
+- Hai người cùng máy trả quyền đi cho người vừa ra lệnh. Trong Chiến thuật nâng cao, màn hình chuyển máy che bàn cờ khi đổi phe. **Kết thúc lượt** đi kèm lệnh trước đó nên không cần bấm hai lần.
+- Ván tự lưu và nhật ký chỉ giữ nhánh hiện tại. Các ô lưu thủ công giữ nguyên. Trạng thái được khôi phục gồm quân cõng, máu, lượt, tầm nhìn, thời tiết, công trình, kỹ năng và số lần lặp thế.
+- Huấn luyện và giải thế cờ cho phép lùi ngay ở màn hình kết quả, cập nhật lại gợi ý và giữ thành tích đã đạt. Ván đấu đã kết thúc, phòng IP, màn trình diễn học thuyết và chế độ xem lại không cho sửa lịch sử.
+
 ## VN-15-3 · HUD chiến trường
 
 Cả bốn bộ luật dùng thanh lệnh dưới màn hình. Khi chọn quân, bạn thấy tên, tọa độ, máu nếu có và các lệnh hợp lệ. Nhấn giữ biểu tượng để đọc tác dụng. Mở ⓘ để xem địa hình, chỉ số và nội tại. Mức Vừa và Cao hiển thị chân dung 3D có chuyển động. Mức Thấp dùng ảnh tĩnh theo loại quân.

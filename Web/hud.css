@@ -138,4 +138,15 @@ body:has(.battle-ui) #toast:not(:empty){top:calc(64px + env(safe-area-inset-top)
   .order-tip:not(:has(.primary)){position:fixed;left:var(--edge);transform:none;max-width:23vw;bottom:calc(var(--low) + 55px);font-size:12px}
   .unit-dock:has(.order-tip:not(:has(.primary))){left:0;right:0;margin:auto;transform:none}
 }
-
+.command-bar .undo-action{color:var(--gold);gap:7px;font-size:.94em}
+.command-bar .undo-action:disabled{cursor:default;color:#acc1ce;background:none;opacity:.52}
+@media(max-width:785px){
+  .command-bar .undo-action span{display:none}
+}
+@media(max-width:740px){
+  .command-bar:has(.undo-action) .initiative{position:static;transform:none}
+  .command-bar:has(.undo-action) .phase{display:none}
+}
+@media(max-width:600px){
+  .command-bar .undo-action{display:none}
+}

@@ -125,7 +125,7 @@ function roomMenu() {
 function roomCommand(line) {
   if (!room) return sendUnity(line);
   const [verb, arg] = line.split(" ");
-  if (verb === "pause") return;
+  if (verb === "pause" || verb === "undo") return;
   if (!["play","end","resign","pick","select"].includes(verb)) return sendUnity(line);
   if (!myTurn() || animating) return;
   if (verb === "select" || verb === "pick") return sendUnity(line);

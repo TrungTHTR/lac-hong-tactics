@@ -1,6 +1,7 @@
 "use strict";
 // Board UI shared by the WebGL, WebView2 and Android players.
 Object.assign(paths,{
+  undo:"M9 4L3 10L9 16M4 10H14A6 6 0 0 1 20 16V20",
   eye:"M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
   dig:"M4 19L8 11L13 16L5 20ZM10 13L18 5M15 3L21 9M14 21H22L20 18H17Z",
   build:"M3 20V15H21V20ZM5 15V10H19V15M7 10V5H17V10M12 15V20M9 10V15M15 10V15",
@@ -144,6 +145,22 @@ function taskCard(id){
     btn(t("Mục tiêu","Objective"),"foldedTask="+(folded?-1:id)+";hud()","task-title","orders")+
     (folded?"":'<p>'+objective(id)+'</p><div>'+btn(t("Gợi ý","Hint"),"hint()")+btn(t("Làm lại","Reset"),"study("+id+")")+'</div>')+'</section>';
 }
+function canUndo(){
+  return screenName==="board" && !room && !pilotExample && !animating &&
+    !info.ai && info.canUndo;
+}
+function undoMove(){
+  if(!canUndo())return;
+  cmd("undo");
+}
+function undoButton(toolbar=false){
+  if(screenName!=="board" || room || pilotExample || (state.result && info.data.lesson<0))return "";
+  const label=t("Đi lại","Undo");
+  if(!toolbar)return canUndo()?btn(label,"undoMove()","undo-menu","undo"):"";
+  const help=t("Lùi một lệnh","Undo one order")+(handheld?"":" · Ctrl+Z");
+  return '<button class="undo-action" aria-label="'+label+'" title="'+help+'" aria-keyshortcuts="Control+Z Meta+Z" onclick="undoMove()"'+
+    (canUndo()?"":" disabled")+'>'+icon("undo")+'<span>'+label+'</span></button>';
+}
 function hud(){
   const s=state,d=info.data,r=screenName==="replay",u=s.units[inspectId||info.sel];
   const active=s.side?d.blue:d.red,side=sides()[s.side],status=s.check?t("CHIẾU","CHECK"):
@@ -157,7 +174,7 @@ function hud(){
     ib("tiles",t("Lưới","Grid"),"options.grid=!options.grid;apply();mark()")+ib("lines",t("Menu","Menu"),"pauseGame()");
   main.innerHTML=`<div class="battle-ui ${s.check?"checked":""} ${options.fx?"motion":""}">
     <header class="command-bar">
-      <div>${ib("pause",t("Tạm dừng","Pause"),"pauseGame()")}${weatherPair(s)}<span class="game-mode">${title}</span></div>
+      <div>${ib("pause",t("Tạm dừng","Pause"),"pauseGame()")}${weatherPair(s)}${undoButton(true)}<span class="game-mode">${title}</span></div>
       <div class="initiative"><b>${r?t("Xem lại","Replay"):t("Lượt","Turn")} ${s.turn}</b>
         <strong class="${s.side?"blue":"red"}">${side} · ${countries()[active]}</strong>
         ${status?'<b class="turn-status">'+status+'</b>':""}</div>

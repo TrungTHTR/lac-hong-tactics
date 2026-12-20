@@ -66,6 +66,11 @@ const {chromium}=require('playwright'), path=require('node:path'), assert=requir
   await p.waitForFunction("info.sel===state.board[50]");
   await p.locator("button[data-p='61']").tap();
   await p.waitForFunction("info.frame>=1 && !dialog.firstChild");
+  await p.waitForFunction("info.frame===2 && !animating && info.canUndo",null,{timeout:60000});
+  await p.locator(".undo-action").tap();
+  await p.waitForFunction("info.undone && !info.frame && !mem.auto.data.moves.length");
+  assert(await p.evaluate(()=>state.board[50] && !state.board[61] && !info.canUndo));
+  console.log("Offline touch undo after AI reply OK");
   console.log("Mobile settings, academy playback, touch layout, pinch, pan, direct move and no accidental orders OK");
  } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

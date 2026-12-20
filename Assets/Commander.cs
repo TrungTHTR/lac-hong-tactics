@@ -35,7 +35,7 @@ namespace Game.Presentation
         class Info
         {
             public string type, reason; public State state; public Record data; public Move[] moves; public int[] damage, loss, checks, promotions, area, returnDamage, reach, stride, sightRadius;
-            public int frame, sel, goal, goalOrder, source, sourceId, k, eventId; public bool ai;
+            public int frame, sel, goal, goalOrder, source, sourceId, k, eventId; public bool ai, canUndo, undone;
         }
         [Serializable]
         class Options
@@ -487,7 +487,20 @@ namespace Game.Presentation
             if(field.detail>0)markers.Add(field.Ring(null,Pos(S.units[selected].pos)+Vector3.up*.011f,"ffce32",.445f));
             else markers.Add(field.Part(null, PrimitiveType.Cylinder, Pos(S.units[selected].pos), new Vector3(.875f, .011f, .875f), "ffce32"));
         }
-        void Notify()
+        void Undo()
+        {
+            if (mode != 1 || remote || busy || Cpu || !game.TryUndo()) return;
+            frame = game.frames.Count - 1;
+            selected = 0;
+            pause = false;
+            if (Study.IsCombination(game.data.lesson))
+                goal = Study.Guide(S, game.data.lesson, game.rules);
+            Draw();
+            if (game.data.lesson < 0)
+                Dispatch(JsonUtility.ToJson(new Info { type = "save", data = game.data }));
+            Notify(true);
+        }
+        void Notify(bool undone = false)
         {
             var observed=S.View(Viewer);
             int[] d = new int[choices.Count], l = new int[d.Length], reaction=new int[d.Length];
@@ -514,7 +527,9 @@ namespace Game.Presentation
             Dispatch(JsonUtility.ToJson(new Info { type = mode == 3 ? "replay" : "board", state = observed, data = game.data, moves = choices.ToArray(), damage = d, loss = l, area=area, returnDamage=reaction, reach=reach, stride=stride, sightRadius=radius,
                 checks = game.frames.Take(frame+1).Select((s,i)=>s.check ? i : -1).Where(i=>i>=1).ToArray(),
                 promotions = observed.units.Where(u=>u.hero && frame>0 && !game.frames[frame-1].units[u.id].hero).Select(u=>u.id).ToArray(),
-                frame = remote ? serverFrame : frame, sel = selected, ai = Cpu, goal = goal.to, goalOrder=(int)goal.op, sourceId=goal.id, source = S.units[goal.id].pos }));
+                frame = remote ? serverFrame : frame, sel = selected, ai = Cpu,
+                canUndo = mode == 1 && !remote && !Cpu && game.CanUndo, undone = undone,
+                goal = goal.to, goalOrder=(int)goal.op, sourceId=goal.id, source = S.units[goal.id].pos }));
         }
         void Choose(int id)
         {
@@ -1159,6 +1174,11 @@ namespace Game.Presentation
                         galleryKind==Kind.Navy && (arg=="wing" || arg=="wingtank" || arg=="wingtroop"))))
                         StartCoroutine(ExhibitCargo(arg));
                     else StartCoroutine(Demonstrate(arg));
+                    return;
+                }
+                if (cmd == "undo")
+                {
+                    Undo();
                     return;
                 }
                 if (cmd == "pause")

@@ -274,7 +274,7 @@ function menu() {
        ) +
        btn(t("Luật và video", "Rules & videos"), "academy()", "", "book")
  }
- </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15-3 · ${t("Bản thử","Preview")}</span></footer></section>`;
+ </nav></div><footer><i></i>${packaged ? t("Chơi ngoại tuyến","Offline play") : t("Nội bộ · LAN / VPN", "Local · LAN / VPN")}<span class="tail"></span>${btn(t("Thông tin", "Credits"), "credits()")}<span>VN · 15-4 · ${t("Bản thử","Preview")}</span></footer></section>`;
 }
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -534,6 +534,7 @@ function pauseGame() {
   modal(
     t("Tạm dừng", "Paused"),
     btn(t("Tiếp tục", "Resume"), "closeModal()", "primary", "play") +
+      undoButton() +
       (screenName === "board" && info.data.lesson < 0 && !info.ai && !animating
         ? btn(t("Lưu ván", "Save match"), "historyPage(true)", "", "save") +
           btn(t("Đầu hàng", "Resign"), "resign()", "danger")
@@ -569,6 +570,7 @@ function outcome() {
       (won && next!==undefined
         ? btn(t("Tiếp theo", "Next"), "study(" + next + ")", "primary")
         : "") +
+        undoButton() +
         btn(t("Làm lại", "Retry"), "study(" + l + ")",won?"":"primary") +
         btn(t("Menu", "Menu"), "home()"),
       "narrow",
@@ -849,6 +851,12 @@ window.delta = (msg) => {
       info = msg;
       state = info.state;
       dialog.innerHTML = "";
+      if(msg.undone){
+        document.querySelector(".pilot-cue")?.remove();
+        speech?.pause();
+        clearTimeout(toastId);
+        $("#toast").textContent="";
+      }
       scoreFrame();
       if (turn === -1 && !pilotExample) setTimeout(()=>fitBoard(false),0);
       if (turn !== state.turn) {
@@ -858,6 +866,7 @@ window.delta = (msg) => {
       hud();
       if(pilotExample) {advanceExample();break;}
       climate(state);
+      if(msg.undone && !state.check)toast(t("Đã lùi một lệnh","Order undone"));
       if (state.result && screenName === "board") outcome();
       else if(screenName==="board" && !room && state.advanced && info.data.local && info.data.lesson<0 && previousTurn!==turn) handover();
   }
@@ -927,6 +936,12 @@ canvas.onwheel = (e) => {
   cmd("zoom " + Math.sign(e.deltaY));
 };
 document.onkeydown = (e) => {
+  if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code==="KeyZ" &&
+     !dialog.firstChild && canUndo() && !e.target.closest?.("input,textarea,select,[contenteditable=true]")){
+    e.preventDefault();
+    if(!e.repeat)undoMove();
+    return;
+  }
   if(e.key==="Escape" && !dialog.firstChild && !pilotExample && state && !animating){
     if($("#orders")){$("#orders").remove();return;}
     if(skillMode || working || watchPreview){orderMode("reset");return;}

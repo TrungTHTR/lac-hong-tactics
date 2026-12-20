@@ -6,9 +6,9 @@ function scoreFrame(){
   lastFrame=info.frame;
   clearTimeout(signalTimer);
   clearTimeout(cueTimer);
-  const badge=$("#signal"), s=state, promoted=info.promotions||[];
+  const badge=$("#signal"), s=state, promoted=info.undone?[]:info.promotions||[];
   badge.replaceChildren();
-  if(s.monsoon && s.reactionDamage && s.reacted && screenName==="board" && !info.data.local && !s.result)
+  if(!info.undone && s.monsoon && s.reactionDamage && s.reacted && screenName==="board" && !info.data.local && !s.result)
     toast(t("Cảnh giới","Overwatch")+" · "+kinds()[s.units[s.reacted].k]+" −"+s.reactionDamage+" HP");
   if(s.check || promoted.length){
     const warning=s.check ? (options.en?sides()[s.side]+" in check":"Chiếu Tư lệnh "+sides()[s.side]) : "";
@@ -87,5 +87,5 @@ function climate(s){
 function handover(){
   cmd("pause 1");
   modal(t("Chuyển máy cho phe ","Pass to ")+sides()[state.side],
-    btn(t("Sẵn sàng","Ready"),"closeModal()","primary"),"handover","");
+    btn(t("Sẵn sàng","Ready"),"closeModal()","primary")+undoButton(),"handover","");
 }

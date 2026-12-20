@@ -78,6 +78,10 @@ const open = async(p,link)=>{await p.goto(link); await wait(p,"ready && unity");
       await at(a,61).click();
       assert.equal(await a.locator("#dialog .card").count(),0);
       await both(1);
+      assert.equal(await a.locator(".undo-action,.undo-menu").count(),0);
+      assert.equal(await b.locator(".undo-action,.undo-menu").count(),0);
+      await a.evaluate("sendUnity('undo')");
+      await both(1);
       assert.equal(await request(a,{resign:true}),409);
       if (tactical) {
         await click(a,"Kết thúc lượt");
